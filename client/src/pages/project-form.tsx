@@ -76,6 +76,14 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
         setSelectedJobType(value.jobType || "");
         form.setValue("jobTypeOption", undefined);
       }
+      
+      // Auto-populate project start date when status changes to MODELING_WORKING
+      if (name === "projectStatus" && value.projectStatus === "MODELING_WORKING") {
+        const currentStartDate = form.getValues("projectStartDate");
+        if (!currentStartDate) {
+          form.setValue("projectStartDate", new Date().toISOString().split('T')[0]);
+        }
+      }
     });
     return () => subscription.unsubscribe();
   }, [form]);
@@ -255,7 +263,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Job Type Option</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} defaultValue={field.value || undefined}>
                         <FormControl>
                           <SelectTrigger data-testid="select-job-type-option">
                             <SelectValue placeholder="Select Option" />
@@ -294,6 +302,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                           placeholder="0.00"
                           className="pl-8"
                           {...field}
+                          value={field.value || ""}
                           data-testid="input-project-quote"
                         />
                       </div>
