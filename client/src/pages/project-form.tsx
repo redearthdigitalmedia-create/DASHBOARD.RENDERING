@@ -40,7 +40,9 @@ const jobTypeOptions = {
 export default function ProjectForm({ initialData, onCancel, onSuccess }: ProjectFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [selectedJobType, setSelectedJobType] = useState<string>("");
+  const [selectedJobType, setSelectedJobType] = useState<string>(
+    initialData?.jobType || "RENDERINGS"
+  );
 
   const form = useForm<InsertProject>({
     resolver: zodResolver(insertProjectSchema),
