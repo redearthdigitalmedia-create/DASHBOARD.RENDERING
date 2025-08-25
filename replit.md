@@ -1,0 +1,62 @@
+# Overview
+
+This is a project management web application for Red Earth Marketing, specifically designed to track and manage rendering, floorplan, site plan, and virtual staging projects. The application provides a complete CRUD interface for project management with features including project forms, data tables, reporting, and CSV export functionality. Built as a full-stack application with a React frontend and Express backend, it uses PostgreSQL for data persistence and includes a comprehensive UI component library.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+- **Framework**: React with TypeScript using Vite as the build tool
+- **UI Library**: Comprehensive component system built on Radix UI primitives with shadcn/ui styling
+- **Styling**: Tailwind CSS with custom color scheme (red-earth theme) and CSS variables for theming
+- **State Management**: TanStack Query (React Query) for server state management and caching
+- **Routing**: Wouter for client-side routing
+- **Forms**: React Hook Form with Zod validation for type-safe form handling
+
+## Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Database ORM**: Drizzle ORM for type-safe database operations
+- **API Design**: RESTful API with proper HTTP status codes and error handling
+- **Middleware**: Custom logging middleware for API request tracking
+- **Development**: Hot reloading with Vite integration in development mode
+
+## Database Schema
+- **Primary Entity**: Projects table with comprehensive fields including client information, project details, status tracking, and financial data
+- **Enums**: Strongly typed enums for project managers (SELENA, MEGAN), job types (RENDERINGS, FLOORPLANS, SITE_PLANS, VIRTUAL_STAGING), and project status workflow
+- **Data Types**: Proper typing with decimals for currency, dates for project tracking, and text fields for flexible content
+- **Auto-population**: Business logic for automatically setting dates based on status changes
+
+## Data Storage Solution
+- **Database**: PostgreSQL with connection pooling via Neon serverless
+- **Migrations**: Drizzle Kit for schema management and database migrations
+- **Connection Management**: Environment-based configuration with connection pooling for production scalability
+
+## Authentication & Authorization
+- **Current State**: Basic session handling infrastructure in place with connect-pg-simple for session storage
+- **User Schema**: Prepared user table structure for future authentication implementation
+- **Security**: Environment variable validation and error handling for database connections
+
+## Project Workflow Management
+- **Status Tracking**: Seven-stage project lifecycle from QUOTE through COMPLETE with REVISIONS handling
+- **Business Logic**: Automatic date population when projects move to MODELING_WORKING (start date) and INVOICE_SENT (delivery date)
+- **Conditional Fields**: Dynamic form fields based on job type selection with specific options for each category
+
+## Reporting & Export Features
+- **Data Export**: CSV generation with comprehensive project data including financial metrics
+- **Reporting Dashboard**: Statistical summaries with active projects, revenue tracking, and status-based filtering
+- **Date Range Filtering**: Support for daily, weekly, monthly, and custom date range reports
+
+## External Dependencies
+
+- **Database**: Neon PostgreSQL serverless database with WebSocket support
+- **UI Components**: Radix UI primitives for accessible, unstyled components
+- **Styling**: Tailwind CSS for utility-first styling approach
+- **Icons**: Lucide React for consistent iconography
+- **Date Handling**: date-fns library for date manipulation and formatting
+- **Development Tools**: Replit-specific plugins for development environment integration
+- **Form Validation**: Zod for runtime type checking and validation schemas
+- **Carousel**: Embla Carousel for any future slideshow functionality
+- **Development Environment**: Replit-optimized with specific Vite plugins and error handling

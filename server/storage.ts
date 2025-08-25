@@ -1,0 +1,94 @@
+import { projects, type Project, type InsertProject, type User, type InsertUser } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, sql, and, gte, lte } from "drizzle-orm";
+
+export interface IStorage {
+  getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Project methods
+  createProject(project: InsertProject): Promise<Project>;
+  getProject(id: string): Promise<Project | undefined>;
+  getAllProjects(): Promise<Project[]>;
+  updateProject(id: string, project: Partial<InsertProject>): Promise<Project>;
+  deleteProject(id: string): Promise<void>;
+  getProjectsByDateRange(startDate: string, endDate: string): Promise<Project[]>;
+  getProjectsByStatus(status: string): Promise<Project[]>;
+}
+
+export class DatabaseStorage implements IStorage {
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(projects).where(eq(projects.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    // Note: This would use a users table in real implementation
+    return undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    // Note: This would use a users table in real implementation
+    throw new Error("User creation not implemented");
+  }
+
+  async createProject(project: InsertProject): Promise<Project> {
+    const [newProject] = await db
+      .insert(projects)
+      .values({
+        ...project,
+        updatedAt: sql`CURRENT_TIMESTAMP`,
+      })
+      .returning();
+    return newProject;
+  }
+
+  async getProject(id: string): Promise<Project | undefined> {
+    const [project] = await db.select().from(projects).where(eq(projects.id, id));
+    return project || undefined;
+  }
+
+  async getAllProjects(): Promise<Project[]> {
+    return await db.select().from(projects).orderBy(desc(projects.createdAt));
+  }
+
+  async updateProject(id: string, projectData: Partial<InsertProject>): Promise<Project> {
+    const [updatedProject] = await db
+      .update(projects)
+      .set({
+        ...projectData,
+        updatedAt: sql`CURRENT_TIMESTAMP`,
+      })
+      .where(eq(projects.id, id))
+      .returning();
+    return updatedProject;
+  }
+
+  async deleteProject(id: string): Promise<void> {
+    await db.delete(projects).where(eq(projects.id, id));
+  }
+
+  async getProjectsByDateRange(startDate: string, endDate: string): Promise<Project[]> {
+    return await db
+      .select()
+      .from(projects)
+      .where(
+        and(
+          gte(projects.entryDate, startDate),
+          lte(projects.entryDate, endDate)
+        )
+      )
+      .orderBy(desc(projects.entryDate));
+  }
+
+  async getProjectsByStatus(status: string): Promise<Project[]> {
+    return await db
+      .select()
+      .from(projects)
+      .where(eq(projects.projectStatus, status as any))
+      .orderBy(desc(projects.createdAt));
+  }
+}
+
+export const storage = new DatabaseStorage();

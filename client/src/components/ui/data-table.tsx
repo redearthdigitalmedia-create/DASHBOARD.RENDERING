@@ -1,0 +1,224 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Edit2, Trash2, Search, Filter } from "lucide-react";
+import type { Project } from "@shared/schema";
+import { useState } from "react";
+
+interface DataTableProps {
+  projects: Project[];
+  onEdit: (project: Project) => void;
+  onDelete: (id: string) => void;
+}
+
+const statusColors = {
+  QUOTE: "bg-yellow-100 text-yellow-800",
+  SERVICE_AGREEMENT: "bg-blue-100 text-blue-800",
+  MODELING_WORKING: "bg-blue-100 text-blue-800",
+  LUMION: "bg-purple-100 text-purple-800",
+  INVOICE_SENT: "bg-orange-100 text-orange-800",
+  COMPLETE: "bg-green-100 text-green-800",
+  REVISIONS: "bg-red-100 text-red-800",
+};
+
+const formatCurrency = (amount: string | null) => {
+  if (!amount) return "-";
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  }).format(parseFloat(amount));
+};
+
+const formatDate = (date: string | null) => {
+  if (!date) return "-";
+  return new Date(date).toLocaleDateString();
+};
+
+export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+
+  const filteredProjects = projects.filter(project => {
+    const matchesSearch = 
+      project.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      project.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      project.contactName.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = filterStatus === "" || project.projectStatus === filterStatus;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+      <div className="px-8 py-6 border-b border-gray-200">
+        <div className="flex justify-between items-center">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">All Projects</h2>
+            <p className="text-gray-600">Comprehensive view of all project data</p>
+          </div>
+          <div className="flex space-x-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                placeholder="Search projects..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+                data-testid="input-search-projects"
+              />
+            </div>
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-earth focus:border-red-earth"
+              data-testid="select-filter-status"
+            >
+              <option value="">All Status</option>
+              <option value="QUOTE">Quote</option>
+              <option value="SERVICE_AGREEMENT">Service Agreement</option>
+              <option value="MODELING_WORKING">Modeling / Working</option>
+              <option value="LUMION">Lumion</option>
+              <option value="INVOICE_SENT">Invoice Sent</option>
+              <option value="COMPLETE">Complete</option>
+              <option value="REVISIONS">Revisions</option>
+            </select>
+            <Button variant="outline" data-testid="button-filter">
+              <Filter className="h-4 w-4 mr-2" />
+              Filter
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-gray-50">
+              <TableHead className="whitespace-nowrap">Entry Date</TableHead>
+              <TableHead className="whitespace-nowrap">Client Name</TableHead>
+              <TableHead className="whitespace-nowrap">Contact</TableHead>
+              <TableHead className="whitespace-nowrap">Manager</TableHead>
+              <TableHead className="whitespace-nowrap">Project Name</TableHead>
+              <TableHead className="whitespace-nowrap">Job Type</TableHead>
+              <TableHead className="whitespace-nowrap">Quote</TableHead>
+              <TableHead className="whitespace-nowrap">Status</TableHead>
+              <TableHead className="whitespace-nowrap">Start Date</TableHead>
+              <TableHead className="whitespace-nowrap">Vendor</TableHead>
+              <TableHead className="whitespace-nowrap">Vendor Cost</TableHead>
+              <TableHead className="whitespace-nowrap">Delivery</TableHead>
+              <TableHead className="whitespace-nowrap">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredProjects.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={13} className="text-center py-8">
+                  <div className="text-gray-500" data-testid="text-no-projects">
+                    No projects found. {searchTerm || filterStatus ? "Try adjusting your filters." : "Start by creating your first project."}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredProjects.map((project) => (
+                <TableRow 
+                  key={project.id} 
+                  className="hover:bg-gray-50"
+                  data-testid={`row-project-${project.id}`}
+                >
+                  <TableCell className="whitespace-nowrap">
+                    {formatDate(project.entryDate)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap font-medium">
+                    {project.clientName}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {project.contactName}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {project.projectManager}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {project.projectName}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <div>
+                      {project.jobType.replace('_', ' ')}
+                      {project.jobTypeOption && (
+                        <div className="text-sm text-gray-500">
+                          {project.jobTypeOption.replace('_', ' ')}
+                        </div>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {formatCurrency(project.projectQuote)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <Badge 
+                      className={statusColors[project.projectStatus] || "bg-gray-100 text-gray-800"}
+                      data-testid={`badge-status-${project.projectStatus}`}
+                    >
+                      {project.projectStatus.replace('_', ' ')}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {formatDate(project.projectStartDate)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {project.vendor || "-"}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {formatCurrency(project.vendorCost)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {formatDate(project.actualDelivery)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <div className="flex space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onEdit(project)}
+                        data-testid={`button-edit-${project.id}`}
+                      >
+                        <Edit2 className="h-4 w-4 text-red-earth" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onDelete(project.id)}
+                        data-testid={`button-delete-${project.id}`}
+                      >
+                        <Trash2 className="h-4 w-4 text-gray-400 hover:text-red-500" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {filteredProjects.length > 0 && (
+        <div className="px-8 py-4 border-t border-gray-200">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-gray-700" data-testid="text-pagination-info">
+              Showing <span className="font-medium">{filteredProjects.length}</span> of{" "}
+              <span className="font-medium">{projects.length}</span> projects
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
