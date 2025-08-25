@@ -151,9 +151,11 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     <div>
-                      {project.jobType.replace('_', ' ')}
+                      <div className="font-medium">
+                        {project.jobType.replace('_', ' ')}
+                      </div>
                       {project.jobTypeOption && (
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-blue-600 bg-blue-50 px-2 py-1 rounded mt-1 inline-block">
                           {project.jobTypeOption.replace('_', ' ')}
                         </div>
                       )}
