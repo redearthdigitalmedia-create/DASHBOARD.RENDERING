@@ -234,8 +234,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Validate required fields
-      const requiredFields = ['orderNumber', 'clientName', 'jobType', 'projectManager', 'projectStatus'];
+      // Validate required fields (orderNumber is optional now - we'll generate it if missing)
+      const requiredFields = ['clientName', 'jobType', 'projectManager', 'projectStatus'];
       const missingFields = requiredFields.filter(field => !headerMapping[field]);
       
       if (missingFields.length > 0) {
@@ -247,6 +247,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let importedCount = 0;
       const errors: string[] = [];
+
+      // Get existing projects to find the highest order number for auto-generation
+      const existingProjects = await storage.getAllProjects();
+      const existingOrderNumbers = existingProjects
+        .map(p => p.orderNumber)
+        .filter(orderNum => orderNum.match(/^ORD-\d+$/))
+        .map(orderNum => parseInt(orderNum.replace('ORD-', '')))
+        .filter(num => !isNaN(num));
+      
+      let nextOrderNumber = existingOrderNumbers.length > 0 
+        ? Math.max(...existingOrderNumbers) + 1 
+        : 1;
 
       // Process each row
       for (let i = 0; i < rawData.length; i++) {
@@ -283,6 +295,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           }
 
+          // Generate order number if missing
+          if (!projectData.orderNumber || projectData.orderNumber.trim() === '') {
+            projectData.orderNumber = `ORD-${String(nextOrderNumber).padStart(4, '0')}`;
+            nextOrderNumber++;
+          }
+
           // Add orderNumber back since it's required for import
           const importSchema = insertProjectSchema.extend({
             orderNumber: z.string()
@@ -298,7 +316,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
 
           // Check if project exists and update or create
-          const existingProjects = await storage.getAllProjects();
           const existingProject = existingProjects.find(p => p.orderNumber === validatedData.orderNumber);
           
           if (existingProject) {

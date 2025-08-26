@@ -230,8 +230,9 @@ export function ExcelUploader() {
           <ul className="text-xs text-blue-700 space-y-1">
             <li>• Excel files (.xlsx, .xls) or CSV files (.csv)</li>
             <li>• First row should contain column headers</li>
-            <li>• Required columns: Order Number, Client Name, Job Type, Project Manager, Project Status</li>
-            <li>• Optional columns: Project Quote, Production Cost, Project Start Date, Actual Delivery, etc.</li>
+            <li>• Required columns: Client Name, Job Type, Project Manager, Project Status</li>
+            <li>• Optional columns: Order Number, Project Quote, Production Cost, Project Start Date, Actual Delivery, etc.</li>
+            <li>• Order Numbers are auto-generated if missing (ORD-0001, ORD-0002, etc.)</li>
             <li>• Existing projects with same Order Number will be updated</li>
           </ul>
         </div>
