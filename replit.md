@@ -2,6 +2,12 @@
 
 This is a project management web application for Red Earth Marketing, specifically designed to track and manage rendering, floorplan, site plan, and virtual staging projects. The application provides a complete CRUD interface for project management with features including project forms, data tables, reporting, and CSV export functionality. Built as a full-stack application with a React frontend and Express backend, it uses PostgreSQL for data persistence and includes a comprehensive UI component library.
 
+## Recent Changes (January 2025)
+- **Table UI Optimization**: Made table significantly more compact with smaller fonts (text-xs), reduced padding, and tighter spacing for better screen viewing
+- **Sticky Headers**: Implemented fixed column headers that remain visible when scrolling through project data
+- **Order Group Visualization**: Added bold blue border brackets around complete order groups with alternating background colors for easy identification
+- **Multiple Assets Support**: Enhanced support for multiple job types under single order numbers with proper grouping and visual organization
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
