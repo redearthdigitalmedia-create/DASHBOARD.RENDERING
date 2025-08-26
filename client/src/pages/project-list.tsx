@@ -55,7 +55,7 @@ export default function ProjectList({ onEdit }: ProjectListProps) {
       "Project Status",
       "Project Start Date",
       "Vendor",
-      "Vendor Cost", 
+      "Production Cost", 
       "Actual Delivery",
       "Project Details"
     ];
@@ -74,7 +74,7 @@ export default function ProjectList({ onEdit }: ProjectListProps) {
         project.projectStatus,
         project.projectStartDate || "",
         `"${project.vendor || ""}"`,
-        project.vendorCost || "",
+        project.productionCost || "",
         project.actualDelivery || "",
         `"${project.projectDetails || ""}"`
       ].join(","))
