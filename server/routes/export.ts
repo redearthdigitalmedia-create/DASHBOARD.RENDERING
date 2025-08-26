@@ -4,6 +4,73 @@ import { formatProjectsForExport } from '../utils/exportUtils';
 
 const router = express.Router();
 
+// Test actual Google Sheets upload
+router.post('/export/test-upload', async (req, res) => {
+  try {
+    const projects = await storage.getAllProjects();
+    const exportData = formatProjectsForExport(projects);
+    
+    const googleSheetsApiKey = process.env.GOOGLE_SHEETS_API_KEY;
+    const spreadsheetId = process.env.GOOGLE_SPREADSHEET_ID;
+    
+    if (!googleSheetsApiKey || !spreadsheetId) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing Google Sheets API credentials'
+      });
+    }
+    
+    // Clear existing data first
+    const clearUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Projects!A1:Z1000:clear?key=${googleSheetsApiKey}`;
+    
+    const clearResponse = await fetch(clearUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+    
+    if (!clearResponse.ok) {
+      throw new Error(`Failed to clear sheet: ${clearResponse.statusText}`);
+    }
+    
+    // Upload new data
+    const updateUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Projects!A1?valueInputOption=RAW&key=${googleSheetsApiKey}`;
+    
+    const updateResponse = await fetch(updateUrl, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        values: exportData
+      })
+    });
+    
+    if (!updateResponse.ok) {
+      const errorText = await updateResponse.text();
+      throw new Error(`Failed to upload to Google Sheets: ${updateResponse.statusText} - ${errorText}`);
+    }
+    
+    const result = await updateResponse.json();
+    
+    return res.json({
+      success: true,
+      message: 'Successfully uploaded to Google Sheets!',
+      updatedRows: result.updatedRows,
+      updatedColumns: result.updatedColumns,
+      totalProjects: exportData.length - 1
+    });
+    
+  } catch (error) {
+    console.error('Google Sheets upload test failed:', error);
+    return res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
 // Manual export endpoint for testing
 router.post('/export/manual', async (req, res) => {
   try {

@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertProjectSchema } from "@shared/schema";
 import { z } from "zod";
 import { exportRoutes } from "./routes/export";
+import { testExportRoutes } from "./routes/test-export";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all projects
@@ -160,6 +161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Export routes
   app.use("/api", exportRoutes);
+  app.use("/api", testExportRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
