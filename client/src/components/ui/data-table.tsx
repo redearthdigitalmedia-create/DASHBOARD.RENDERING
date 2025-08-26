@@ -44,6 +44,14 @@ const formatCurrency = (amount: string | null) => {
   }).format(parseFloat(amount));
 };
 
+const calculateProductionPercentage = (productionCost: string | null, quote: string | null) => {
+  if (!productionCost || !quote || parseFloat(productionCost) === 0 || parseFloat(quote) === 0) {
+    return "0%";
+  }
+  const percentage = (parseFloat(productionCost) / parseFloat(quote)) * 100;
+  return `${percentage.toFixed(1)}%`;
+};
+
 const formatDate = (date: string | null) => {
   if (!date) return "-";
   return new Date(date).toLocaleDateString();
@@ -123,6 +131,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               <TableHead className="whitespace-nowrap">Start Date</TableHead>
               <TableHead className="whitespace-nowrap">Vendor</TableHead>
               <TableHead className="whitespace-nowrap">Production Cost</TableHead>
+              <TableHead className="whitespace-nowrap">Production %</TableHead>
               <TableHead className="whitespace-nowrap">Delivery</TableHead>
               <TableHead className="whitespace-nowrap">Actions</TableHead>
             </TableRow>
@@ -130,7 +139,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
           <TableBody>
             {filteredProjects.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={15} className="text-center py-8">
+                <TableCell colSpan={16} className="text-center py-8">
                   <div className="text-gray-500" data-testid="text-no-projects">
                     No projects found. {searchTerm || filterStatus ? "Try adjusting your filters." : "Start by creating your first project."}
                   </div>
@@ -200,6 +209,11 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {formatCurrency(project.productionCost)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <span className="font-medium text-gray-700">
+                      {calculateProductionPercentage(project.productionCost, project.projectQuote)}
+                    </span>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {formatDate(project.actualDelivery)}
