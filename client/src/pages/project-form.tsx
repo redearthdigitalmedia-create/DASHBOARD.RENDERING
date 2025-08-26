@@ -43,6 +43,11 @@ const jobTypeOptionDetails = {
     { value: "FRONT_AND_ONE_SIDE", label: "Front and One Side" },
     { value: "ALL_SIDES", label: "All Sides" },
   ],
+  INTERIOR: [
+    { value: "SINGLE_IMAGE_PHOTOREALISTIC", label: "Single Image Photorealistic" },
+    { value: "INTERIOR_PORTFOLIO_PLAN_3_IMAGES", label: "Interior Portfolio Plan – 3 Images" },
+    { value: "CUSTOM_INTERIOR_ORDER", label: "Custom Interior Order" },
+  ],
   // Add more option details for other job type options as needed
 };
 
