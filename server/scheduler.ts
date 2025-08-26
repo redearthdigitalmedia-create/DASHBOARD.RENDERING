@@ -2,6 +2,33 @@ import cron from 'node-cron';
 import { storage } from './storage';
 import { formatProjectsForExport } from './utils/exportUtils';
 
+// CSV Export function
+export async function runCsvExport(): Promise<string> {
+  try {
+    const projects = await storage.getAllProjects();
+    const exportData = formatProjectsForExport(projects);
+    
+    console.log(`Generating CSV with ${exportData.length} rows (including headers)`);
+    
+    // Convert array data to CSV format
+    const csvRows = exportData.map(row => 
+      row.map(cell => {
+        // Escape quotes and wrap in quotes if contains comma, quote, or newline
+        const str = String(cell || '');
+        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      }).join(',')
+    );
+    
+    return csvRows.join('\n');
+  } catch (error) {
+    console.error('CSV export failed:', error);
+    throw error;
+  }
+}
+
 // Daily export to Excel/Google Sheets at 6 AM
 export function initializeDailyExport() {
   // Run every day at 6:00 AM
@@ -40,10 +67,20 @@ export async function runExport(trigger = 'manual') {
 
 async function uploadToExcelSheet(data: any[]) {
   const googleSheetsApiKey = process.env.GOOGLE_SHEETS_API_KEY;
-  const spreadsheetId = process.env.GOOGLE_SPREADSHEET_ID;
+  const spreadsheetIdRaw = process.env.GOOGLE_SPREADSHEET_ID;
   
-  if (!googleSheetsApiKey || !spreadsheetId) {
+  if (!googleSheetsApiKey || !spreadsheetIdRaw) {
     throw new Error('Missing Google Sheets API credentials');
+  }
+  
+  // Extract spreadsheet ID from URL if needed
+  let spreadsheetId = spreadsheetIdRaw;
+  if (spreadsheetIdRaw.includes('docs.google.com/spreadsheets/d/')) {
+    const match = spreadsheetIdRaw.match(/\/d\/([a-zA-Z0-9-_]+)/);
+    if (match) {
+      spreadsheetId = match[1];
+      console.log('Extracted spreadsheet ID:', spreadsheetId);
+    }
   }
   
   // Try to create/clear the sheet first - use Sheet1 as default

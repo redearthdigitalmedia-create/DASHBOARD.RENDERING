@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText } from "lucide-react";
+import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download } from "lucide-react";
 import type { Project } from "@shared/schema";
 
 export default function Reports() {
@@ -74,6 +74,15 @@ export default function Reports() {
     window.URL.revokeObjectURL(url);
   };
 
+  const exportCsv = () => {
+    // Direct download from API endpoint
+    const timestamp = new Date().toISOString().split('T')[0];
+    const link = document.createElement("a");
+    link.href = `/api/export/csv`;
+    link.download = `red-earth-projects-${timestamp}.csv`;
+    link.click();
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -125,7 +134,16 @@ export default function Reports() {
                 data-testid="button-export-report"
               >
                 <FileText className="h-4 w-4 mr-2" />
-                Export
+                Export JSON
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={exportCsv}
+                className="bg-green-600 hover:bg-green-700 text-white"
+                data-testid="button-export-csv"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Export CSV
               </Button>
             </div>
           </div>

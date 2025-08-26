@@ -93,6 +93,28 @@ router.post('/export/test-upload', async (req, res) => {
   }
 });
 
+// Download CSV export
+router.get('/export/csv', async (req, res) => {
+  try {
+    console.log('CSV export requested');
+    const { runCsvExport } = await import('../scheduler');
+    const csvData = await runCsvExport();
+    
+    const timestamp = new Date().toISOString().split('T')[0];
+    const filename = `red-earth-projects-${timestamp}.csv`;
+    
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(csvData);
+  } catch (error) {
+    console.error('CSV export failed:', error);
+    res.status(500).json({ 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Unknown error' 
+    });
+  }
+});
+
 // Manual export endpoint for testing
 router.post('/export/manual', async (req, res) => {
   try {
