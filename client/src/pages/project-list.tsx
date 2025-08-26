@@ -46,7 +46,7 @@ export default function ProjectList({ onEdit }: ProjectListProps) {
     const timestamp = new Date().toISOString().split('T')[0];
     const link = document.createElement("a");
     link.href = `/api/export/csv`;
-    link.download = `red-earth-projects-${timestamp}.csv`;
+    link.download = `rendering-studio-projects-${timestamp}.csv`;
     link.click();
   };
 
@@ -114,7 +114,7 @@ export default function ProjectList({ onEdit }: ProjectListProps) {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Project Management</h1>
-          <p className="text-gray-600 mt-2">Manage and track all Red Earth Marketing projects</p>
+          <p className="text-gray-600 mt-2">Manage and track all Rendering Studio projects</p>
         </div>
         <Button 
           onClick={handleExport}

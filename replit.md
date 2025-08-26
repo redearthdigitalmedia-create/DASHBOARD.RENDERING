@@ -1,6 +1,6 @@
 # Overview
 
-This is a project management web application for Red Earth Marketing, specifically designed to track and manage rendering, floorplan, site plan, and virtual staging projects. The application provides a complete CRUD interface for project management with features including project forms, data tables, reporting, and CSV export functionality. Built as a full-stack application with a React frontend and Express backend, it uses PostgreSQL for data persistence and includes a comprehensive UI component library.
+This is a project management web application for Rendering Studio Dashboard, specifically designed to track and manage rendering, floorplan, site plan, and virtual staging projects. The application provides a complete CRUD interface for project management with features including project forms, data tables, reporting, and CSV export functionality. Built as a full-stack application with a React frontend and Express backend, it uses PostgreSQL for data persistence and includes a comprehensive UI component library.
 
 ## Recent Changes (January 2025)
 - **Table UI Optimization**: Made table significantly more compact with smaller fonts (text-xs), reduced padding, and tighter spacing for better screen viewing

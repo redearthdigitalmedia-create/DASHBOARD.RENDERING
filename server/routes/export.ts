@@ -101,7 +101,7 @@ router.get('/export/csv', async (req, res) => {
     const csvData = await runCsvExport();
     
     const timestamp = new Date().toISOString().split('T')[0];
-    const filename = `red-earth-projects-${timestamp}.csv`;
+    const filename = `rendering-studio-projects-${timestamp}.csv`;
     
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);

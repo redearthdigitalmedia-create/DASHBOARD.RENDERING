@@ -79,7 +79,7 @@ export default function Reports() {
     const timestamp = new Date().toISOString().split('T')[0];
     const link = document.createElement("a");
     link.href = `/api/export/csv`;
-    link.download = `red-earth-projects-${timestamp}.csv`;
+    link.download = `rendering-studio-projects-${timestamp}.csv`;
     link.click();
   };
 
