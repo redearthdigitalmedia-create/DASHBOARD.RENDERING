@@ -105,6 +105,11 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
     return matchesSearch && matchesStatus && matchesManager;
   });
 
+  // Sort projects by order number for grouping
+  const sortedProjects = [...filteredProjects].sort((a, b) => 
+    a.orderNumber.localeCompare(b.orderNumber)
+  );
+
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 w-full">
       <div className="px-4 py-4 border-b border-gray-200">
@@ -153,31 +158,31 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
         </div>
       </div>
 
-      <div className="overflow-x-auto w-full">
+      <div className="overflow-x-auto w-full max-h-[70vh] relative">
         <Table className="w-full table-auto text-xs">
-          <TableHeader>
-            <TableRow className="bg-gray-50 h-8">
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Order #</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Entry Date</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Client</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Contact</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Mgr</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Project Name</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Job Type</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Option</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Detail</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Quote</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Status</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Start</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Vendor</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Prod Cost</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Prod %</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Delivery</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1">Actions</TableHead>
+          <TableHeader className="sticky top-0 z-10">
+            <TableRow className="bg-gray-50 h-8 border-b-2 border-gray-300">
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Order #</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Entry Date</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Client</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Contact</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Mgr</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Project Name</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Job Type</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Option</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Detail</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Quote</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Status</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Start</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Vendor</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Prod Cost</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Prod %</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Delivery</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredProjects.length === 0 ? (
+            {sortedProjects.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={17} className="text-center py-4 text-xs">
                   <div className="text-gray-500" data-testid="text-no-projects">
@@ -186,10 +191,14 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 </TableCell>
               </TableRow>
             ) : (
-              filteredProjects.map((project) => (
+              sortedProjects.map((project, index) => {
+                const isFirstInGroup = index === 0 || sortedProjects[index - 1].orderNumber !== project.orderNumber;
+                const isLastInGroup = index === sortedProjects.length - 1 || sortedProjects[index + 1].orderNumber !== project.orderNumber;
+                
+                return (
                 <TableRow 
                   key={project.id} 
-                  className="hover:bg-gray-50 h-8"
+                  className={`hover:bg-gray-50 h-8 ${isFirstInGroup ? 'border-t-2 border-blue-200' : ''} ${isLastInGroup ? 'border-b-2 border-blue-200' : ''}`}
                   data-testid={`row-project-${project.id}`}
                 >
                   <TableCell className="whitespace-nowrap font-mono font-semibold text-gray-900 text-xs px-2 py-1">
@@ -321,17 +330,18 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                     </div>
                   </TableCell>
                 </TableRow>
-              ))
+                );
+              })
             )}
           </TableBody>
         </Table>
       </div>
 
-      {filteredProjects.length > 0 && (
+      {sortedProjects.length > 0 && (
         <div className="px-4 py-3 border-t border-gray-200">
           <div className="flex items-center justify-between">
             <p className="text-xs text-gray-700" data-testid="text-pagination-info">
-              Showing <span className="font-medium">{filteredProjects.length}</span> of{" "}
+              Showing <span className="font-medium">{sortedProjects.length}</span> of{" "}
               <span className="font-medium">{projects.length}</span> projects
             </p>
           </div>
