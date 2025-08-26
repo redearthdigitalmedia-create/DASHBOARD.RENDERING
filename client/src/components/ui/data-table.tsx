@@ -213,7 +213,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   borderClasses += 'border-t-4 border-blue-600 shadow-sm ';
                 }
                 if (isLastInGroup) {
-                  borderClasses += 'border-b-4 border-blue-600 shadow-sm ';
+                  borderClasses += 'border-b-4 border-blue-600 shadow-sm mb-1 ';
                 }
                 if (isBetweenJobTypes) {
                   borderClasses += 'border-t border-green-200 ';
@@ -224,6 +224,9 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   key={project.id} 
                   className={`h-8 ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} ${borderClasses}`}
                   data-testid={`row-project-${project.id}`}
+                  style={{
+                    borderColor: isFirstInGroup ? '#2563eb' : (isBetweenJobTypes ? '#bbf7d0' : 'transparent')
+                  }}
                 >
                   <TableCell className="whitespace-nowrap font-mono font-semibold text-gray-900 text-xs px-2 py-1">
                     {project.orderNumber}
