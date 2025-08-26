@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload } from "lucide-react";
 import { ExcelUploader } from "@/components/ExcelUploader";
 import type { Project } from "@shared/schema";
+import { AppHeader } from "@/components/AppHeader";
 
 export default function Reports() {
   const [reportType, setReportType] = useState("daily");
@@ -179,9 +180,11 @@ export default function Reports() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-gray-600 mt-2">Live financial metrics and project performance tracking</p>
+      <div className="flex items-center space-x-3">
+        <AppHeader 
+          title="Dashboard" 
+          subtitle="Live financial metrics and project performance tracking" 
+        />
       </div>
 
       <Card>

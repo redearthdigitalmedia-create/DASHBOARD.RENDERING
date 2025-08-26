@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import type { Project } from "@shared/schema";
+import logoPath from "@assets/REM Social Profile Image-01_1756234997125.png";
 
 interface ProjectListProps {
   onEdit: (project: Project) => void;
@@ -112,9 +113,14 @@ export default function ProjectList({ onEdit }: ProjectListProps) {
   return (
     <div className="space-y-6 w-full">
       <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">RENDERING STUDIO DASHBOARD</h1>
-          <p className="text-gray-600 mt-2">Manage and track all Rendering Studio projects</p>
+        <div className="flex items-center space-x-3">
+          <div className="w-12 h-12 rounded-lg overflow-hidden flex items-center justify-center">
+            <img src={logoPath} alt="Red Earth Marketing" className="w-12 h-12 object-cover" />
+          </div>
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">RENDERING STUDIO DASHBOARD</h1>
+            <p className="text-gray-600 mt-2">Manage and track all Rendering Studio projects</p>
+          </div>
         </div>
         <Button 
           onClick={handleExport}

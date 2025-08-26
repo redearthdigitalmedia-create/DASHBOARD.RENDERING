@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Mountain } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
+import { AppHeader } from "@/components/AppHeader";
 import ProjectForm from "./project-form";
 import ProjectList from "./project-list";
 import Reports from "./reports";
@@ -40,15 +41,7 @@ export default function Dashboard() {
         <div className="w-full px-4">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-red-earth rounded-lg flex items-center justify-center">
-                  <Mountain className="text-white text-lg" />
-                </div>
-                <div>
-                  <h1 className="text-xl font-bold text-gray-900">RENDERING STUDIO DASHBOARD</h1>
-                  <p className="text-xs text-gray-500">Project Management Portal</p>
-                </div>
-              </div>
+              <AppHeader />
             </div>
             <div className="flex items-center space-x-4">
               <Button 

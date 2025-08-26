@@ -12,6 +12,7 @@ import { insertProjectSchema, type InsertProject, type Project } from "@shared/s
 import { apiRequest } from "@/lib/queryClient";
 import { Save, X } from "lucide-react";
 import { useState, useEffect } from "react";
+import { AppHeader } from "@/components/AppHeader";
 
 interface ProjectFormProps {
   initialData?: Project;
@@ -245,15 +246,31 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
   const isLoading = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <Card className="max-w-6xl mx-auto">
-      <CardHeader>
-        <CardTitle className="text-2xl text-gray-900">
-          {initialData ? "Edit Project" : "Project Data Entry"}
-        </CardTitle>
-        <CardDescription>
-          {initialData ? "Update project information" : "Enter comprehensive project information for tracking and reporting"}
-        </CardDescription>
-      </CardHeader>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <AppHeader 
+          title={initialData ? "Edit Project" : "New Project"} 
+          subtitle="Project Data Entry Form" 
+        />
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          className="flex items-center gap-2"
+        >
+          <X className="h-4 w-4" />
+          Cancel
+        </Button>
+      </div>
+      <Card className="max-w-6xl mx-auto">
+        <CardHeader>
+          <CardTitle className="text-2xl text-gray-900">
+            {initialData ? "Edit Project" : "Project Data Entry"}
+          </CardTitle>
+          <CardDescription>
+            {initialData ? "Update project information" : "Enter comprehensive project information for tracking and reporting"}
+          </CardDescription>
+        </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -783,5 +800,6 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
         </Form>
       </CardContent>
     </Card>
+    </div>
   );
 }
