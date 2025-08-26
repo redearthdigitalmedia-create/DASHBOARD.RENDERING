@@ -48,6 +48,12 @@ const jobTypeOptionDetails = {
     { value: "INTERIOR_PORTFOLIO_PLAN_3_IMAGES", label: "Interior Portfolio Plan – 3 Images" },
     { value: "CUSTOM_INTERIOR_ORDER", label: "Custom Interior Order" },
   ],
+  ANIMATION: [
+    { value: "SINGLE_8_SECOND", label: "Single 8 Second" },
+    { value: "STREETSCAPE_ANIMATION", label: "Streetscape animation" },
+    { value: "ORBIT_ANIMATION", label: "Orbit animation" },
+    { value: "VIRTUAL_WALKTHROUGH_HOTSPOTS", label: "Virtual Walkthrough (hotspots)" },
+  ],
   // Add more option details for other job type options as needed
 };
 
