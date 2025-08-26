@@ -8,7 +8,8 @@ This is a project management web application for Red Earth Marketing, specifical
 - **Order Group Visualization**: Added bold blue border brackets around complete order groups with alternating background colors for easy identification
 - **Multiple Assets Support**: Enhanced support for multiple job types under single order numbers with proper grouping and visual organization
 - **Job Type Filter**: Added comprehensive job type filtering dropdown alongside existing status and manager filters
-- **Automatic Daily Excel Export**: Implemented automated daily uploads to Google Sheets at 6:00 AM with complete project data including financial metrics and production percentages
+- **Automatic Daily Excel Export**: Implemented automated daily data preparation at 6:00 AM with complete project data including financial metrics and production percentages
+- **Google Sheets Integration**: Set up Google Apps Script integration for automatic daily imports at 6:30 AM, bypassing OAuth2 requirements
 
 # User Preferences
 

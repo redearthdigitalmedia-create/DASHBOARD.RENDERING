@@ -50,13 +50,12 @@ export async function runExport(trigger = 'manual') {
     const exportData = formatProjectsForExport(projects);
     console.log(`Formatted ${exportData.length} rows for export`);
     
-    // Note: Google Sheets API requires OAuth2, not API keys
-    // For now, we'll focus on CSV export functionality
+    // Export data is ready for Google Apps Script integration
     console.log(`${trigger} export prepared successfully - ${exportData.length - 1} projects ready`);
-    console.log('Note: Direct Google Sheets upload requires OAuth2 authentication');
+    console.log('Export data available at /api/export/csv for Google Apps Script integration');
     
-    // Store the export data for later use (could be picked up by webhook or manual process)
-    console.log('Export data ready for manual upload or OAuth2 integration');
+    // Data is automatically available for Google Apps Script to fetch
+    console.log('Google Apps Script can now pull this data at 6:30 AM daily');
     
     return { 
       success: true, 
