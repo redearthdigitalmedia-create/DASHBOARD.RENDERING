@@ -29,7 +29,7 @@ export const projects = pgTable("projects", {
   projectStatus: projectStatusEnum("project_status").notNull(),
   projectStartDate: date("project_start_date"), // Auto-populated when status = MODELING_WORKING
   vendor: text("vendor"),
-  vendorCost: decimal("vendor_cost", { precision: 12, scale: 2 }),
+  productionCost: decimal("production_cost", { precision: 12, scale: 2 }),
   actualDelivery: date("actual_delivery"), // Auto-populated when status = INVOICE_SENT
   projectDetails: text("project_details"),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),

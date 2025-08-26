@@ -122,7 +122,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               <TableHead className="whitespace-nowrap">Status</TableHead>
               <TableHead className="whitespace-nowrap">Start Date</TableHead>
               <TableHead className="whitespace-nowrap">Vendor</TableHead>
-              <TableHead className="whitespace-nowrap">Vendor Cost</TableHead>
+              <TableHead className="whitespace-nowrap">Production Cost</TableHead>
               <TableHead className="whitespace-nowrap">Delivery</TableHead>
               <TableHead className="whitespace-nowrap">Actions</TableHead>
             </TableRow>
@@ -199,7 +199,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                     {project.vendor || "-"}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    {formatCurrency(project.vendorCost)}
+                    {formatCurrency(project.productionCost)}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {formatDate(project.actualDelivery)}

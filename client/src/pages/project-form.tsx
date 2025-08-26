@@ -106,7 +106,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
       projectStatus: initialData.projectStatus,
       projectStartDate: initialData.projectStartDate || undefined,
       vendor: initialData.vendor || undefined,
-      vendorCost: initialData.vendorCost || undefined,
+      productionCost: initialData.productionCost || undefined,
       actualDelivery: initialData.actualDelivery || undefined,
       projectDetails: initialData.projectDetails || undefined,
     } : {
@@ -457,14 +457,14 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
               />
             </div>
 
-            {/* Row 6: Vendor Cost, Actual Delivery */}
+            {/* Row 6: Production Cost, Actual Delivery */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
-                name="vendorCost"
+                name="productionCost"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Vendor Cost</FormLabel>
+                    <FormLabel>Production Cost</FormLabel>
                     <FormControl>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
@@ -476,7 +476,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                           className="pl-8"
                           {...field}
                           value={field.value || ""}
-                          data-testid="input-vendor-cost"
+                          data-testid="input-production-cost"
                         />
                       </div>
                     </FormControl>
