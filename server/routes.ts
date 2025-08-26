@@ -37,7 +37,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (isMultipleAssets && jobTypeEntries && Array.isArray(jobTypeEntries)) {
         // Handle multiple assets creation
-        const baseProject = insertProjectSchema.omit({ jobType: true, jobTypeOption: true, jobTypeOptionDetail: true }).parse(projectData);
+        const baseProject = insertProjectSchema.omit({ 
+          jobType: true, 
+          jobTypeOption: true, 
+          jobTypeOptionDetail: true
+        }).parse(projectData);
         
         // Auto-populate dates for base project
         if (baseProject.projectStatus === "MODELING_WORKING" && !baseProject.projectStartDate) {
