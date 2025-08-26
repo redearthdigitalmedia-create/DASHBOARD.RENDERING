@@ -19,9 +19,9 @@ export default function Reports() {
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth();
   
-  const completedProjects = projects.filter(p => p.projectStatus === "COMPLETE" || p.projectStatus === "REVISIONS");
+  const completedProjects = projects.filter(p => p.projectStatus === "COMPLETE");
   
-  // Year to Date Revenue Net (Quote - Production Cost for completed projects this year)
+  // Overall Revenue Net calculations
   const ytdRevenueNet = completedProjects
     .filter(p => p.actualDelivery && new Date(p.actualDelivery).getFullYear() === currentYear)
     .reduce((sum, p) => {
@@ -30,8 +30,53 @@ export default function Reports() {
       return sum + (quote - productionCost);
     }, 0);
   
-  // Month to Date Revenue Net (Quote - Production Cost for completed projects this month)
   const mtdRevenueNet = completedProjects
+    .filter(p => {
+      if (!p.actualDelivery) return false;
+      const deliveryDate = new Date(p.actualDelivery);
+      return deliveryDate.getFullYear() === currentYear && deliveryDate.getMonth() === currentMonth;
+    })
+    .reduce((sum, p) => {
+      const quote = parseFloat(p.projectQuote || "0");
+      const productionCost = parseFloat(p.productionCost || "0");
+      return sum + (quote - productionCost);
+    }, 0);
+
+  // MEGAN Revenue Net calculations
+  const completedProjectsMegan = completedProjects.filter(p => p.projectManager === "MEGAN");
+  
+  const ytdRevenueNetMegan = completedProjectsMegan
+    .filter(p => p.actualDelivery && new Date(p.actualDelivery).getFullYear() === currentYear)
+    .reduce((sum, p) => {
+      const quote = parseFloat(p.projectQuote || "0");
+      const productionCost = parseFloat(p.productionCost || "0");
+      return sum + (quote - productionCost);
+    }, 0);
+  
+  const mtdRevenueNetMegan = completedProjectsMegan
+    .filter(p => {
+      if (!p.actualDelivery) return false;
+      const deliveryDate = new Date(p.actualDelivery);
+      return deliveryDate.getFullYear() === currentYear && deliveryDate.getMonth() === currentMonth;
+    })
+    .reduce((sum, p) => {
+      const quote = parseFloat(p.projectQuote || "0");
+      const productionCost = parseFloat(p.productionCost || "0");
+      return sum + (quote - productionCost);
+    }, 0);
+
+  // SELENA Revenue Net calculations
+  const completedProjectsSelena = completedProjects.filter(p => p.projectManager === "SELENA");
+  
+  const ytdRevenueNetSelena = completedProjectsSelena
+    .filter(p => p.actualDelivery && new Date(p.actualDelivery).getFullYear() === currentYear)
+    .reduce((sum, p) => {
+      const quote = parseFloat(p.projectQuote || "0");
+      const productionCost = parseFloat(p.productionCost || "0");
+      return sum + (quote - productionCost);
+    }, 0);
+  
+  const mtdRevenueNetSelena = completedProjectsSelena
     .filter(p => {
       if (!p.actualDelivery) return false;
       const deliveryDate = new Date(p.actualDelivery);
@@ -50,6 +95,10 @@ export default function Reports() {
     completedProjects: completedProjects.length,
     ytdRevenueNet,
     mtdRevenueNet,
+    ytdRevenueNetMegan,
+    mtdRevenueNetMegan,
+    ytdRevenueNetSelena,
+    mtdRevenueNetSelena,
   };
 
   const formatCurrency = (amount: number) => {
@@ -179,69 +228,140 @@ export default function Reports() {
         </CardContent>
       </Card>
 
-      {/* Financial Dashboard Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="bg-green-50 border-green-200">
+      {/* Overall Revenue Net */}
+      <div className="mb-8">
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">Overall Revenue Net</h2>
+        <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
           <CardContent className="p-6">
-            <div className="flex items-center">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <DollarSign className="h-6 w-6 text-green-600" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex items-center">
+                <div className="p-3 bg-green-100 rounded-lg">
+                  <DollarSign className="h-6 w-6 text-green-600" />
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net">
+                    {formatCurrency(stats.ytdRevenueNet)}
+                  </h3>
+                  <p className="text-green-600 font-medium">Year to Date Revenue Net</p>
+                  <p className="text-xs text-gray-500 mt-1">Quote minus Production Cost</p>
+                </div>
               </div>
-              <div className="ml-4">
-                <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net">
-                  {formatCurrency(stats.ytdRevenueNet)}
-                </h3>
-                <p className="text-green-600 font-medium">Year to Date Revenue Net</p>
-                <p className="text-xs text-gray-500 mt-1">Quote minus Production Cost</p>
+              <div className="flex items-center">
+                <div className="p-3 bg-blue-100 rounded-lg">
+                  <DollarSign className="h-6 w-6 text-blue-600" />
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net">
+                    {formatCurrency(stats.mtdRevenueNet)}
+                  </h3>
+                  <p className="text-blue-600 font-medium">Month to Date Revenue Net</p>
+                  <p className="text-xs text-gray-500 mt-1">Quote minus Production Cost</p>
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
+      </div>
 
+      {/* MEGAN Revenue Net */}
+      <div className="mb-8">
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">MEGAN Revenue Net</h2>
+        <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+          <CardContent className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex items-center">
+                <div className="p-3 bg-purple-100 rounded-lg">
+                  <DollarSign className="h-6 w-6 text-purple-600" />
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net-megan">
+                    {formatCurrency(stats.ytdRevenueNetMegan)}
+                  </h3>
+                  <p className="text-purple-600 font-medium">Year to Date Revenue Net</p>
+                  <p className="text-xs text-gray-500 mt-1">MEGAN - Quote minus Production Cost</p>
+                </div>
+              </div>
+              <div className="flex items-center">
+                <div className="p-3 bg-pink-100 rounded-lg">
+                  <DollarSign className="h-6 w-6 text-pink-600" />
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net-megan">
+                    {formatCurrency(stats.mtdRevenueNetMegan)}
+                  </h3>
+                  <p className="text-pink-600 font-medium">Month to Date Revenue Net</p>
+                  <p className="text-xs text-gray-500 mt-1">MEGAN - Quote minus Production Cost</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* SELENA Revenue Net */}
+      <div className="mb-8">
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">SELENA Revenue Net</h2>
+        <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
+          <CardContent className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex items-center">
+                <div className="p-3 bg-orange-100 rounded-lg">
+                  <DollarSign className="h-6 w-6 text-orange-600" />
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net-selena">
+                    {formatCurrency(stats.ytdRevenueNetSelena)}
+                  </h3>
+                  <p className="text-orange-600 font-medium">Year to Date Revenue Net</p>
+                  <p className="text-xs text-gray-500 mt-1">SELENA - Quote minus Production Cost</p>
+                </div>
+              </div>
+              <div className="flex items-center">
+                <div className="p-3 bg-red-100 rounded-lg">
+                  <DollarSign className="h-6 w-6 text-red-600" />
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net-selena">
+                    {formatCurrency(stats.mtdRevenueNetSelena)}
+                  </h3>
+                  <p className="text-red-600 font-medium">Month to Date Revenue Net</p>
+                  <p className="text-xs text-gray-500 mt-1">SELENA - Quote minus Production Cost</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Additional Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <Card className="bg-blue-50 border-blue-200">
           <CardContent className="p-6">
             <div className="flex items-center">
               <div className="p-3 bg-blue-100 rounded-lg">
-                <DollarSign className="h-6 w-6 text-blue-600" />
-              </div>
-              <div className="ml-4">
-                <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net">
-                  {formatCurrency(stats.mtdRevenueNet)}
-                </h3>
-                <p className="text-blue-600 font-medium">Month to Date Revenue Net</p>
-                <p className="text-xs text-gray-500 mt-1">Quote minus Production Cost</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-orange-50 border-orange-200">
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <div className="p-3 bg-orange-100 rounded-lg">
-                <TrendingUp className="h-6 w-6 text-orange-600" />
+                <TrendingUp className="h-6 w-6 text-blue-600" />
               </div>
               <div className="ml-4">
                 <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-active-projects">
                   {stats.activeProjects}
                 </h3>
-                <p className="text-orange-600 font-medium">Active Projects</p>
+                <p className="text-blue-600 font-medium">Active Projects</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-purple-50 border-purple-200">
+        <Card className="bg-green-50 border-green-200">
           <CardContent className="p-6">
             <div className="flex items-center">
-              <div className="p-3 bg-purple-100 rounded-lg">
-                <CheckCircle className="h-6 w-6 text-purple-600" />
+              <div className="p-3 bg-green-100 rounded-lg">
+                <CheckCircle className="h-6 w-6 text-green-600" />
               </div>
               <div className="ml-4">
                 <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-completed-projects">
                   {stats.completedProjects}
                 </h3>
-                <p className="text-purple-600 font-medium">Completed Projects</p>
+                <p className="text-green-600 font-medium">Completed Projects</p>
               </div>
             </div>
           </CardContent>
