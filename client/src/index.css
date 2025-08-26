@@ -48,15 +48,13 @@
 
 /* Force full width layout */
 html, body {
-  width: 100vw;
-  overflow-x: auto;
+  width: 100%;
   margin: 0;
   padding: 0;
 }
 
 #root {
-  width: 100vw;
-  min-width: 100vw;
+  width: 100%;
   margin: 0;
   padding: 0;
 }

@@ -101,7 +101,7 @@ export default function ProjectList({ onEdit }: ProjectListProps) {
   }
 
   return (
-    <div className="space-y-6 w-full" style={{width: '100vw', margin: 0}}>
+    <div className="space-y-6 w-full">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Project Management</h1>
