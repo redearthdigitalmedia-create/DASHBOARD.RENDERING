@@ -195,10 +195,19 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 const isFirstInGroup = index === 0 || sortedProjects[index - 1].orderNumber !== project.orderNumber;
                 const isLastInGroup = index === sortedProjects.length - 1 || sortedProjects[index + 1].orderNumber !== project.orderNumber;
                 
+                // Get group index for alternating backgrounds
+                let groupIndex = 0;
+                for (let i = 0; i < index; i++) {
+                  if (i === 0 || sortedProjects[i].orderNumber !== sortedProjects[i - 1].orderNumber) {
+                    groupIndex++;
+                  }
+                }
+                const isEvenGroup = groupIndex % 2 === 0;
+                
                 return (
                 <TableRow 
                   key={project.id} 
-                  className={`hover:bg-gray-50 h-8 ${isFirstInGroup ? 'border-t-2 border-blue-200' : ''} ${isLastInGroup ? 'border-b-2 border-blue-200' : ''}`}
+                  className={`h-8 ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} ${isFirstInGroup ? 'border-t-4 border-blue-600 shadow-sm' : ''} ${isLastInGroup ? 'border-b-4 border-blue-600 shadow-sm' : ''}`}
                   data-testid={`row-project-${project.id}`}
                 >
                   <TableCell className="whitespace-nowrap font-mono font-semibold text-gray-900 text-xs px-2 py-1">
