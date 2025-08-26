@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertProjectSchema } from "@shared/schema";
 import { z } from "zod";
+import { exportRoutes } from "./routes/export";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all projects
@@ -156,6 +157,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to fetch projects" });
     }
   });
+
+  // Export routes
+  app.use("/api", exportRoutes);
 
   const httpServer = createServer(app);
   return httpServer;

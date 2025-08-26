@@ -67,5 +67,13 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // Initialize daily export scheduler
+    try {
+      const { initializeDailyExport } = require('./scheduler');
+      initializeDailyExport();
+    } catch (error) {
+      log('Daily export scheduler not initialized - missing configuration');
+    }
   });
 })();
