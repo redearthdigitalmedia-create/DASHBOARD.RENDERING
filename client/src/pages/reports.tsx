@@ -69,7 +69,7 @@ export default function Reports() {
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `red_earth_${reportType}_report_${dateRange}.json`;
+    link.download = `rendering_studio_${reportType}_report_${dateRange}.json`;
     link.click();
     window.URL.revokeObjectURL(url);
   };
