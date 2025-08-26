@@ -327,7 +327,7 @@ export default function Reports() {
             </CardContent>
           </Card>
         </div>
-        <p className="text-xs text-gray-500 mt-2 text-center">Quote minus Production Cost for COMPLETE projects</p>
+        <p className="text-xs text-gray-500 mt-2 text-center">Quote minus Production Cost for COMPLETE projects (using delivery date when available, entry date as fallback)</p>
       </div>
 
       {/* Additional Stats */}

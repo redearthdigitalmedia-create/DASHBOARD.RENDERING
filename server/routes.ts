@@ -51,7 +51,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (baseProject.projectStatus === "MODELING_WORKING" && !baseProject.projectStartDate) {
           baseProject.projectStartDate = new Date().toISOString().split('T')[0];
         }
-        if (baseProject.projectStatus === "INVOICE_SENT" && !baseProject.actualDelivery) {
+        if ((baseProject.projectStatus === "INVOICE_SENT" || baseProject.projectStatus === "COMPLETE") && !baseProject.actualDelivery) {
           baseProject.actualDelivery = new Date().toISOString().split('T')[0];
         }
         
@@ -66,8 +66,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           validatedData.projectStartDate = new Date().toISOString().split('T')[0];
         }
         
-        // Auto-populate actual delivery date if status is INVOICE_SENT
-        if (validatedData.projectStatus === 'INVOICE_SENT' && !validatedData.actualDelivery) {
+        // Auto-populate actual delivery date if status is INVOICE_SENT or COMPLETE
+        if ((validatedData.projectStatus === 'INVOICE_SENT' || validatedData.projectStatus === 'COMPLETE') && !validatedData.actualDelivery) {
           validatedData.actualDelivery = new Date().toISOString().split('T')[0];
         }
 
@@ -98,8 +98,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         projectData.projectStartDate = new Date().toISOString().split('T')[0];
       }
       
-      // Auto-populate actual delivery date if status changes to INVOICE_SENT and not already set
-      if (projectData.projectStatus === 'INVOICE_SENT' && !existingProject.actualDelivery) {
+      // Auto-populate actual delivery date if status changes to INVOICE_SENT or COMPLETE and not already set
+      if ((projectData.projectStatus === 'INVOICE_SENT' || projectData.projectStatus === 'COMPLETE') && !existingProject.actualDelivery) {
         projectData.actualDelivery = new Date().toISOString().split('T')[0];
       }
 
