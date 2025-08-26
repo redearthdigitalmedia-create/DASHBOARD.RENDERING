@@ -158,27 +158,27 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
         </div>
       </div>
 
-      <div className="overflow-x-auto w-full max-h-[70vh] relative">
-        <Table className="w-full table-auto text-xs">
-          <TableHeader className="sticky top-0 z-10">
+      <div className="overflow-auto w-full max-h-[70vh] border border-gray-200 rounded-lg">
+        <Table className="w-full table-auto text-xs relative">
+          <TableHeader className="sticky top-0 z-20 bg-gray-50">
             <TableRow className="bg-gray-50 h-8 border-b-2 border-gray-300">
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Order #</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Entry Date</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Client</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Contact</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Mgr</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Project Name</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Job Type</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Option</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Detail</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Quote</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Status</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Start</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Vendor</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Prod Cost</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Prod %</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Delivery</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50">Actions</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Order #</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Entry Date</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Client</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Contact</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Mgr</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Project Name</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Job Type</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Option</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Detail</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Quote</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Status</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Start</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Vendor</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Prod Cost</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Prod %</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Delivery</TableHead>
+              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
