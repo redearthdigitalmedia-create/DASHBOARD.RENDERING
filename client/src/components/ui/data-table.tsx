@@ -9,7 +9,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Edit2, Trash2, Search, Filter } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Edit2, Trash2, Search, Filter, Check, X } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import type { Project } from "@shared/schema";
 import { useState } from "react";
 
@@ -60,6 +64,32 @@ const formatDate = (date: string | null) => {
 export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [editingStatus, setEditingStatus] = useState<string | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      await apiRequest("PUT", `/api/projects/${id}`, { projectStatus: status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      toast({ title: "Success", description: "Project status updated successfully" });
+      setEditingStatus(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update project status",
+        variant: "destructive",
+      });
+      setEditingStatus(null);
+    },
+  });
+
+  const handleStatusChange = (projectId: string, newStatus: string) => {
+    updateStatusMutation.mutate({ id: projectId, status: newStatus });
+  };
 
   const filteredProjects = projects.filter(project => {
     const matchesSearch = 
@@ -194,12 +224,48 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                     {formatCurrency(project.projectQuote)}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <Badge 
-                      className={statusColors[project.projectStatus] || "bg-gray-100 text-gray-800"}
-                      data-testid={`badge-status-${project.projectStatus}`}
-                    >
-                      {project.projectStatus.replace('_', ' ')}
-                    </Badge>
+                    {editingStatus === project.id ? (
+                      <div className="flex items-center space-x-2">
+                        <Select 
+                          defaultValue={project.projectStatus}
+                          onValueChange={(value) => handleStatusChange(project.id, value)}
+                        >
+                          <SelectTrigger className="w-40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="QUOTE">Quote</SelectItem>
+                            <SelectItem value="SERVICE_AGREEMENT">Service Agreement</SelectItem>
+                            <SelectItem value="MODELING_WORKING">Modeling / Working</SelectItem>
+                            <SelectItem value="LUMION">Lumion</SelectItem>
+                            <SelectItem value="INVOICE_SENT">Invoice Sent</SelectItem>
+                            <SelectItem value="COMPLETE">Complete</SelectItem>
+                            <SelectItem value="REVISIONS">Revisions</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingStatus(null)}
+                          disabled={updateStatusMutation.isPending}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div 
+                        className="flex items-center space-x-2 cursor-pointer group"
+                        onClick={() => setEditingStatus(project.id)}
+                      >
+                        <Badge 
+                          className={`${statusColors[project.projectStatus] || "bg-gray-100 text-gray-800"} group-hover:opacity-80`}
+                          data-testid={`badge-status-${project.projectStatus}`}
+                        >
+                          {project.projectStatus.replace('_', ' ')}
+                        </Badge>
+                        <Edit2 className="h-3 w-3 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {formatDate(project.projectStartDate)}
