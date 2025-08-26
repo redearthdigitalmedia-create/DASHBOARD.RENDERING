@@ -259,7 +259,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   <td className="px-2 py-1 text-xs">{project.orderNumber}</td>
                   <td className="px-2 py-1 text-xs">{formatDate(project.entryDate)}</td>
                   <td className="px-2 py-1 text-xs">{project.clientName}</td>
-                  <td className="px-2 py-1 text-xs">{project.contactPerson}</td>
+                  <td className="px-2 py-1 text-xs">{project.contactName}</td>
                   <td className="px-2 py-1 text-xs">{project.projectManager}</td>
                   <td className="px-2 py-1 text-xs max-w-[200px] truncate">{project.projectName}</td>
                   <td className="px-2 py-1 text-xs">
@@ -286,15 +286,52 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   </td>
                   <td className="px-2 py-1 text-xs">{project.projectQuote ? `$${project.projectQuote}` : ''}</td>
                   <td className="px-2 py-1 text-xs">
-                    <Badge 
-                      className={`text-xs px-1.5 py-0.5 ${getStatusBadgeColor(project.status)}`}
-                      data-testid={`badge-status-${project.id}`}
-                    >
-                      {formatStatus(project.status)}
-                    </Badge>
+                    {editingStatus === project.id ? (
+                      <div className="flex items-center space-x-1">
+                        <Select 
+                          defaultValue={project.projectStatus}
+                          onValueChange={(value) => handleStatusChange(project.id, value)}
+                        >
+                          <SelectTrigger className="w-32 h-6 text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="QUOTE">Quote</SelectItem>
+                            <SelectItem value="SERVICE_AGREEMENT">Service Agreement</SelectItem>
+                            <SelectItem value="MODELING_WORKING">Modeling / Working</SelectItem>
+                            <SelectItem value="LUMION">Lumion</SelectItem>
+                            <SelectItem value="INVOICE_SENT">Invoice Sent</SelectItem>
+                            <SelectItem value="COMPLETE">Complete</SelectItem>
+                            <SelectItem value="REVISIONS">Revisions</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingStatus(null)}
+                          disabled={updateStatusMutation.isPending}
+                          className="h-6 w-6 p-0"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div 
+                        className="flex items-center space-x-2 cursor-pointer group"
+                        onClick={() => setEditingStatus(project.id)}
+                      >
+                        <Badge 
+                          className={`text-xs px-1.5 py-0.5 ${getStatusBadgeColor(project.projectStatus)} group-hover:opacity-80`}
+                          data-testid={`badge-status-${project.id}`}
+                        >
+                          {formatStatus(project.projectStatus)}
+                        </Badge>
+                        <Edit2 className="h-2 w-2 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                    )}
                   </td>
-                  <td className="px-2 py-1 text-xs">{project.startDate ? formatDate(project.startDate) : ''}</td>
-                  <td className="px-2 py-1 text-xs">{project.vendorName || ''}</td>
+                  <td className="px-2 py-1 text-xs">{project.projectStartDate ? formatDate(project.projectStartDate) : ''}</td>
+                  <td className="px-2 py-1 text-xs">{project.vendor || ''}</td>
                   <td className="px-2 py-1 text-xs">{project.productionCost ? `$${project.productionCost}` : ''}</td>
                   <td className="px-2 py-1 text-xs font-medium">
                     {project.projectQuote && project.productionCost 
@@ -302,7 +339,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                       : ''
                     }
                   </td>
-                  <td className="px-2 py-1 text-xs">{project.deliveryDate ? formatDate(project.deliveryDate) : ''}</td>
+                  <td className="px-2 py-1 text-xs">{project.actualDelivery ? formatDate(project.actualDelivery) : ''}</td>
                   <td className="px-2 py-1 text-xs">
                     <div className="flex gap-1">
                       <Button
