@@ -81,6 +81,16 @@ const jobTypeOptionDetails = {
   ],
 };
 
+interface JobTypeEntry {
+  jobType: string;
+  jobTypeOption?: string;
+  jobTypeOptionDetail?: string;
+  projectQuote?: string;
+  vendor?: string;
+  productionCost?: string;
+  projectDetails?: string;
+}
+
 export default function ProjectForm({ initialData, onCancel, onSuccess }: ProjectFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -90,6 +100,12 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
   const [selectedJobTypeOption, setSelectedJobTypeOption] = useState<string>(
     initialData?.jobTypeOption || ""
   );
+  const [isMultipleAssets, setIsMultipleAssets] = useState<boolean>(
+    initialData?.jobType === "MULTIPLE_ASSETS" || false
+  );
+  const [jobTypeEntries, setJobTypeEntries] = useState<JobTypeEntry[]>([
+    { jobType: "RENDERINGS" }
+  ]);
 
   const form = useForm<InsertProject>({
     resolver: zodResolver(insertProjectSchema),
@@ -127,6 +143,14 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
         setSelectedJobTypeOption("");
         form.setValue("jobTypeOption", undefined);
         form.setValue("jobTypeOptionDetail", undefined);
+        
+        // Handle MULTIPLE_ASSETS selection
+        if (value.jobType === "MULTIPLE_ASSETS") {
+          setIsMultipleAssets(true);
+        } else {
+          setIsMultipleAssets(false);
+          setJobTypeEntries([{ jobType: "RENDERINGS" }]);
+        }
       }
       
       if (name === "jobTypeOption") {
@@ -145,14 +169,41 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
     return () => subscription.unsubscribe();
   }, [form]);
 
+  const addJobTypeEntry = () => {
+    setJobTypeEntries(prev => [...prev, { jobType: "RENDERINGS" }]);
+  };
+
+  const removeJobTypeEntry = (index: number) => {
+    setJobTypeEntries(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const updateJobTypeEntry = (index: number, field: keyof JobTypeEntry, value: string) => {
+    setJobTypeEntries(prev => prev.map((entry, i) => 
+      i === index ? { ...entry, [field]: value } : entry
+    ));
+  };
+
   const createMutation = useMutation({
     mutationFn: async (data: InsertProject) => {
-      const response = await apiRequest("POST", "/api/projects", data);
-      return response.json();
+      if (isMultipleAssets) {
+        // Send multiple assets data to backend
+        const response = await apiRequest("POST", "/api/projects", {
+          ...data,
+          isMultipleAssets: true,
+          jobTypeEntries,
+        });
+        return response.json();
+      } else {
+        const response = await apiRequest("POST", "/api/projects", data);
+        return response.json();
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
-      toast({ title: "Success", description: "Project created successfully" });
+      const message = isMultipleAssets 
+        ? `Multiple asset project created successfully with ${jobTypeEntries.length} job types`
+        : "Project created successfully";
+      toast({ title: "Success", description: message });
       onSuccess();
     },
     onError: (error: any) => {
@@ -369,6 +420,170 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                     </FormItem>
                   )}
                 />
+              </div>
+            )}
+
+            {/* Multiple Assets Section */}
+            {isMultipleAssets && (
+              <div className="space-y-6">
+                <div className="border-t pt-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Job Type Details for Multiple Assets</h3>
+                  <p className="text-sm text-gray-600 mb-6">Add all job types that will be included in this order. Each job type can have its own options, details, and pricing.</p>
+                  
+                  {jobTypeEntries.map((entry, index) => (
+                    <div key={index} className="border border-gray-200 rounded-lg p-6 space-y-4 relative">
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-medium text-gray-900">Job Type {index + 1}</h4>
+                        {jobTypeEntries.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeJobTypeEntry(index)}
+                            className="text-red-500 hover:text-red-700"
+                          >
+                            Remove
+                          </Button>
+                        )}
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* Job Type Selection */}
+                        <div>
+                          <label className="text-sm font-medium text-gray-700">Job Type *</label>
+                          <Select
+                            value={entry.jobType}
+                            onValueChange={(value) => updateJobTypeEntry(index, 'jobType', value)}
+                          >
+                            <SelectTrigger className="mt-1">
+                              <SelectValue placeholder="Select Job Type" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="RENDERINGS">Renderings</SelectItem>
+                              <SelectItem value="FLOORPLANS">Floor Plans</SelectItem>
+                              <SelectItem value="SITE_PLANS">Site Plans</SelectItem>
+                              <SelectItem value="VIRTUAL_STAGING">Virtual Staging</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        {/* Job Type Option */}
+                        {entry.jobType && jobTypeOptions[entry.jobType as keyof typeof jobTypeOptions]?.length > 0 && (
+                          <div>
+                            <label className="text-sm font-medium text-gray-700">Job Type Option</label>
+                            <Select
+                              value={entry.jobTypeOption || ""}
+                              onValueChange={(value) => updateJobTypeEntry(index, 'jobTypeOption', value)}
+                            >
+                              <SelectTrigger className="mt-1">
+                                <SelectValue placeholder="Select Option" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {jobTypeOptions[entry.jobType as keyof typeof jobTypeOptions].map((option) => (
+                                  <SelectItem key={option.value} value={option.value}>
+                                    {option.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
+
+                        {/* Job Type Option Detail */}
+                        {entry.jobTypeOption && jobTypeOptionDetails[entry.jobTypeOption as keyof typeof jobTypeOptionDetails]?.length > 0 && (
+                          <div className="md:col-span-2">
+                            <label className="text-sm font-medium text-gray-700">Job Type Option Detail</label>
+                            <Select
+                              value={entry.jobTypeOptionDetail || ""}
+                              onValueChange={(value) => updateJobTypeEntry(index, 'jobTypeOptionDetail', value)}
+                            >
+                              <SelectTrigger className="mt-1">
+                                <SelectValue placeholder="Select Detail" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {jobTypeOptionDetails[entry.jobTypeOption as keyof typeof jobTypeOptionDetails].map((detail) => (
+                                  <SelectItem key={detail.value} value={detail.value}>
+                                    {detail.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
+
+                        {/* Individual Quote */}
+                        <div>
+                          <label className="text-sm font-medium text-gray-700">Quote for this Job Type</label>
+                          <div className="relative mt-1">
+                            <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              placeholder="0.00"
+                              className="pl-8"
+                              value={entry.projectQuote || ""}
+                              onChange={(e) => updateJobTypeEntry(index, 'projectQuote', e.target.value)}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Vendor */}
+                        <div>
+                          <label className="text-sm font-medium text-gray-700">Vendor</label>
+                          <Input
+                            placeholder="Enter vendor name"
+                            className="mt-1"
+                            value={entry.vendor || ""}
+                            onChange={(e) => updateJobTypeEntry(index, 'vendor', e.target.value)}
+                          />
+                        </div>
+
+                        {/* Production Cost */}
+                        <div>
+                          <label className="text-sm font-medium text-gray-700">Production Cost</label>
+                          <div className="relative mt-1">
+                            <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              placeholder="0.00"
+                              className="pl-8"
+                              value={entry.productionCost || ""}
+                              onChange={(e) => updateJobTypeEntry(index, 'productionCost', e.target.value)}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Project Details */}
+                        <div>
+                          <label className="text-sm font-medium text-gray-700">Details for this Job Type</label>
+                          <Input
+                            placeholder="Additional details or notes"
+                            className="mt-1"
+                            value={entry.projectDetails || ""}
+                            onChange={(e) => updateJobTypeEntry(index, 'projectDetails', e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  <div className="flex justify-between items-center pt-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={addJobTypeEntry}
+                      className="flex items-center space-x-2"
+                    >
+                      <span>Add Another Job Type</span>
+                    </Button>
+                    <p className="text-sm text-gray-500">
+                      Total Job Types: {jobTypeEntries.length}
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
 

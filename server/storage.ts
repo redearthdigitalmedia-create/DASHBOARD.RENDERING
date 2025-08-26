@@ -9,6 +9,15 @@ export interface IStorage {
   
   // Project methods
   createProject(project: InsertProject): Promise<Project>;
+  createMultipleProjects(baseProject: Omit<InsertProject, 'jobType' | 'jobTypeOption' | 'jobTypeOptionDetail'>, jobTypes: Array<{
+    jobType: 'RENDERINGS' | 'FLOORPLANS' | 'SITE_PLANS' | 'VIRTUAL_STAGING';
+    jobTypeOption?: string;
+    jobTypeOptionDetail?: string;
+    projectQuote?: string;
+    vendor?: string;
+    productionCost?: string;
+    projectDetails?: string;
+  }>): Promise<Project[]>;
   getProject(id: string): Promise<Project | undefined>;
   getAllProjects(): Promise<Project[]>;
   updateProject(id: string, project: Partial<InsertProject>): Promise<Project>;
@@ -46,6 +55,39 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return newProject;
+  }
+
+  async createMultipleProjects(baseProject: Omit<InsertProject, 'jobType' | 'jobTypeOption' | 'jobTypeOptionDetail'>, jobTypes: Array<{
+    jobType: 'RENDERINGS' | 'FLOORPLANS' | 'SITE_PLANS' | 'VIRTUAL_STAGING';
+    jobTypeOption?: string;
+    jobTypeOptionDetail?: string;
+    projectQuote?: string;
+    vendor?: string;
+    productionCost?: string;
+    projectDetails?: string;
+  }>): Promise<Project[]> {
+    // Generate single order number for all related projects
+    const orderNumber = await this.generateOrderNumber();
+    
+    const projectsToCreate = jobTypes.map(jobTypeData => ({
+      ...baseProject,
+      jobType: jobTypeData.jobType,
+      jobTypeOption: jobTypeData.jobTypeOption || null,
+      jobTypeOptionDetail: jobTypeData.jobTypeOptionDetail || null,
+      projectQuote: jobTypeData.projectQuote || baseProject.projectQuote,
+      vendor: jobTypeData.vendor || baseProject.vendor,
+      productionCost: jobTypeData.productionCost || baseProject.productionCost,
+      projectDetails: jobTypeData.projectDetails || baseProject.projectDetails,
+      orderNumber,
+      updatedAt: sql`CURRENT_TIMESTAMP`,
+    }));
+    
+    const newProjects = await db
+      .insert(projects)
+      .values(projectsToCreate)
+      .returning();
+      
+    return newProjects;
   }
 
   private async generateOrderNumber(): Promise<string> {

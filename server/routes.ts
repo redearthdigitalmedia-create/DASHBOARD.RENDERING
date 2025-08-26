@@ -33,20 +33,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new project
   app.post("/api/projects", async (req, res) => {
     try {
-      const projectData = insertProjectSchema.parse(req.body);
+      const { isMultipleAssets, jobTypeEntries, ...projectData } = req.body;
       
-      // Auto-populate project start date if status is MODELING_WORKING
-      if (projectData.projectStatus === 'MODELING_WORKING' && !projectData.projectStartDate) {
-        projectData.projectStartDate = new Date().toISOString().split('T')[0];
-      }
-      
-      // Auto-populate actual delivery date if status is INVOICE_SENT
-      if (projectData.projectStatus === 'INVOICE_SENT' && !projectData.actualDelivery) {
-        projectData.actualDelivery = new Date().toISOString().split('T')[0];
-      }
+      if (isMultipleAssets && jobTypeEntries && Array.isArray(jobTypeEntries)) {
+        // Handle multiple assets creation
+        const baseProject = insertProjectSchema.omit({ jobType: true, jobTypeOption: true, jobTypeOptionDetail: true }).parse(projectData);
+        
+        // Auto-populate dates for base project
+        if (baseProject.projectStatus === "MODELING_WORKING" && !baseProject.projectStartDate) {
+          baseProject.projectStartDate = new Date().toISOString().split('T')[0];
+        }
+        if (baseProject.projectStatus === "INVOICE_SENT" && !baseProject.actualDelivery) {
+          baseProject.actualDelivery = new Date().toISOString().split('T')[0];
+        }
+        
+        const projects = await storage.createMultipleProjects(baseProject, jobTypeEntries);
+        res.status(201).json(projects);
+      } else {
+        // Handle single project creation
+        const validatedData = insertProjectSchema.parse(projectData);
+        
+        // Auto-populate project start date if status is MODELING_WORKING
+        if (validatedData.projectStatus === 'MODELING_WORKING' && !validatedData.projectStartDate) {
+          validatedData.projectStartDate = new Date().toISOString().split('T')[0];
+        }
+        
+        // Auto-populate actual delivery date if status is INVOICE_SENT
+        if (validatedData.projectStatus === 'INVOICE_SENT' && !validatedData.actualDelivery) {
+          validatedData.actualDelivery = new Date().toISOString().split('T')[0];
+        }
 
-      const project = await storage.createProject(projectData);
-      res.status(201).json(project);
+        const project = await storage.createProject(validatedData);
+        res.status(201).json(project);
+      }
     } catch (error) {
       console.error("Error creating project:", error);
       if (error instanceof z.ZodError) {
