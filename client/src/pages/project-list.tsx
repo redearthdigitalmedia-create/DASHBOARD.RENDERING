@@ -42,7 +42,16 @@ export default function ProjectList({ onEdit }: ProjectListProps) {
   };
 
   const handleExport = () => {
-    // Create CSV content
+    // Direct download from API endpoint
+    const timestamp = new Date().toISOString().split('T')[0];
+    const link = document.createElement("a");
+    link.href = `/api/export/csv`;
+    link.download = `red-earth-projects-${timestamp}.csv`;
+    link.click();
+  };
+
+  const handleOldExport = () => {
+    // Create CSV content (keeping old method as backup)
     const headers = [
       "Entry Date",
       "Client Name", 
