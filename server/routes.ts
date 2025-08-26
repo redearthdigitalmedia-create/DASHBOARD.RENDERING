@@ -1,5 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import multer from "multer";
+import * as XLSX from "xlsx";
 import { storage } from "./storage";
 import { insertProjectSchema } from "@shared/schema";
 import { z } from "zod";
@@ -7,6 +9,24 @@ import { exportRoutes } from "./routes/export";
 import { testExportRoutes } from "./routes/test-export";
 import { testNowRoutes } from "./routes/test-now";
 import { debugSheetsRoutes } from "./routes/debug-sheets";
+
+// Configure multer for file uploads
+const upload = multer({ 
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // .xlsx
+      'application/vnd.ms-excel', // .xls
+      'text/csv' // .csv
+    ];
+    if (allowedTypes.includes(file.mimetype) || file.originalname.match(/\.(xlsx|xls|csv)$/i)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only Excel and CSV files are allowed.'));
+    }
+  }
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all projects
@@ -158,6 +178,156 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching projects by status:", error);
       res.status(500).json({ message: "Failed to fetch projects" });
+    }
+  });
+
+  // Excel Import Route
+  app.post("/api/projects/import-excel", upload.single('excel'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "No file uploaded" 
+        });
+      }
+
+      // Read the uploaded file
+      const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      
+      // Convert to JSON
+      const rawData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+      
+      if (rawData.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "The Excel file appears to be empty"
+        });
+      }
+
+      // Define column mappings (flexible header matching)
+      const columnMappings = {
+        orderNumber: ['order number', 'order_number', 'order', 'ordernumber'],
+        clientName: ['client name', 'client_name', 'client', 'clientname'],
+        jobType: ['job type', 'job_type', 'jobtype', 'type'],
+        projectManager: ['project manager', 'project_manager', 'manager', 'projectmanager'],
+        projectStatus: ['project status', 'project_status', 'status', 'projectstatus'],
+        projectQuote: ['project quote', 'project_quote', 'quote', 'projectquote'],
+        productionCost: ['production cost', 'production_cost', 'vendor cost', 'vendor_cost', 'cost'],
+        projectStartDate: ['project start date', 'project_start_date', 'start date', 'start_date', 'startdate'],
+        actualDelivery: ['actual delivery', 'actual_delivery', 'delivery date', 'delivery_date', 'delivered'],
+        jobTypeOption: ['job type option', 'job_type_option', 'option'],
+        jobTypeOptionDetail: ['job type option detail', 'job_type_option_detail', 'detail']
+      };
+
+      // Find column headers (case insensitive)
+      const firstRow = rawData[0] as Record<string, any>;
+      const headerMapping: Record<string, string> = {};
+      
+      for (const [field, possibleHeaders] of Object.entries(columnMappings)) {
+        for (const header of Object.keys(firstRow)) {
+          if (possibleHeaders.includes(header.toLowerCase().trim())) {
+            headerMapping[field] = header;
+            break;
+          }
+        }
+      }
+
+      // Validate required fields
+      const requiredFields = ['orderNumber', 'clientName', 'jobType', 'projectManager', 'projectStatus'];
+      const missingFields = requiredFields.filter(field => !headerMapping[field]);
+      
+      if (missingFields.length > 0) {
+        return res.status(400).json({
+          success: false,
+          message: `Missing required columns: ${missingFields.join(', ')}. Available columns: ${Object.keys(firstRow).join(', ')}`,
+        });
+      }
+
+      let importedCount = 0;
+      const errors: string[] = [];
+
+      // Process each row
+      for (let i = 0; i < rawData.length; i++) {
+        const row = rawData[i] as Record<string, any>;
+        const rowNum = i + 1;
+        
+        try {
+          // Map the data
+          const projectData: any = {};
+          
+          for (const [field, header] of Object.entries(headerMapping)) {
+            const value = row[header];
+            if (value !== undefined && value !== "") {
+              // Handle special field transformations
+              if (field === 'projectQuote' || field === 'productionCost') {
+                const numValue = typeof value === 'string' 
+                  ? parseFloat(value.replace(/[,$\s]/g, ''))
+                  : parseFloat(value);
+                if (!isNaN(numValue)) {
+                  projectData[field] = numValue;
+                }
+              } else if (field === 'projectStartDate' || field === 'actualDelivery') {
+                if (value instanceof Date) {
+                  projectData[field] = value.toISOString().split('T')[0];
+                } else if (typeof value === 'string' && value.trim()) {
+                  const date = new Date(value);
+                  if (!isNaN(date.getTime())) {
+                    projectData[field] = date.toISOString().split('T')[0];
+                  }
+                }
+              } else {
+                projectData[field] = String(value).trim();
+              }
+            }
+          }
+
+          // Add orderNumber back since it's required for import
+          const importSchema = insertProjectSchema.extend({
+            orderNumber: z.string()
+          });
+          const validatedData = importSchema.parse(projectData);
+          
+          // Auto-populate dates based on status
+          if (validatedData.projectStatus === 'MODELING_WORKING' && !validatedData.projectStartDate) {
+            validatedData.projectStartDate = new Date().toISOString().split('T')[0];
+          }
+          if ((validatedData.projectStatus === 'INVOICE_SENT' || validatedData.projectStatus === 'COMPLETE') && !validatedData.actualDelivery) {
+            validatedData.actualDelivery = new Date().toISOString().split('T')[0];
+          }
+
+          // Check if project exists and update or create
+          const existingProjects = await storage.getAllProjects();
+          const existingProject = existingProjects.find(p => p.orderNumber === validatedData.orderNumber);
+          
+          if (existingProject) {
+            await storage.updateProject(existingProject.id, validatedData);
+          } else {
+            await storage.createProject(validatedData);
+          }
+          
+          importedCount++;
+        } catch (error) {
+          const errorMsg = `Row ${rowNum}: ${error instanceof Error ? error.message : 'Invalid data'}`;
+          errors.push(errorMsg);
+          if (errors.length > 20) break; // Limit error reporting
+        }
+      }
+
+      res.json({
+        success: true,
+        message: `Successfully processed ${importedCount} projects from ${rawData.length} rows`,
+        imported: importedCount,
+        errors: errors.length > 0 ? errors.slice(0, 10) : undefined
+      });
+
+    } catch (error) {
+      console.error("Excel import error:", error);
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : "Failed to process Excel file"
+      });
     }
   });
 

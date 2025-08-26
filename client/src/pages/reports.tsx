@@ -4,7 +4,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download } from "lucide-react";
+import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload } from "lucide-react";
+import { ExcelUploader } from "@/components/ExcelUploader";
 import type { Project } from "@shared/schema";
 
 export default function Reports() {
@@ -329,6 +330,11 @@ export default function Reports() {
           </Card>
         </div>
         <p className="text-xs text-gray-500 mt-2 text-center">Quote minus Production Cost for COMPLETE projects (using delivery date when available, entry date as fallback)</p>
+      </div>
+
+      {/* Excel Import Section */}
+      <div className="mb-8">
+        <ExcelUploader />
       </div>
 
       {/* Additional Stats */}
