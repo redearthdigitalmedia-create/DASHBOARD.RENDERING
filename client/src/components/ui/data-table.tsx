@@ -29,6 +29,13 @@ const statusColors = {
   REVISIONS: "bg-red-100 text-red-800",
 };
 
+const jobTypeColors = {
+  RENDERINGS: "bg-blue-100 text-blue-800",
+  FLOORPLANS: "bg-green-100 text-green-800", 
+  SITE_PLANS: "bg-purple-100 text-purple-800",
+  VIRTUAL_STAGING: "bg-orange-100 text-orange-800",
+};
+
 const formatCurrency = (amount: string | null) => {
   if (!amount) return "-";
   return new Intl.NumberFormat('en-US', {
@@ -152,13 +159,13 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                     {project.projectName}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <div className="font-medium">
+                    <div className={`text-sm px-2 py-1 rounded inline-block font-medium ${jobTypeColors[project.jobType] || "bg-gray-100 text-gray-800"}`}>
                       {project.jobType.replace('_', ' ')}
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {project.jobTypeOption ? (
-                      <div className="text-sm text-blue-600 bg-blue-50 px-2 py-1 rounded inline-block">
+                      <div className="text-sm text-gray-800 bg-gray-100 px-2 py-1 rounded inline-block border">
                         {project.jobTypeOption.replace('_', ' ')}
                       </div>
                     ) : (
@@ -167,7 +174,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {project.jobTypeOptionDetail ? (
-                      <div className="text-sm text-green-600 bg-green-50 px-2 py-1 rounded inline-block">
+                      <div className="text-sm text-gray-800 bg-white px-2 py-1 rounded inline-block border border-gray-300">
                         {project.jobTypeOptionDetail.replace('_', ' ')}
                       </div>
                     ) : (
