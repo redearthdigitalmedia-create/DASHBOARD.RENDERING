@@ -21,9 +21,14 @@ export default function Reports() {
   
   const completedProjects = projects.filter(p => p.projectStatus === "COMPLETE");
   
-  // Overall Revenue Net calculations
+
+  
+  // Overall Revenue Net calculations - using entry date if no actual delivery date
   const ytdRevenueNet = completedProjects
-    .filter(p => p.actualDelivery && new Date(p.actualDelivery).getFullYear() === currentYear)
+    .filter(p => {
+      const dateToUse = p.actualDelivery || p.entryDate;
+      return dateToUse && new Date(dateToUse).getFullYear() === currentYear;
+    })
     .reduce((sum, p) => {
       const quote = parseFloat(p.projectQuote || "0");
       const productionCost = parseFloat(p.productionCost || "0");
@@ -32,8 +37,9 @@ export default function Reports() {
   
   const mtdRevenueNet = completedProjects
     .filter(p => {
-      if (!p.actualDelivery) return false;
-      const deliveryDate = new Date(p.actualDelivery);
+      const dateToUse = p.actualDelivery || p.entryDate;
+      if (!dateToUse) return false;
+      const deliveryDate = new Date(dateToUse);
       return deliveryDate.getFullYear() === currentYear && deliveryDate.getMonth() === currentMonth;
     })
     .reduce((sum, p) => {
@@ -46,7 +52,10 @@ export default function Reports() {
   const completedProjectsMegan = completedProjects.filter(p => p.projectManager === "MEGAN");
   
   const ytdRevenueNetMegan = completedProjectsMegan
-    .filter(p => p.actualDelivery && new Date(p.actualDelivery).getFullYear() === currentYear)
+    .filter(p => {
+      const dateToUse = p.actualDelivery || p.entryDate;
+      return dateToUse && new Date(dateToUse).getFullYear() === currentYear;
+    })
     .reduce((sum, p) => {
       const quote = parseFloat(p.projectQuote || "0");
       const productionCost = parseFloat(p.productionCost || "0");
@@ -55,8 +64,9 @@ export default function Reports() {
   
   const mtdRevenueNetMegan = completedProjectsMegan
     .filter(p => {
-      if (!p.actualDelivery) return false;
-      const deliveryDate = new Date(p.actualDelivery);
+      const dateToUse = p.actualDelivery || p.entryDate;
+      if (!dateToUse) return false;
+      const deliveryDate = new Date(dateToUse);
       return deliveryDate.getFullYear() === currentYear && deliveryDate.getMonth() === currentMonth;
     })
     .reduce((sum, p) => {
@@ -69,7 +79,10 @@ export default function Reports() {
   const completedProjectsSelena = completedProjects.filter(p => p.projectManager === "SELENA");
   
   const ytdRevenueNetSelena = completedProjectsSelena
-    .filter(p => p.actualDelivery && new Date(p.actualDelivery).getFullYear() === currentYear)
+    .filter(p => {
+      const dateToUse = p.actualDelivery || p.entryDate;
+      return dateToUse && new Date(dateToUse).getFullYear() === currentYear;
+    })
     .reduce((sum, p) => {
       const quote = parseFloat(p.projectQuote || "0");
       const productionCost = parseFloat(p.productionCost || "0");
@@ -78,8 +91,9 @@ export default function Reports() {
   
   const mtdRevenueNetSelena = completedProjectsSelena
     .filter(p => {
-      if (!p.actualDelivery) return false;
-      const deliveryDate = new Date(p.actualDelivery);
+      const dateToUse = p.actualDelivery || p.entryDate;
+      if (!dateToUse) return false;
+      const deliveryDate = new Date(dateToUse);
       return deliveryDate.getFullYear() === currentYear && deliveryDate.getMonth() === currentMonth;
     })
     .reduce((sum, p) => {
