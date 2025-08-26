@@ -38,6 +38,7 @@ const jobTypeColors = {
   FLOORPLANS: "bg-green-100 text-green-800", 
   SITE_PLANS: "bg-purple-100 text-purple-800",
   VIRTUAL_STAGING: "bg-orange-100 text-orange-800",
+  MULTIPLE_ASSETS: "bg-indigo-100 text-indigo-800",
 };
 
 const formatCurrency = (amount: string | null) => {
@@ -160,6 +161,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
         <Table className="w-full table-auto">
           <TableHeader>
             <TableRow className="bg-gray-50">
+              <TableHead className="whitespace-nowrap">Order Number</TableHead>
               <TableHead className="whitespace-nowrap">Entry Date</TableHead>
               <TableHead className="whitespace-nowrap">Client Name</TableHead>
               <TableHead className="whitespace-nowrap">Contact</TableHead>
@@ -181,7 +183,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
           <TableBody>
             {filteredProjects.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={16} className="text-center py-8">
+                <TableCell colSpan={17} className="text-center py-8">
                   <div className="text-gray-500" data-testid="text-no-projects">
                     No projects found. {searchTerm || filterStatus || filterManager ? "Try adjusting your filters." : "Start by creating your first project."}
                   </div>
@@ -194,6 +196,9 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   className="hover:bg-gray-50"
                   data-testid={`row-project-${project.id}`}
                 >
+                  <TableCell className="whitespace-nowrap font-mono font-semibold text-gray-900">
+                    {project.orderNumber}
+                  </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {formatDate(project.entryDate)}
                   </TableCell>

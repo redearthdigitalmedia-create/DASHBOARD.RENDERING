@@ -4,7 +4,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const projectManagerEnum = pgEnum('project_manager', ['SELENA', 'MEGAN']);
-export const jobTypeEnum = pgEnum('job_type', ['RENDERINGS', 'FLOORPLANS', 'SITE_PLANS', 'VIRTUAL_STAGING']);
+export const jobTypeEnum = pgEnum('job_type', ['RENDERINGS', 'FLOORPLANS', 'SITE_PLANS', 'VIRTUAL_STAGING', 'MULTIPLE_ASSETS']);
 export const projectStatusEnum = pgEnum('project_status', [
   'QUOTE', 
   'SERVICE_AGREEMENT', 
@@ -17,6 +17,7 @@ export const projectStatusEnum = pgEnum('project_status', [
 
 export const projects = pgTable("projects", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderNumber: text("order_number").notNull(),
   entryDate: date("entry_date").notNull(),
   clientName: text("client_name").notNull(),
   contactName: text("contact_name").notNull(),
@@ -32,6 +33,7 @@ export const projects = pgTable("projects", {
   productionCost: decimal("production_cost", { precision: 12, scale: 2 }),
   actualDelivery: date("actual_delivery"), // Auto-populated when status = INVOICE_SENT
   projectDetails: text("project_details"),
+  parentOrderId: varchar("parent_order_id"), // For MULTIPLE_ASSETS items to reference the parent order
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
   updatedAt: timestamp("updated_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });

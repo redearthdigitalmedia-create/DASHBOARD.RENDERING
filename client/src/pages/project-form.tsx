@@ -306,6 +306,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                         <SelectItem value="FLOORPLANS">Floor Plans</SelectItem>
                         <SelectItem value="SITE_PLANS">Site Plans</SelectItem>
                         <SelectItem value="VIRTUAL_STAGING">Virtual Staging</SelectItem>
+                        <SelectItem value="MULTIPLE_ASSETS">Multiple Assets</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

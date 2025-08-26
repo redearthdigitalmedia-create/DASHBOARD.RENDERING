@@ -34,14 +34,38 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createProject(project: InsertProject): Promise<Project> {
+    // Generate order number
+    const orderNumber = await this.generateOrderNumber();
+    
     const [newProject] = await db
       .insert(projects)
       .values({
         ...project,
+        orderNumber,
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .returning();
     return newProject;
+  }
+
+  private async generateOrderNumber(): Promise<string> {
+    // Get the latest order number to increment
+    const [lastProject] = await db
+      .select({ orderNumber: projects.orderNumber })
+      .from(projects)
+      .orderBy(desc(projects.createdAt))
+      .limit(1);
+    
+    if (!lastProject) {
+      return 'ORD-0001';
+    }
+    
+    // Extract the number from the last order (ORD-0001 -> 1)
+    const lastNumber = parseInt(lastProject.orderNumber.split('-')[1]) || 0;
+    const nextNumber = lastNumber + 1;
+    
+    // Format as ORD-0001, ORD-0002, etc.
+    return `ORD-${nextNumber.toString().padStart(4, '0')}`;
   }
 
   async getProject(id: string): Promise<Project | undefined> {
