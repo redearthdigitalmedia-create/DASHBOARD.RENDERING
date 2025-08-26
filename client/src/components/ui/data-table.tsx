@@ -194,7 +194,9 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               sortedProjects.map((project, index) => {
                 const isFirstInGroup = index === 0 || sortedProjects[index - 1].orderNumber !== project.orderNumber;
                 const isLastInGroup = index === sortedProjects.length - 1 || sortedProjects[index + 1].orderNumber !== project.orderNumber;
-                const isWithinGroup = !isFirstInGroup && index > 0 && sortedProjects[index - 1].orderNumber === project.orderNumber;
+                
+                // Check if this is within a group (same order number) but not the first row of that group
+                const isBetweenJobTypes = !isFirstInGroup && index > 0 && sortedProjects[index - 1].orderNumber === project.orderNumber;
                 
                 // Get group index for alternating backgrounds
                 let groupIndex = 0;
@@ -205,10 +207,22 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 }
                 const isEvenGroup = groupIndex % 2 === 0;
                 
+                // Build the className based on position in group
+                let borderClasses = '';
+                if (isFirstInGroup) {
+                  borderClasses += 'border-t-4 border-blue-600 shadow-sm ';
+                }
+                if (isLastInGroup) {
+                  borderClasses += 'border-b-4 border-blue-600 shadow-sm ';
+                }
+                if (isBetweenJobTypes) {
+                  borderClasses += 'border-t border-green-200 ';
+                }
+                
                 return (
                 <TableRow 
                   key={project.id} 
-                  className={`h-8 ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} ${isFirstInGroup ? 'border-t-4 border-blue-600 shadow-sm' : ''} ${isLastInGroup ? 'border-b-4 border-blue-600 shadow-sm' : ''} ${isWithinGroup ? 'border-t border-green-200' : ''}`}
+                  className={`h-8 ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} ${borderClasses}`}
                   data-testid={`row-project-${project.id}`}
                 >
                   <TableCell className="whitespace-nowrap font-mono font-semibold text-gray-900 text-xs px-2 py-1">
