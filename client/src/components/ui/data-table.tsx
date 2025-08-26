@@ -64,6 +64,7 @@ const formatDate = (date: string | null) => {
 export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [filterManager, setFilterManager] = useState("");
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -98,8 +99,9 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
       project.contactName.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesStatus = filterStatus === "" || project.projectStatus === filterStatus;
+    const matchesManager = filterManager === "" || project.projectManager === filterManager;
     
-    return matchesSearch && matchesStatus;
+    return matchesSearch && matchesStatus && matchesManager;
   });
 
   return (
@@ -136,6 +138,16 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               <option value="COMPLETE">Complete</option>
               <option value="REVISIONS">Revisions</option>
             </select>
+            <select
+              value={filterManager}
+              onChange={(e) => setFilterManager(e.target.value)}
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-earth focus:border-red-earth"
+              data-testid="select-filter-manager"
+            >
+              <option value="">All Managers</option>
+              <option value="SELENA">Selena</option>
+              <option value="MEGAN">Megan</option>
+            </select>
             <Button variant="outline" data-testid="button-filter">
               <Filter className="h-4 w-4 mr-2" />
               Filter
@@ -171,7 +183,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               <TableRow>
                 <TableCell colSpan={16} className="text-center py-8">
                   <div className="text-gray-500" data-testid="text-no-projects">
-                    No projects found. {searchTerm || filterStatus ? "Try adjusting your filters." : "Start by creating your first project."}
+                    No projects found. {searchTerm || filterStatus || filterManager ? "Try adjusting your filters." : "Start by creating your first project."}
                   </div>
                 </TableCell>
               </TableRow>
