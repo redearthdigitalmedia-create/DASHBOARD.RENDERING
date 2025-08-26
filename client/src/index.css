@@ -46,6 +46,17 @@
   --charcoal: hsl(209, 21%, 25%);
 }
 
+/* Force full width layout */
+html, body {
+  width: 100vw;
+  overflow-x: auto;
+}
+
+#root {
+  width: 100%;
+  min-width: 100vw;
+}
+
 .dark {
   --background: hsl(0, 0%, 0%);
   --foreground: hsl(200, 6.6667%, 91.1765%);
