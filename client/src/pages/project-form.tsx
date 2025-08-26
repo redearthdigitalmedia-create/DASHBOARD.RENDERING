@@ -37,11 +37,23 @@ const jobTypeOptions = {
   VIRTUAL_STAGING: [],
 };
 
+const jobTypeOptionDetails = {
+  EXTERIOR: [
+    { value: "FRONT_ONLY", label: "Front Only" },
+    { value: "FRONT_AND_ONE_SIDE", label: "Front and One Side" },
+    { value: "ALL_SIDES", label: "All Sides" },
+  ],
+  // Add more option details for other job type options as needed
+};
+
 export default function ProjectForm({ initialData, onCancel, onSuccess }: ProjectFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedJobType, setSelectedJobType] = useState<string>(
     initialData?.jobType || "RENDERINGS"
+  );
+  const [selectedJobTypeOption, setSelectedJobTypeOption] = useState<string>(
+    initialData?.jobTypeOption || ""
   );
 
   const form = useForm<InsertProject>({
@@ -54,6 +66,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
       projectName: initialData.projectName,
       jobType: initialData.jobType,
       jobTypeOption: initialData.jobTypeOption || undefined,
+      jobTypeOptionDetail: initialData.jobTypeOptionDetail || undefined,
       projectQuote: initialData.projectQuote || undefined,
       projectStatus: initialData.projectStatus,
       projectStartDate: initialData.projectStartDate || undefined,
@@ -76,7 +89,14 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
     const subscription = form.watch((value, { name }) => {
       if (name === "jobType") {
         setSelectedJobType(value.jobType || "");
+        setSelectedJobTypeOption("");
         form.setValue("jobTypeOption", undefined);
+        form.setValue("jobTypeOptionDetail", undefined);
+      }
+      
+      if (name === "jobTypeOption") {
+        setSelectedJobTypeOption(value.jobTypeOption || "");
+        form.setValue("jobTypeOptionDetail", undefined);
       }
       
       // Auto-populate project start date when status changes to MODELING_WORKING
@@ -285,6 +305,36 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                 />
               )}
             </div>
+
+            {/* Row 3.5: Job Type Option Detail - Conditional on Job Type Option */}
+            {selectedJobTypeOption && jobTypeOptionDetails[selectedJobTypeOption as keyof typeof jobTypeOptionDetails]?.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="jobTypeOptionDetail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Job Type Option Detail</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value || undefined}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-job-type-option-detail">
+                            <SelectValue placeholder="Select Detail" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {jobTypeOptionDetails[selectedJobTypeOption as keyof typeof jobTypeOptionDetails].map((detail) => (
+                            <SelectItem key={detail.value} value={detail.value}>
+                              {detail.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            )}
 
             {/* Row 4: Project Quote, Project Status */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
