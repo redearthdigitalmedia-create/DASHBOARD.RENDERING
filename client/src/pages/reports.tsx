@@ -228,109 +228,92 @@ export default function Reports() {
         </CardContent>
       </Card>
 
-      {/* Overall Revenue Net */}
+      {/* Revenue Net Dashboard - Single Row */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Overall Revenue Net</h2>
-        <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
-          <CardContent className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="flex items-center">
-                <div className="p-3 bg-green-100 rounded-lg">
-                  <DollarSign className="h-6 w-6 text-green-600" />
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net">
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">Revenue Net Dashboard</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Overall Revenue Net */}
+          <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+            <CardContent className="p-4">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">Overall</h3>
+              <div className="space-y-4">
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <DollarSign className="h-5 w-5 text-green-600 mr-2" />
+                    <span className="text-xs text-gray-500">YTD Net</span>
+                  </div>
+                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net">
                     {formatCurrency(stats.ytdRevenueNet)}
-                  </h3>
-                  <p className="text-green-600 font-medium">Year to Date Revenue Net</p>
-                  <p className="text-xs text-gray-500 mt-1">Quote minus Production Cost</p>
+                  </h4>
                 </div>
-              </div>
-              <div className="flex items-center">
-                <div className="p-3 bg-blue-100 rounded-lg">
-                  <DollarSign className="h-6 w-6 text-blue-600" />
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net">
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <DollarSign className="h-5 w-5 text-blue-600 mr-2" />
+                    <span className="text-xs text-gray-500">MTD Net</span>
+                  </div>
+                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net">
                     {formatCurrency(stats.mtdRevenueNet)}
-                  </h3>
-                  <p className="text-blue-600 font-medium">Month to Date Revenue Net</p>
-                  <p className="text-xs text-gray-500 mt-1">Quote minus Production Cost</p>
+                  </h4>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
 
-      {/* MEGAN Revenue Net */}
-      <div className="mb-8">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">MEGAN Revenue Net</h2>
-        <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-          <CardContent className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="flex items-center">
-                <div className="p-3 bg-purple-100 rounded-lg">
-                  <DollarSign className="h-6 w-6 text-purple-600" />
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net-megan">
+          {/* MEGAN Revenue Net */}
+          <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+            <CardContent className="p-4">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">MEGAN</h3>
+              <div className="space-y-4">
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <DollarSign className="h-5 w-5 text-purple-600 mr-2" />
+                    <span className="text-xs text-gray-500">YTD Net</span>
+                  </div>
+                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net-megan">
                     {formatCurrency(stats.ytdRevenueNetMegan)}
-                  </h3>
-                  <p className="text-purple-600 font-medium">Year to Date Revenue Net</p>
-                  <p className="text-xs text-gray-500 mt-1">MEGAN - Quote minus Production Cost</p>
+                  </h4>
                 </div>
-              </div>
-              <div className="flex items-center">
-                <div className="p-3 bg-pink-100 rounded-lg">
-                  <DollarSign className="h-6 w-6 text-pink-600" />
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net-megan">
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <DollarSign className="h-5 w-5 text-pink-600 mr-2" />
+                    <span className="text-xs text-gray-500">MTD Net</span>
+                  </div>
+                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net-megan">
                     {formatCurrency(stats.mtdRevenueNetMegan)}
-                  </h3>
-                  <p className="text-pink-600 font-medium">Month to Date Revenue Net</p>
-                  <p className="text-xs text-gray-500 mt-1">MEGAN - Quote minus Production Cost</p>
+                  </h4>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
 
-      {/* SELENA Revenue Net */}
-      <div className="mb-8">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">SELENA Revenue Net</h2>
-        <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
-          <CardContent className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="flex items-center">
-                <div className="p-3 bg-orange-100 rounded-lg">
-                  <DollarSign className="h-6 w-6 text-orange-600" />
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net-selena">
+          {/* SELENA Revenue Net */}
+          <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
+            <CardContent className="p-4">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">SELENA</h3>
+              <div className="space-y-4">
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <DollarSign className="h-5 w-5 text-orange-600 mr-2" />
+                    <span className="text-xs text-gray-500">YTD Net</span>
+                  </div>
+                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net-selena">
                     {formatCurrency(stats.ytdRevenueNetSelena)}
-                  </h3>
-                  <p className="text-orange-600 font-medium">Year to Date Revenue Net</p>
-                  <p className="text-xs text-gray-500 mt-1">SELENA - Quote minus Production Cost</p>
+                  </h4>
                 </div>
-              </div>
-              <div className="flex items-center">
-                <div className="p-3 bg-red-100 rounded-lg">
-                  <DollarSign className="h-6 w-6 text-red-600" />
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net-selena">
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <DollarSign className="h-5 w-5 text-red-600 mr-2" />
+                    <span className="text-xs text-gray-500">MTD Net</span>
+                  </div>
+                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net-selena">
                     {formatCurrency(stats.mtdRevenueNetSelena)}
-                  </h3>
-                  <p className="text-red-600 font-medium">Month to Date Revenue Net</p>
-                  <p className="text-xs text-gray-500 mt-1">SELENA - Quote minus Production Cost</p>
+                  </h4>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
+        <p className="text-xs text-gray-500 mt-2 text-center">Quote minus Production Cost for COMPLETE projects</p>
       </div>
 
       {/* Additional Stats */}
