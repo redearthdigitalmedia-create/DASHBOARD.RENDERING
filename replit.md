@@ -44,10 +44,11 @@ Preferred communication style: Simple, everyday language.
 - **Status Tracking**: Seven-stage project lifecycle from QUOTE through COMPLETE with REVISIONS handling
 - **Business Logic**: Automatic date population when projects move to MODELING_WORKING (start date) and INVOICE_SENT (delivery date)
 - **Conditional Fields**: Multi-level dynamic form fields with job type → job type option → job type option detail cascading
-- **Option Detail Logic**: Complete cascading options for Renderings job type:
-  - Exterior: Front Only, Front and One Side, All Sides
-  - Interior: Single Image Photorealistic, Interior Portfolio Plan – 3 Images, Custom Interior Order
-  - Animation: Single 8 Second, Streetscape animation, Orbit animation, Virtual Walkthrough (hotspots)
+- **Option Detail Logic**: Complete cascading options for all job types:
+  - **Renderings**: Exterior (3 options), Interior (3 options), Animation (4 options)
+  - **Floorplans**: Black and White (3 options), Colored (3 options), Dollhouse (3 options)  
+  - **Site Plans**: Site plan JPG (3 options), With Interactive Map (3 options)
+  - **Virtual Staging**: No sub-options available
 
 ## Reporting & Export Features
 - **Data Export**: CSV generation with comprehensive project data including financial metrics

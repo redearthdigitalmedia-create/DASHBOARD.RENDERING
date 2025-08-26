@@ -54,7 +54,31 @@ const jobTypeOptionDetails = {
     { value: "ORBIT_ANIMATION", label: "Orbit animation" },
     { value: "VIRTUAL_WALKTHROUGH_HOTSPOTS", label: "Virtual Walkthrough (hotspots)" },
   ],
-  // Add more option details for other job type options as needed
+  BLACK_AND_WHITE: [
+    { value: "BASIC_LAYOUT", label: "Basic Layout" },
+    { value: "DETAILED_LAYOUT", label: "Detailed Layout" },
+    { value: "ARCHITECTURAL_PLAN", label: "Architectural Plan" },
+  ],
+  COLORED: [
+    { value: "STANDARD_COLOR", label: "Standard Color" },
+    { value: "PREMIUM_COLOR", label: "Premium Color" },
+    { value: "CUSTOM_PALETTE", label: "Custom Palette" },
+  ],
+  DOLLHOUSE: [
+    { value: "BASIC_3D_VIEW", label: "Basic 3D View" },
+    { value: "INTERACTIVE_DOLLHOUSE", label: "Interactive Dollhouse" },
+    { value: "VIRTUAL_TOUR", label: "Virtual Tour" },
+  ],
+  SITE_PLAN_JPG: [
+    { value: "STANDARD_RESOLUTION", label: "Standard Resolution" },
+    { value: "HIGH_RESOLUTION", label: "High Resolution" },
+    { value: "PRINT_READY", label: "Print Ready" },
+  ],
+  WITH_INTERACTIVE_MAP: [
+    { value: "BASIC_INTERACTIVE", label: "Basic Interactive" },
+    { value: "ADVANCED_INTERACTIVE", label: "Advanced Interactive" },
+    { value: "CUSTOM_FEATURES", label: "Custom Features" },
+  ],
 };
 
 export default function ProjectForm({ initialData, onCancel, onSuccess }: ProjectFormProps) {
