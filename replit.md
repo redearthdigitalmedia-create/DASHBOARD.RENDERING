@@ -25,6 +25,7 @@ Preferred communication style: Simple, everyday language.
 
 ## Database Schema
 - **Primary Entity**: Projects table with comprehensive fields including client information, project details, status tracking, and financial data
+- **Conditional Fields**: jobTypeOption and jobTypeOptionDetail for cascading selection functionality
 - **Enums**: Strongly typed enums for project managers (SELENA, MEGAN), job types (RENDERINGS, FLOORPLANS, SITE_PLANS, VIRTUAL_STAGING), and project status workflow
 - **Data Types**: Proper typing with decimals for currency, dates for project tracking, and text fields for flexible content
 - **Auto-population**: Business logic for automatically setting dates based on status changes
@@ -42,12 +43,14 @@ Preferred communication style: Simple, everyday language.
 ## Project Workflow Management
 - **Status Tracking**: Seven-stage project lifecycle from QUOTE through COMPLETE with REVISIONS handling
 - **Business Logic**: Automatic date population when projects move to MODELING_WORKING (start date) and INVOICE_SENT (delivery date)
-- **Conditional Fields**: Dynamic form fields based on job type selection with specific options for each category
+- **Conditional Fields**: Multi-level dynamic form fields with job type → job type option → job type option detail cascading
+- **Option Detail Logic**: When Renderings > Exterior is selected, shows detail options: Front Only, Front and One Side, All Sides
 
 ## Reporting & Export Features
 - **Data Export**: CSV generation with comprehensive project data including financial metrics
 - **Reporting Dashboard**: Statistical summaries with active projects, revenue tracking, and status-based filtering
 - **Date Range Filtering**: Support for daily, weekly, monthly, and custom date range reports
+- **Enhanced Display**: Job type options shown as blue badges, option details as green badges in data tables
 
 ## External Dependencies
 
