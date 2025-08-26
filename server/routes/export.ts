@@ -4,6 +4,28 @@ import { formatProjectsForExport } from '../utils/exportUtils';
 
 const router = express.Router();
 
+// Trigger manual export now
+router.post('/export/trigger-now', async (req, res) => {
+  try {
+    const { runExport } = await import('../scheduler');
+    const result = await runExport('manual');
+    
+    res.json({
+      success: true,
+      message: 'Export completed successfully!',
+      projectCount: result.projectCount,
+      rowsUploaded: result.rowCount,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Manual export trigger failed:', error);
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Export failed'
+    });
+  }
+});
+
 // Test actual Google Sheets upload
 router.post('/export/test-upload', async (req, res) => {
   try {

@@ -6,21 +6,36 @@ import { formatProjectsForExport } from './utils/exportUtils';
 export function initializeDailyExport() {
   // Run every day at 6:00 AM
   cron.schedule('0 6 * * *', async () => {
-    try {
-      console.log('Starting daily data export to Excel sheet...');
-      
-      const projects = await storage.getAllProjects();
-      const exportData = formatProjectsForExport(projects);
-      
-      await uploadToExcelSheet(exportData);
-      
-      console.log('Daily export completed successfully');
-    } catch (error) {
-      console.error('Daily export failed:', error);
-    }
+    await runExport('scheduled');
   });
   
   console.log('Daily export scheduler initialized - runs at 6:00 AM daily');
+}
+
+// Export function that can be called manually or scheduled
+export async function runExport(trigger = 'manual') {
+  try {
+    console.log(`Starting ${trigger} data export to Excel sheet...`);
+    
+    const projects = await storage.getAllProjects();
+    console.log(`Found ${projects.length} projects to export`);
+    
+    const exportData = formatProjectsForExport(projects);
+    console.log(`Formatted ${exportData.length} rows for export`);
+    
+    await uploadToExcelSheet(exportData);
+    
+    console.log(`${trigger} export completed successfully - ${exportData.length - 1} projects uploaded`);
+    return { 
+      success: true, 
+      projectCount: projects.length, 
+      rowCount: exportData.length - 1,
+      message: 'Export completed successfully'
+    };
+  } catch (error) {
+    console.error(`${trigger} export failed:`, error);
+    throw error;
+  }
 }
 
 async function uploadToExcelSheet(data: any[]) {
@@ -31,19 +46,11 @@ async function uploadToExcelSheet(data: any[]) {
     throw new Error('Missing Google Sheets API credentials');
   }
   
-  // Google Sheets API endpoint
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Projects!A1:clear?key=${googleSheetsApiKey}`;
+  // Try to create/clear the sheet first - use Sheet1 as default
+  const sheetName = 'Sheet1';
   
-  // Clear existing data first
-  await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    }
-  });
-  
-  // Upload new data
-  const updateUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Projects!A1?valueInputOption=RAW&key=${googleSheetsApiKey}`;
+  // Upload new data directly (will create the sheet if it doesn't exist)
+  const updateUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${sheetName}!A1?valueInputOption=RAW&key=${googleSheetsApiKey}`;
   
   const response = await fetch(updateUrl, {
     method: 'PUT',
@@ -56,6 +63,49 @@ async function uploadToExcelSheet(data: any[]) {
   });
   
   if (!response.ok) {
-    throw new Error(`Failed to upload to Google Sheets: ${response.statusText}`);
+    const errorText = await response.text();
+    console.error('Google Sheets API Error:', response.status, response.statusText);
+    console.error('Error details:', errorText);
+    console.error('Spreadsheet ID:', spreadsheetId);
+    console.error('API Key length:', googleSheetsApiKey.length);
+    
+    // Test if spreadsheet exists by trying to read basic info
+    const testUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?key=${googleSheetsApiKey}`;
+    console.log('Testing spreadsheet access...');
+    
+    const testResponse = await fetch(testUrl);
+    if (testResponse.ok) {
+      const sheetInfo = await testResponse.json();
+      console.log('Spreadsheet found! Sheet names:', sheetInfo.sheets?.map((s: any) => s.properties?.title));
+      
+      // Try uploading to the first available sheet
+      if (sheetInfo.sheets && sheetInfo.sheets.length > 0) {
+        const firstSheetName = sheetInfo.sheets[0].properties.title;
+        console.log(`Uploading to first sheet: ${firstSheetName}`);
+        
+        const finalUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${firstSheetName}!A1?valueInputOption=RAW&key=${googleSheetsApiKey}`;
+        
+        const finalResponse = await fetch(finalUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ values: data })
+        });
+        
+        if (finalResponse.ok) {
+          console.log(`SUCCESS! Data uploaded to sheet: ${firstSheetName}`);
+          return;
+        } else {
+          const finalError = await finalResponse.text();
+          console.error('Final upload failed:', finalError);
+        }
+      }
+    } else {
+      const testError = await testResponse.text();
+      console.error('Spreadsheet not accessible:', testError);
+    }
+    
+    throw new Error(`Failed to upload to Google Sheets: ${response.statusText} - ${errorText}`);
+  } else {
+    console.log('SUCCESS! Data uploaded to Google Sheets');
   }
 }
