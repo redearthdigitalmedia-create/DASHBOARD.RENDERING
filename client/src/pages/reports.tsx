@@ -18,6 +18,7 @@ export default function Reports() {
   // Calculate financial metrics
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth();
+  const currentMonthName = new Date().toLocaleString('default', { month: 'long' });
   
   const completedProjects = projects.filter(p => p.projectStatus === "COMPLETE");
   
@@ -254,7 +255,7 @@ export default function Reports() {
                 <div className="text-center">
                   <div className="flex items-center justify-center mb-2">
                     <DollarSign className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-xs text-gray-500">YTD Net</span>
+                    <span className="text-xs text-gray-500">2025 YTD Net</span>
                   </div>
                   <h4 className="text-xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net">
                     {formatCurrency(stats.ytdRevenueNet)}
@@ -263,7 +264,7 @@ export default function Reports() {
                 <div className="text-center">
                   <div className="flex items-center justify-center mb-2">
                     <DollarSign className="h-5 w-5 text-blue-600 mr-2" />
-                    <span className="text-xs text-gray-500">MTD Net</span>
+                    <span className="text-xs text-gray-500">{currentMonthName} Net</span>
                   </div>
                   <h4 className="text-xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net">
                     {formatCurrency(stats.mtdRevenueNet)}
@@ -281,7 +282,7 @@ export default function Reports() {
                 <div className="text-center">
                   <div className="flex items-center justify-center mb-2">
                     <DollarSign className="h-5 w-5 text-purple-600 mr-2" />
-                    <span className="text-xs text-gray-500">YTD Net</span>
+                    <span className="text-xs text-gray-500">2025 YTD Net</span>
                   </div>
                   <h4 className="text-xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net-megan">
                     {formatCurrency(stats.ytdRevenueNetMegan)}
@@ -290,7 +291,7 @@ export default function Reports() {
                 <div className="text-center">
                   <div className="flex items-center justify-center mb-2">
                     <DollarSign className="h-5 w-5 text-pink-600 mr-2" />
-                    <span className="text-xs text-gray-500">MTD Net</span>
+                    <span className="text-xs text-gray-500">{currentMonthName} Net</span>
                   </div>
                   <h4 className="text-xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net-megan">
                     {formatCurrency(stats.mtdRevenueNetMegan)}
@@ -308,7 +309,7 @@ export default function Reports() {
                 <div className="text-center">
                   <div className="flex items-center justify-center mb-2">
                     <DollarSign className="h-5 w-5 text-orange-600 mr-2" />
-                    <span className="text-xs text-gray-500">YTD Net</span>
+                    <span className="text-xs text-gray-500">2025 YTD Net</span>
                   </div>
                   <h4 className="text-xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net-selena">
                     {formatCurrency(stats.ytdRevenueNetSelena)}
@@ -317,7 +318,7 @@ export default function Reports() {
                 <div className="text-center">
                   <div className="flex items-center justify-center mb-2">
                     <DollarSign className="h-5 w-5 text-red-600 mr-2" />
-                    <span className="text-xs text-gray-500">MTD Net</span>
+                    <span className="text-xs text-gray-500">{currentMonthName} Net</span>
                   </div>
                   <h4 className="text-xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net-selena">
                     {formatCurrency(stats.mtdRevenueNetSelena)}
