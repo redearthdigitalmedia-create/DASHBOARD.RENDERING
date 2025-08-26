@@ -109,6 +109,8 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               <TableHead className="whitespace-nowrap">Manager</TableHead>
               <TableHead className="whitespace-nowrap">Project Name</TableHead>
               <TableHead className="whitespace-nowrap">Job Type</TableHead>
+              <TableHead className="whitespace-nowrap">Job Type Option</TableHead>
+              <TableHead className="whitespace-nowrap">Job Type Option Detail</TableHead>
               <TableHead className="whitespace-nowrap">Quote</TableHead>
               <TableHead className="whitespace-nowrap">Status</TableHead>
               <TableHead className="whitespace-nowrap">Start Date</TableHead>
@@ -121,7 +123,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
           <TableBody>
             {filteredProjects.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={13} className="text-center py-8">
+                <TableCell colSpan={15} className="text-center py-8">
                   <div className="text-gray-500" data-testid="text-no-projects">
                     No projects found. {searchTerm || filterStatus ? "Try adjusting your filters." : "Start by creating your first project."}
                   </div>
@@ -150,21 +152,27 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                     {project.projectName}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <div>
-                      <div className="font-medium">
-                        {project.jobType.replace('_', ' ')}
-                      </div>
-                      {project.jobTypeOption && (
-                        <div className="text-sm text-blue-600 bg-blue-50 px-2 py-1 rounded mt-1 inline-block">
-                          {project.jobTypeOption.replace('_', ' ')}
-                        </div>
-                      )}
-                      {project.jobTypeOptionDetail && (
-                        <div className="text-sm text-green-600 bg-green-50 px-2 py-1 rounded mt-1 inline-block">
-                          {project.jobTypeOptionDetail.replace('_', ' ')}
-                        </div>
-                      )}
+                    <div className="font-medium">
+                      {project.jobType.replace('_', ' ')}
                     </div>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {project.jobTypeOption ? (
+                      <div className="text-sm text-blue-600 bg-blue-50 px-2 py-1 rounded inline-block">
+                        {project.jobTypeOption.replace('_', ' ')}
+                      </div>
+                    ) : (
+                      "-"
+                    )}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {project.jobTypeOptionDetail ? (
+                      <div className="text-sm text-green-600 bg-green-50 px-2 py-1 rounded inline-block">
+                        {project.jobTypeOptionDetail.replace('_', ' ')}
+                      </div>
+                    ) : (
+                      "-"
+                    )}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {formatCurrency(project.projectQuote)}
