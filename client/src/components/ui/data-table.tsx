@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Edit2, Trash2, Search, Filter, Check, X } from "lucide-react";
+import { Edit2, Trash2, Search, Filter, Check, X, Pencil } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -54,12 +54,40 @@ const calculateProductionPercentage = (productionCost: string | null, quote: str
     return "0%";
   }
   const percentage = (parseFloat(productionCost) / parseFloat(quote)) * 100;
-  return `${percentage.toFixed(1)}%`;
+  return `${Math.round(percentage)}%`;
 };
 
-const formatDate = (date: string | null) => {
-  if (!date) return "-";
-  return new Date(date).toLocaleDateString();
+const formatDate = (dateString: string | null) => {
+  if (!dateString) return '';
+  return new Date(dateString).toLocaleDateString();
+};
+
+const formatJobType = (jobType: string | null | undefined) => {
+  if (!jobType) return '';
+  return jobType.replace('_', ' ');
+};
+
+const formatJobTypeOption = (option: string | null | undefined) => {
+  if (!option) return '';
+  return option.replace('_', ' ');
+};
+
+const formatJobTypeOptionDetail = (detail: string | null | undefined) => {
+  if (!detail) return '';
+  return detail.replace('_', ' ');
+};
+
+const formatStatus = (status: string | null | undefined) => {
+  if (!status) return '';
+  return status.replace('_', ' ');
+};
+
+const getJobTypeBadgeColor = (jobType: string) => {
+  return jobTypeColors[jobType as keyof typeof jobTypeColors] || "bg-gray-100 text-gray-800";
+};
+
+const getStatusBadgeColor = (status: string) => {
+  return statusColors[status as keyof typeof statusColors] || "bg-gray-100 text-gray-800";
 };
 
 export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
@@ -91,6 +119,14 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
 
   const handleStatusChange = (projectId: string, newStatus: string) => {
     updateStatusMutation.mutate({ id: projectId, status: newStatus });
+  };
+
+  const handleEdit = (project: Project) => {
+    onEdit(project);
+  };
+
+  const handleDelete = (id: string) => {
+    onDelete(id);
   };
 
   const filteredProjects = projects.filter(project => {
@@ -158,39 +194,40 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
         </div>
       </div>
 
-      <div className="overflow-auto w-full max-h-[70vh] border border-gray-200 rounded-lg">
-        <Table className="w-full table-auto text-xs relative">
-          <TableHeader className="sticky top-0 z-20 bg-gray-50">
-            <TableRow className="bg-gray-50 h-8 border-b-2 border-gray-300">
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Order #</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Entry Date</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Client</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Contact</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Mgr</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Project Name</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Job Type</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Option</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Detail</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Quote</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Status</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Start</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Vendor</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Prod Cost</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Prod %</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Delivery</TableHead>
-              <TableHead className="whitespace-nowrap text-xs px-2 py-1 bg-gray-50 sticky top-0">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sortedProjects.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={17} className="text-center py-4 text-xs">
-                  <div className="text-gray-500" data-testid="text-no-projects">
-                    No projects found. {searchTerm || filterStatus || filterManager ? "Try adjusting your filters." : "Start by creating your first project."}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : (
+      <div className="w-full border border-gray-200 rounded-lg">
+        <div className="overflow-auto max-h-[70vh]">
+          <table className="w-full table-auto text-xs">
+            <thead className="bg-gray-50 sticky top-0 z-20">
+              <tr className="h-8 border-b-2 border-gray-300">
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Order #</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Entry Date</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Client</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Contact</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Mgr</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Project Name</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Job Type</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Option</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Detail</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Quote</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Status</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Start</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Vendor</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Prod Cost</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Prod %</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Delivery</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedProjects.length === 0 ? (
+                <tr>
+                  <td colSpan={17} className="text-center py-4 text-xs">
+                    <div className="text-gray-500" data-testid="text-no-projects">
+                      No projects found. {searchTerm || filterStatus || filterManager ? "Try adjusting your filters." : "Start by creating your first project."}
+                    </div>
+                  </td>
+                </tr>
+              ) : (
               sortedProjects.map((project, index) => {
                 const isFirstInGroup = index === 0 || sortedProjects[index - 1].orderNumber !== project.orderNumber;
                 const isLastInGroup = index === sortedProjects.length - 1 || sortedProjects[index + 1].orderNumber !== project.orderNumber;
@@ -214,145 +251,88 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 }
                 
                 return (
-                <TableRow 
+                <tr 
                   key={project.id} 
                   className={`h-8 ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} ${borderClasses}`}
                   data-testid={`row-project-${project.id}`}
                 >
-                  <TableCell className="whitespace-nowrap font-mono font-semibold text-gray-900 text-xs px-2 py-1">
-                    {project.orderNumber}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {formatDate(project.entryDate)}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap font-medium text-xs px-2 py-1">
-                    {project.clientName}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {project.contactName}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {project.projectManager}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {project.projectName}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    <div className={`text-xs px-1 py-0.5 rounded inline-block font-medium ${jobTypeColors[project.jobType] || "bg-gray-100 text-gray-800"}`}>
-                      {project.jobType.replace('_', ' ')}
-                    </div>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {project.jobTypeOption ? (
-                      <div className="text-xs text-gray-800 bg-gray-100 px-1 py-0.5 rounded inline-block border">
-                        {project.jobTypeOption.replace('_', ' ')}
-                      </div>
-                    ) : (
-                      "-"
+                  <td className="px-2 py-1 text-xs">{project.orderNumber}</td>
+                  <td className="px-2 py-1 text-xs">{formatDate(project.entryDate)}</td>
+                  <td className="px-2 py-1 text-xs">{project.clientName}</td>
+                  <td className="px-2 py-1 text-xs">{project.contactPerson}</td>
+                  <td className="px-2 py-1 text-xs">{project.projectManager}</td>
+                  <td className="px-2 py-1 text-xs max-w-[200px] truncate">{project.projectName}</td>
+                  <td className="px-2 py-1 text-xs">
+                    <Badge 
+                      className={`text-xs px-1.5 py-0.5 ${getJobTypeBadgeColor(project.jobType)}`}
+                      data-testid={`badge-job-type-${project.id}`}
+                    >
+                      {formatJobType(project.jobType)}
+                    </Badge>
+                  </td>
+                  <td className="px-2 py-1 text-xs">
+                    {project.jobTypeOption && (
+                      <span className="bg-gray-200 text-black px-1.5 py-0.5 rounded text-xs" data-testid={`text-job-option-${project.id}`}>
+                        {formatJobTypeOption(project.jobTypeOption)}
+                      </span>
                     )}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {project.jobTypeOptionDetail ? (
-                      <div className="text-xs text-gray-800 bg-white px-1 py-0.5 rounded inline-block border border-gray-300">
-                        {project.jobTypeOptionDetail.replace('_', ' ')}
-                      </div>
-                    ) : (
-                      "-"
+                  </td>
+                  <td className="px-2 py-1 text-xs">
+                    {project.jobTypeOptionDetail && (
+                      <span className="bg-white text-black px-1.5 py-0.5 rounded border border-gray-300 text-xs" data-testid={`text-job-detail-${project.id}`}>
+                        {formatJobTypeOptionDetail(project.jobTypeOptionDetail)}
+                      </span>
                     )}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {formatCurrency(project.projectQuote)}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {editingStatus === project.id ? (
-                      <div className="flex items-center space-x-1">
-                        <Select 
-                          defaultValue={project.projectStatus}
-                          onValueChange={(value) => handleStatusChange(project.id, value)}
-                        >
-                          <SelectTrigger className="w-32 h-6 text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="QUOTE">Quote</SelectItem>
-                            <SelectItem value="SERVICE_AGREEMENT">Service Agreement</SelectItem>
-                            <SelectItem value="MODELING_WORKING">Modeling / Working</SelectItem>
-                            <SelectItem value="LUMION">Lumion</SelectItem>
-                            <SelectItem value="INVOICE_SENT">Invoice Sent</SelectItem>
-                            <SelectItem value="COMPLETE">Complete</SelectItem>
-                            <SelectItem value="REVISIONS">Revisions</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setEditingStatus(null)}
-                          disabled={updateStatusMutation.isPending}
-                          className="h-6 w-6 p-0"
-                        >
-                          <X className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <div 
-                        className="flex items-center space-x-2 cursor-pointer group"
-                        onClick={() => setEditingStatus(project.id)}
-                      >
-                        <Badge 
-                          className={`text-xs px-1 py-0.5 ${statusColors[project.projectStatus] || "bg-gray-100 text-gray-800"} group-hover:opacity-80`}
-                          data-testid={`badge-status-${project.projectStatus}`}
-                        >
-                          {project.projectStatus.replace('_', ' ')}
-                        </Badge>
-                        <Edit2 className="h-2 w-2 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {formatDate(project.projectStartDate)}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {project.vendor || "-"}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {formatCurrency(project.productionCost)}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    <span className="font-medium text-gray-700">
-                      {calculateProductionPercentage(project.productionCost, project.projectQuote)}
-                    </span>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    {formatDate(project.actualDelivery)}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs px-2 py-1">
-                    <div className="flex space-x-1">
+                  </td>
+                  <td className="px-2 py-1 text-xs">{project.projectQuote ? `$${project.projectQuote}` : ''}</td>
+                  <td className="px-2 py-1 text-xs">
+                    <Badge 
+                      className={`text-xs px-1.5 py-0.5 ${getStatusBadgeColor(project.status)}`}
+                      data-testid={`badge-status-${project.id}`}
+                    >
+                      {formatStatus(project.status)}
+                    </Badge>
+                  </td>
+                  <td className="px-2 py-1 text-xs">{project.startDate ? formatDate(project.startDate) : ''}</td>
+                  <td className="px-2 py-1 text-xs">{project.vendorName || ''}</td>
+                  <td className="px-2 py-1 text-xs">{project.productionCost ? `$${project.productionCost}` : ''}</td>
+                  <td className="px-2 py-1 text-xs font-medium">
+                    {project.projectQuote && project.productionCost 
+                      ? `${Math.round((Number(project.productionCost) / Number(project.projectQuote)) * 100)}%`
+                      : ''
+                    }
+                  </td>
+                  <td className="px-2 py-1 text-xs">{project.deliveryDate ? formatDate(project.deliveryDate) : ''}</td>
+                  <td className="px-2 py-1 text-xs">
+                    <div className="flex gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => onEdit(project)}
-                        className="h-6 w-6 p-0"
+                        className="h-6 w-6 p-0 hover:bg-gray-200"
+                        onClick={() => handleEdit(project)}
                         data-testid={`button-edit-${project.id}`}
                       >
-                        <Edit2 className="h-3 w-3 text-red-earth" />
+                        <Pencil className="h-3 w-3" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => onDelete(project.id)}
-                        className="h-6 w-6 p-0"
+                        className="h-6 w-6 p-0 hover:bg-red-100 hover:text-red-600"
+                        onClick={() => handleDelete(project.id)}
                         data-testid={`button-delete-${project.id}`}
                       >
-                        <Trash2 className="h-3 w-3 text-gray-400 hover:text-red-500" />
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
-                  </TableCell>
-                </TableRow>
+                  </td>
+                </tr>
+
                 );
               })
             )}
-          </TableBody>
-        </Table>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {sortedProjects.length > 0 && (
