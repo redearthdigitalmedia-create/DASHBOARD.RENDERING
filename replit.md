@@ -7,6 +7,8 @@ This is a project management web application for Red Earth Marketing, specifical
 - **Sticky Headers**: Implemented fixed column headers that remain visible when scrolling through project data
 - **Order Group Visualization**: Added bold blue border brackets around complete order groups with alternating background colors for easy identification
 - **Multiple Assets Support**: Enhanced support for multiple job types under single order numbers with proper grouping and visual organization
+- **Job Type Filter**: Added comprehensive job type filtering dropdown alongside existing status and manager filters
+- **Automatic Daily Excel Export**: Implemented automated daily uploads to Google Sheets at 6:00 AM with complete project data including financial metrics and production percentages
 
 # User Preferences
 
@@ -58,9 +60,12 @@ Preferred communication style: Simple, everyday language.
   - **Virtual Staging**: No sub-options available
 
 ## Reporting & Export Features
+- **Automated Daily Export**: Scheduled upload to Google Sheets every day at 6:00 AM with complete project data
+- **Manual Export**: On-demand export functionality via API endpoint for testing and immediate data access
 - **Data Export**: CSV generation with comprehensive project data including financial metrics
 - **Reporting Dashboard**: Statistical summaries with active projects, revenue tracking, and status-based filtering
 - **Date Range Filtering**: Support for daily, weekly, monthly, and custom date range reports
+- **Google Sheets Integration**: Direct API integration for seamless data synchronization with external spreadsheets
 - **Enhanced Display**: 
   - Job types shown as colored badges (blue for Renderings, green for Floorplans, purple for Site Plans, orange for Virtual Staging)
   - Job type options displayed as black text on gray background

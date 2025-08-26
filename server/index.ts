@@ -65,15 +65,16 @@ app.use((req, res, next) => {
     port,
     host: "0.0.0.0",
     reusePort: true,
-  }, () => {
+  }, async () => {
     log(`serving on port ${port}`);
     
     // Initialize daily export scheduler
     try {
-      const { initializeDailyExport } = require('./scheduler');
+      const { initializeDailyExport } = await import('./scheduler');
       initializeDailyExport();
+      log('Daily export scheduler initialized successfully');
     } catch (error) {
-      log('Daily export scheduler not initialized - missing configuration');
+      log('Daily export scheduler failed to initialize:', String(error));
     }
   });
 })();
