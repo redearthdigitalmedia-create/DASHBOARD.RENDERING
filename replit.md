@@ -3,6 +3,8 @@
 This is a project management web application for Rendering Studio Dashboard, specifically designed to track and manage rendering, floorplan, site plan, and virtual staging projects. The application provides a complete CRUD interface for project management with features including project forms, data tables, reporting, and CSV export functionality. Built as a full-stack application with a React frontend and Express backend, it uses PostgreSQL for data persistence and includes a comprehensive UI component library.
 
 ## Recent Changes (January 2025)
+- **Dashboard Implementation**: Transformed Reports page to "Dashboard" with live financial metrics including Year to Date Revenue Net and Month to Date Revenue Net calculations
+- **Revenue Calculations**: Implemented Quote minus Production Cost calculations for projects with COMPLETE and REVISIONS status, filtered by delivery dates
 - **Table UI Optimization**: Made table significantly more compact with smaller fonts (text-xs), reduced padding, and tighter spacing for better screen viewing
 - **Sticky Headers**: Implemented fixed column headers that remain visible when scrolling through project data
 - **Order Group Visualization**: Added bold blue border brackets around complete order groups with alternating background colors for easy identification

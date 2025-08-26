@@ -19,7 +19,7 @@ export default function Reports() {
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth();
   
-  const completedProjects = projects.filter(p => p.projectStatus === "COMPLETE");
+  const completedProjects = projects.filter(p => p.projectStatus === "COMPLETE" || p.projectStatus === "REVISIONS");
   
   // Year to Date Revenue Net (Quote - Production Cost for completed projects this year)
   const ytdRevenueNet = completedProjects
