@@ -45,7 +45,7 @@ export default function Dashboard() {
                   <Mountain className="text-white text-lg" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-gray-900">Rendering Studio Dashboard</h1>
+                  <h1 className="text-xl font-bold text-gray-900">RENDERING STUDIO DASHBOARD</h1>
                   <p className="text-xs text-gray-500">Project Management Portal</p>
                 </div>
               </div>
