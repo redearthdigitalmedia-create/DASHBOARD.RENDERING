@@ -15,12 +15,41 @@ export default function Reports() {
     queryKey: ["/api/projects"],
   });
 
-  // Calculate summary statistics
+  // Calculate financial metrics
+  const currentYear = new Date().getFullYear();
+  const currentMonth = new Date().getMonth();
+  
+  const completedProjects = projects.filter(p => p.projectStatus === "COMPLETE");
+  
+  // Year to Date Revenue Net (Quote - Production Cost for completed projects this year)
+  const ytdRevenueNet = completedProjects
+    .filter(p => p.actualDelivery && new Date(p.actualDelivery).getFullYear() === currentYear)
+    .reduce((sum, p) => {
+      const quote = parseFloat(p.projectQuote || "0");
+      const productionCost = parseFloat(p.productionCost || "0");
+      return sum + (quote - productionCost);
+    }, 0);
+  
+  // Month to Date Revenue Net (Quote - Production Cost for completed projects this month)
+  const mtdRevenueNet = completedProjects
+    .filter(p => {
+      if (!p.actualDelivery) return false;
+      const deliveryDate = new Date(p.actualDelivery);
+      return deliveryDate.getFullYear() === currentYear && deliveryDate.getMonth() === currentMonth;
+    })
+    .reduce((sum, p) => {
+      const quote = parseFloat(p.projectQuote || "0");
+      const productionCost = parseFloat(p.productionCost || "0");
+      return sum + (quote - productionCost);
+    }, 0);
+
   const stats = {
     activeProjects: projects.filter(p => !["COMPLETE", "REVISIONS"].includes(p.projectStatus)).length,
     totalRevenue: projects.reduce((sum, p) => sum + (parseFloat(p.projectQuote || "0")), 0),
     pendingProjects: projects.filter(p => ["QUOTE", "SERVICE_AGREEMENT"].includes(p.projectStatus)).length,
-    completedProjects: projects.filter(p => p.projectStatus === "COMPLETE").length,
+    completedProjects: completedProjects.length,
+    ytdRevenueNet,
+    mtdRevenueNet,
   };
 
   const formatCurrency = (amount: number) => {
@@ -86,8 +115,8 @@ export default function Reports() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Project Reports</h1>
-        <p className="text-gray-600 mt-2">Generate comprehensive reports for project tracking and analysis</p>
+        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+        <p className="text-gray-600 mt-2">Live financial metrics and project performance tracking</p>
       </div>
 
       <Card>
@@ -150,24 +179,8 @@ export default function Reports() {
         </CardContent>
       </Card>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="bg-blue-50 border-blue-200">
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <div className="p-3 bg-blue-100 rounded-lg">
-                <TrendingUp className="h-6 w-6 text-blue-600" />
-              </div>
-              <div className="ml-4">
-                <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-active-projects">
-                  {stats.activeProjects}
-                </h3>
-                <p className="text-blue-600 font-medium">Active Projects</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
+      {/* Financial Dashboard Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className="bg-green-50 border-green-200">
           <CardContent className="p-6">
             <div className="flex items-center">
@@ -175,42 +188,60 @@ export default function Reports() {
                 <DollarSign className="h-6 w-6 text-green-600" />
               </div>
               <div className="ml-4">
-                <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-total-revenue">
-                  {formatCurrency(stats.totalRevenue)}
+                <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net">
+                  {formatCurrency(stats.ytdRevenueNet)}
                 </h3>
-                <p className="text-green-600 font-medium">Total Revenue</p>
+                <p className="text-green-600 font-medium">Year to Date Revenue Net</p>
+                <p className="text-xs text-gray-500 mt-1">Quote minus Production Cost</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-yellow-50 border-yellow-200">
+        <Card className="bg-blue-50 border-blue-200">
           <CardContent className="p-6">
             <div className="flex items-center">
-              <div className="p-3 bg-yellow-100 rounded-lg">
-                <Clock className="h-6 w-6 text-yellow-600" />
+              <div className="p-3 bg-blue-100 rounded-lg">
+                <DollarSign className="h-6 w-6 text-blue-600" />
               </div>
               <div className="ml-4">
-                <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-pending-projects">
-                  {stats.pendingProjects}
+                <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net">
+                  {formatCurrency(stats.mtdRevenueNet)}
                 </h3>
-                <p className="text-yellow-600 font-medium">Pending Projects</p>
+                <p className="text-blue-600 font-medium">Month to Date Revenue Net</p>
+                <p className="text-xs text-gray-500 mt-1">Quote minus Production Cost</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-red-50 border-red-200">
+        <Card className="bg-orange-50 border-orange-200">
           <CardContent className="p-6">
             <div className="flex items-center">
-              <div className="p-3 bg-red-100 rounded-lg">
-                <CheckCircle className="h-6 w-6 text-red-600" />
+              <div className="p-3 bg-orange-100 rounded-lg">
+                <TrendingUp className="h-6 w-6 text-orange-600" />
+              </div>
+              <div className="ml-4">
+                <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-active-projects">
+                  {stats.activeProjects}
+                </h3>
+                <p className="text-orange-600 font-medium">Active Projects</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-purple-50 border-purple-200">
+          <CardContent className="p-6">
+            <div className="flex items-center">
+              <div className="p-3 bg-purple-100 rounded-lg">
+                <CheckCircle className="h-6 w-6 text-purple-600" />
               </div>
               <div className="ml-4">
                 <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-completed-projects">
                   {stats.completedProjects}
                 </h3>
-                <p className="text-red-600 font-medium">Completed</p>
+                <p className="text-purple-600 font-medium">Completed Projects</p>
               </div>
             </div>
           </CardContent>

@@ -99,7 +99,7 @@ export default function Dashboard() {
               }`}
               data-testid="tab-reports"
             >
-              Reports
+              Dashboard
             </button>
           </nav>
         </div>
