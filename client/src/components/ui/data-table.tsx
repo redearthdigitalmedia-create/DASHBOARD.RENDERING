@@ -94,6 +94,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [filterManager, setFilterManager] = useState("");
+  const [filterJobType, setFilterJobType] = useState("");
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -137,8 +138,9 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
     
     const matchesStatus = filterStatus === "" || project.projectStatus === filterStatus;
     const matchesManager = filterManager === "" || project.projectManager === filterManager;
+    const matchesJobType = filterJobType === "" || project.jobType === filterJobType;
     
-    return matchesSearch && matchesStatus && matchesManager;
+    return matchesSearch && matchesStatus && matchesManager && matchesJobType;
   });
 
   // Sort projects by order number for grouping
@@ -179,6 +181,19 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               <option value="INVOICE_SENT">Invoice Sent</option>
               <option value="COMPLETE">Complete</option>
               <option value="REVISIONS">Revisions</option>
+            </select>
+            <select
+              value={filterJobType}
+              onChange={(e) => setFilterJobType(e.target.value)}
+              className="px-2 py-1 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-red-earth focus:border-red-earth h-8"
+              data-testid="select-filter-job-type"
+            >
+              <option value="">All Job Types</option>
+              <option value="RENDERINGS">Renderings</option>
+              <option value="FLOORPLANS">Floorplans</option>
+              <option value="SITE_PLANS">Site Plans</option>
+              <option value="VIRTUAL_STAGING">Virtual Staging</option>
+              <option value="MULTIPLE_ASSETS">Multiple Assets</option>
             </select>
             <select
               value={filterManager}
