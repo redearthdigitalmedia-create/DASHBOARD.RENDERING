@@ -73,7 +73,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   });
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 w-screen max-w-none mx-0">
+    <div className="bg-white shadow-sm border border-gray-200 w-full" style={{width: '100vw', margin: 0}}>
       <div className="px-2 py-4 border-b border-gray-200">
         <div className="flex justify-between items-center">
           <div>
@@ -114,8 +114,8 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
         </div>
       </div>
 
-      <div className="overflow-x-auto w-full">
-        <Table className="w-full min-w-max table-auto">
+      <div className="overflow-x-auto" style={{width: '100vw'}}>
+        <Table className="w-full" style={{width: '100vw', tableLayout: 'auto'}}>
           <TableHeader>
             <TableRow className="bg-gray-50">
               <TableHead className="whitespace-nowrap">Entry Date</TableHead>

@@ -34,9 +34,9 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 w-full">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
+      <header className="bg-white shadow-sm border-b border-gray-200 w-full">
         <div className="w-full px-2">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
@@ -64,7 +64,7 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <div className="w-screen px-1 py-4 max-w-none">
+      <div className="w-full py-4" style={{width: '100vw', margin: 0, padding: '1rem 0.25rem'}}>
         {/* Navigation Tabs */}
         <div className="mb-8">
           <nav className="flex space-x-8">
