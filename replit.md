@@ -26,6 +26,7 @@ Preferred communication style: Simple, everyday language.
 ## Database Schema
 - **Primary Entity**: Projects table with comprehensive fields including client information, project details, status tracking, and financial data
 - **Conditional Fields**: jobTypeOption and jobTypeOptionDetail for cascading selection functionality
+- **Financial Fields**: projectQuote and productionCost (renamed from vendorCost) with decimal precision for accurate financial tracking
 - **Enums**: Strongly typed enums for project managers (SELENA, MEGAN), job types (RENDERINGS, FLOORPLANS, SITE_PLANS, VIRTUAL_STAGING), and project status workflow
 - **Data Types**: Proper typing with decimals for currency, dates for project tracking, and text fields for flexible content
 - **Auto-population**: Business logic for automatically setting dates based on status changes
@@ -54,7 +55,12 @@ Preferred communication style: Simple, everyday language.
 - **Data Export**: CSV generation with comprehensive project data including financial metrics
 - **Reporting Dashboard**: Statistical summaries with active projects, revenue tracking, and status-based filtering
 - **Date Range Filtering**: Support for daily, weekly, monthly, and custom date range reports
-- **Enhanced Display**: Job type options shown as blue badges, option details as green badges in data tables
+- **Enhanced Display**: 
+  - Job types shown as colored badges (blue for Renderings, green for Floorplans, purple for Site Plans, orange for Virtual Staging)
+  - Job type options displayed as black text on gray background
+  - Job type option details displayed as black text on white background with borders
+  - Production percentage calculation showing cost efficiency (Production Cost ÷ Quote × 100)
+- **Financial Analysis**: Automated production cost percentage calculations for budget tracking
 
 ## External Dependencies
 
