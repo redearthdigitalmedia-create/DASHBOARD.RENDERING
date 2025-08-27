@@ -335,10 +335,6 @@ export default function Reports() {
         <p className="text-xs text-gray-500 mt-2 text-center">Quote minus Production Cost for COMPLETE projects (using delivery date when available, entry date as fallback)</p>
       </div>
 
-      {/* Excel Import Section */}
-      <div className="mb-8">
-        <ExcelUploader />
-      </div>
 
       {/* Additional Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
