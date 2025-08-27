@@ -357,13 +357,22 @@ export default function Reports() {
               
               {/* Revenue Net */}
               <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700">YTD Revenue Net</span>
                   </div>
                   <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net-megan">
                     {formatCurrency(stats.ytdRevenueNetMegan)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">MTD Revenue Net</span>
+                  </div>
+                  <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net-megan">
+                    {formatCurrency(stats.mtdRevenueNetMegan)}
                   </span>
                 </div>
               </div>
@@ -449,13 +458,22 @@ export default function Reports() {
               
               {/* Revenue Net */}
               <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700">YTD Revenue Net</span>
                   </div>
                   <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net-selena">
                     {formatCurrency(stats.ytdRevenueNetSelena)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">MTD Revenue Net</span>
+                  </div>
+                  <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net-selena">
+                    {formatCurrency(stats.mtdRevenueNetSelena)}
                   </span>
                 </div>
               </div>
@@ -541,13 +559,22 @@ export default function Reports() {
               
               {/* Revenue Net */}
               <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700">YTD Revenue Net</span>
                   </div>
                   <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net">
                     {formatCurrency(stats.ytdRevenueNet)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">MTD Revenue Net</span>
+                  </div>
+                  <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net">
+                    {formatCurrency(stats.mtdRevenueNet)}
                   </span>
                 </div>
               </div>
