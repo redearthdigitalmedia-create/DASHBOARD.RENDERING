@@ -30,6 +30,7 @@ const statusColors = {
   LUMION: "bg-purple-100 text-purple-800",
   INVOICE_SENT: "bg-orange-100 text-orange-800",
   COMPLETE: "bg-green-100 text-green-800",
+  COMPLETE_PAID: "bg-emerald-100 text-emerald-800",
   REVISIONS: "bg-red-100 text-red-800",
 };
 
@@ -317,6 +318,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                             <SelectItem value="LUMION">Lumion</SelectItem>
                             <SelectItem value="INVOICE_SENT">Invoice Sent</SelectItem>
                             <SelectItem value="COMPLETE">Complete</SelectItem>
+                            <SelectItem value="COMPLETE_PAID">Complete / Paid</SelectItem>
                             <SelectItem value="REVISIONS">Revisions</SelectItem>
                           </SelectContent>
                         </Select>
