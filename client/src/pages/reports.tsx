@@ -435,6 +435,7 @@ export default function Reports() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
                   <Activity className="h-4 w-4 text-emerald-600 mx-auto mb-1" />
+                  <div className="text-xs text-gray-500 mb-1">Status Changes</div>
                   <div className="text-xs text-gray-600" title="Project updates made today">Today</div>
                   <div className="text-md font-bold text-emerald-700" data-testid="stat-status-progress-today-megan">
                     {stats.statusProgressTodayMegan}
@@ -442,6 +443,7 @@ export default function Reports() {
                 </div>
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
                   <Calendar className="h-4 w-4 text-violet-600 mx-auto mb-1" />
+                  <div className="text-xs text-gray-500 mb-1">Status Changes</div>
                   <div className="text-xs text-gray-600" title="Project updates made in the last 7 days">7 Days</div>
                   <div className="text-md font-bold text-violet-700" data-testid="stat-status-progress-7days-megan">
                     {stats.statusProgressLast7DaysMegan}
