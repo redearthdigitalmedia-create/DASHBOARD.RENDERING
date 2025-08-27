@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload, Play, AlertCircle, FileX, Activity, Calendar, Percent } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import type { Project } from "@shared/schema";
 import { AppHeader } from "@/components/AppHeader";
 
@@ -225,6 +225,30 @@ export default function Reports() {
     goal: item.goal,
     actual: item.historical !== null ? item.historical : calculateMonthlyRevenue(index),
   }));
+
+  // Job Types Pie Chart Data
+  const exteriorRenderingsCount = projects.filter(p => 
+    p.jobType === "RENDERINGS" && p.jobTypeOption === "Exterior"
+  ).length;
+  
+  const interiorRenderingsCount = projects.filter(p => 
+    p.jobType === "RENDERINGS" && p.jobTypeOption === "Interior"
+  ).length;
+  
+  const sitePlansCount = projects.filter(p => 
+    p.jobType === "SITE_PLANS"
+  ).length;
+  
+  const virtualRenderingsCount = projects.filter(p => 
+    p.jobType === "VIRTUAL_STAGING"
+  ).length;
+
+  const jobTypesData = [
+    { name: 'Exterior Renderings', value: exteriorRenderingsCount, color: '#3b82f6' },
+    { name: 'Interior Renderings', value: interiorRenderingsCount, color: '#ef4444' },
+    { name: 'Site Plans', value: sitePlansCount, color: '#10b981' },
+    { name: 'Virtual Renderings', value: virtualRenderingsCount, color: '#f59e0b' },
+  ].filter(item => item.value > 0); // Only show segments with data
 
   const stats = {
     activeProjects: projects.filter(p => !["COMPLETE", "REVISIONS"].includes(p.projectStatus)).length,
@@ -458,23 +482,42 @@ export default function Reports() {
             </CardContent>
           </Card>
 
-          {/* Placeholder for Second Chart */}
+          {/* Job Types Distribution Pie Chart */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center">
                 <TrendingUp className="h-5 w-5 mr-2 text-green-600" />
-                Chart 2 Coming Soon
+                Job Types Distribution
               </CardTitle>
               <CardDescription>
-                Additional analytics will be added here
+                Breakdown of project types across all projects
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="h-80 flex items-center justify-center bg-gray-50 rounded-lg">
-                <div className="text-center text-gray-500">
-                  <BarChart3 className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                  <p>Second chart will be implemented here</p>
-                </div>
+              <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={jobTypesData}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, value, percent }) => 
+                        `${name}: ${value} (${(percent * 100).toFixed(0)}%)`
+                      }
+                      outerRadius={80}
+                      fill="#8884d8"
+                      dataKey="value"
+                    >
+                      {jobTypesData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip 
+                      formatter={(value, name) => [value, name]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
               </div>
             </CardContent>
           </Card>
