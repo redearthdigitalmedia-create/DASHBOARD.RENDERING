@@ -443,13 +443,13 @@ export default function Reports() {
                     <Legend />
                     <Bar 
                       dataKey="goal" 
-                      fill="#ef4444" 
+                      fill="#6b7280" 
                       name="Goal"
                       opacity={0.7}
                     />
                     <Bar 
                       dataKey="actual" 
-                      fill="#10b981" 
+                      fill="#3b82f6" 
                       name="Actual"
                     />
                   </BarChart>
