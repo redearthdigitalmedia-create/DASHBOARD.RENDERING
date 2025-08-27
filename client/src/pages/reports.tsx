@@ -360,7 +360,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">YTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this year">YTD Revenue Net</span>
                   </div>
                   <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net-megan">
                     {formatCurrency(stats.ytdRevenueNetMegan)}
@@ -369,7 +369,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">MTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">MTD Revenue Net</span>
                   </div>
                   <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net-megan">
                     {formatCurrency(stats.mtdRevenueNetMegan)}
@@ -382,7 +382,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <Play className="h-5 w-5 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">In Production</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Defined as jobs in Modeling or Lumion status">In Production</span>
                   </div>
                   <span className="text-lg font-bold text-blue-700" data-testid="stat-jobs-production-megan">
                     {stats.jobsInProductionMegan}
@@ -400,7 +400,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <Clock className="h-5 w-5 text-yellow-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">About to Start</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Jobs with Quote or Service Agreement status">About to Start</span>
                   </div>
                   <span className="text-lg font-bold text-yellow-700" data-testid="stat-jobs-about-start-megan">
                     {stats.jobsAboutToStartMegan}
@@ -418,7 +418,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <FileX className="h-5 w-5 text-red-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">Outstanding</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Jobs with Invoice Sent status awaiting payment">Outstanding</span>
                   </div>
                   <span className="text-lg font-bold text-red-700" data-testid="stat-outstanding-invoices-count-megan">
                     {stats.outstandingInvoicesCountMegan}
@@ -435,14 +435,14 @@ export default function Reports() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
                   <Activity className="h-4 w-4 text-emerald-600 mx-auto mb-1" />
-                  <div className="text-xs text-gray-600">Today</div>
+                  <div className="text-xs text-gray-600" title="Project updates made today">Today</div>
                   <div className="text-md font-bold text-emerald-700" data-testid="stat-status-progress-today-megan">
                     {stats.statusProgressTodayMegan}
                   </div>
                 </div>
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
                   <Calendar className="h-4 w-4 text-violet-600 mx-auto mb-1" />
-                  <div className="text-xs text-gray-600">7 Days</div>
+                  <div className="text-xs text-gray-600" title="Project updates made in the last 7 days">7 Days</div>
                   <div className="text-md font-bold text-violet-700" data-testid="stat-status-progress-7days-megan">
                     {stats.statusProgressLast7DaysMegan}
                   </div>
@@ -461,7 +461,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">YTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this year">YTD Revenue Net</span>
                   </div>
                   <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net-selena">
                     {formatCurrency(stats.ytdRevenueNetSelena)}
@@ -470,7 +470,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">MTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">MTD Revenue Net</span>
                   </div>
                   <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net-selena">
                     {formatCurrency(stats.mtdRevenueNetSelena)}
@@ -483,7 +483,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <Play className="h-5 w-5 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">In Production</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Defined as jobs in Modeling or Lumion status">In Production</span>
                   </div>
                   <span className="text-lg font-bold text-blue-700" data-testid="stat-jobs-production-selena">
                     {stats.jobsInProductionSelena}
@@ -501,7 +501,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <Clock className="h-5 w-5 text-yellow-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">About to Start</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Jobs with Quote or Service Agreement status">About to Start</span>
                   </div>
                   <span className="text-lg font-bold text-yellow-700" data-testid="stat-jobs-about-start-selena">
                     {stats.jobsAboutToStartSelena}
@@ -519,7 +519,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <FileX className="h-5 w-5 text-red-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">Outstanding</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Jobs with Invoice Sent status awaiting payment">Outstanding</span>
                   </div>
                   <span className="text-lg font-bold text-red-700" data-testid="stat-outstanding-invoices-count-selena">
                     {stats.outstandingInvoicesCountSelena}
@@ -536,14 +536,14 @@ export default function Reports() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
                   <Activity className="h-4 w-4 text-emerald-600 mx-auto mb-1" />
-                  <div className="text-xs text-gray-600">Today</div>
+                  <div className="text-xs text-gray-600" title="Project updates made today">Today</div>
                   <div className="text-md font-bold text-emerald-700" data-testid="stat-status-progress-today-selena">
                     {stats.statusProgressTodaySelena}
                   </div>
                 </div>
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
                   <Calendar className="h-4 w-4 text-violet-600 mx-auto mb-1" />
-                  <div className="text-xs text-gray-600">7 Days</div>
+                  <div className="text-xs text-gray-600" title="Project updates made in the last 7 days">7 Days</div>
                   <div className="text-md font-bold text-violet-700" data-testid="stat-status-progress-7days-selena">
                     {stats.statusProgressLast7DaysSelena}
                   </div>
@@ -562,7 +562,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">YTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this year">YTD Revenue Net</span>
                   </div>
                   <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net">
                     {formatCurrency(stats.ytdRevenueNet)}
@@ -571,7 +571,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">MTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">MTD Revenue Net</span>
                   </div>
                   <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net">
                     {formatCurrency(stats.mtdRevenueNet)}
@@ -584,7 +584,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <Play className="h-5 w-5 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">In Production</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Defined as jobs in Modeling or Lumion status">In Production</span>
                   </div>
                   <span className="text-lg font-bold text-blue-700" data-testid="stat-jobs-production-total">
                     {stats.jobsInProductionTotal}
@@ -602,7 +602,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <Clock className="h-5 w-5 text-yellow-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">About to Start</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Jobs with Quote or Service Agreement status">About to Start</span>
                   </div>
                   <span className="text-lg font-bold text-yellow-700" data-testid="stat-jobs-about-start-total">
                     {stats.jobsAboutToStartTotal}
@@ -620,7 +620,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <FileX className="h-5 w-5 text-red-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700">Outstanding</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Jobs with Invoice Sent status awaiting payment">Outstanding</span>
                   </div>
                   <span className="text-lg font-bold text-red-700" data-testid="stat-outstanding-invoices-count-total">
                     {stats.outstandingInvoicesCountTotal}
@@ -637,14 +637,14 @@ export default function Reports() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
                   <Activity className="h-4 w-4 text-emerald-600 mx-auto mb-1" />
-                  <div className="text-xs text-gray-600">Today</div>
+                  <div className="text-xs text-gray-600" title="Project updates made today">Today</div>
                   <div className="text-md font-bold text-emerald-700" data-testid="stat-status-progress-today-total">
                     {stats.statusProgressTodayTotal}
                   </div>
                 </div>
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
                   <Calendar className="h-4 w-4 text-violet-600 mx-auto mb-1" />
-                  <div className="text-xs text-gray-600">7 Days</div>
+                  <div className="text-xs text-gray-600" title="Project updates made in the last 7 days">7 Days</div>
                   <div className="text-md font-bold text-violet-700" data-testid="stat-status-progress-7days-total">
                     {stats.statusProgressLast7DaysTotal}
                   </div>
