@@ -35,7 +35,14 @@ const jobTypeOptions = {
     { value: "SITE_PLAN_JPG", label: "Site plan JPG" },
     { value: "WITH_INTERACTIVE_MAP", label: "With Interactive Map" },
   ],
-  VIRTUAL_STAGING: [],
+  VIRTUAL_STAGING: [
+    { value: "ONE_IMAGE", label: "One Image" },
+    { value: "TWO_IMAGES", label: "Two Images" },
+    { value: "THREE_IMAGES", label: "Three Images" },
+    { value: "FOUR_IMAGES", label: "Four Images" },
+    { value: "FIVE_IMAGES", label: "Five Images" },
+    { value: "SIX_OR_MORE_IMAGES", label: "Six or More Images" },
+  ],
 };
 
 const jobTypeOptionDetails = {
@@ -79,6 +86,36 @@ const jobTypeOptionDetails = {
     { value: "BASIC_INTERACTIVE", label: "Basic Interactive" },
     { value: "ADVANCED_INTERACTIVE", label: "Advanced Interactive" },
     { value: "CUSTOM_FEATURES", label: "Custom Features" },
+  ],
+  ONE_IMAGE: [
+    { value: "STANDARD_STAGING", label: "Standard Staging" },
+    { value: "PREMIUM_STAGING", label: "Premium Staging" },
+    { value: "LUXURY_STAGING", label: "Luxury Staging" },
+  ],
+  TWO_IMAGES: [
+    { value: "STANDARD_STAGING", label: "Standard Staging" },
+    { value: "PREMIUM_STAGING", label: "Premium Staging" },
+    { value: "LUXURY_STAGING", label: "Luxury Staging" },
+  ],
+  THREE_IMAGES: [
+    { value: "STANDARD_STAGING", label: "Standard Staging" },
+    { value: "PREMIUM_STAGING", label: "Premium Staging" },
+    { value: "LUXURY_STAGING", label: "Luxury Staging" },
+  ],
+  FOUR_IMAGES: [
+    { value: "STANDARD_STAGING", label: "Standard Staging" },
+    { value: "PREMIUM_STAGING", label: "Premium Staging" },
+    { value: "LUXURY_STAGING", label: "Luxury Staging" },
+  ],
+  FIVE_IMAGES: [
+    { value: "STANDARD_STAGING", label: "Standard Staging" },
+    { value: "PREMIUM_STAGING", label: "Premium Staging" },
+    { value: "LUXURY_STAGING", label: "Luxury Staging" },
+  ],
+  SIX_OR_MORE_IMAGES: [
+    { value: "STANDARD_STAGING", label: "Standard Staging" },
+    { value: "PREMIUM_STAGING", label: "Premium Staging" },
+    { value: "LUXURY_STAGING", label: "Luxury Staging" },
   ],
 };
 
