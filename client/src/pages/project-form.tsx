@@ -291,11 +291,34 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
     },
   });
 
-  const onSubmit = (data: InsertProject) => {
-    if (initialData) {
-      updateMutation.mutate(data);
-    } else {
-      createMutation.mutate(data);
+  const onSubmit = async (data: InsertProject) => {
+    try {
+      if (initialData) {
+        await updateMutation.mutateAsync(data);
+      } else {
+        await createMutation.mutateAsync(data);
+      }
+      
+      // Generate documents if checkboxes are selected and status is QUOTE
+      if (currentProjectStatus === "QUOTE" && (prepareFormalQuote || prepareServiceAgreement)) {
+        const projectId = initialData?.id;
+        if (projectId) {
+          const response = await apiRequest("POST", `/api/projects/${projectId}/generate-documents`, {
+            prepareFormalQuote,
+            prepareServiceAgreement
+          });
+          
+          if (response.ok) {
+            const result = await response.json();
+            toast({ 
+              title: "Documents Generated", 
+              description: result.message 
+            });
+          }
+        }
+      }
+    } catch (error) {
+      // Error handling is already in mutations
     }
   };
 

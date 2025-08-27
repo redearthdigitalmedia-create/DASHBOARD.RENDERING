@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
+import puppeteer from 'puppeteer';
 import type { Project } from '@shared/schema';
+import { EmailService } from './email-service';
 
 // Template field mapping for single bracket fields [field]
 interface TemplateFieldMapping {
@@ -36,11 +38,34 @@ const jobTypeDescriptions: Record<string, Record<string, string>> = {
 };
 
 export class DocumentGenerator {
+  private emailService: EmailService;
+
+  constructor() {
+    this.emailService = new EmailService();
+  }
   
   /**
-   * Generate a formal quote document for a project
+   * Generate and email a formal quote document PDF for a project
    */
-  async generateQuoteDocument(project: Project): Promise<string> {
+  async generateAndEmailQuoteDocument(project: Project): Promise<void> {
+    const htmlContent = this.generateQuoteDocument(project);
+    const pdfBuffer = await this.generatePDF(htmlContent, `Quote_${project.projectName}`);
+    await this.emailService.sendQuoteDocument(project, pdfBuffer);
+  }
+
+  /**
+   * Generate and email a service agreement PDF for a project
+   */
+  async generateAndEmailServiceAgreement(project: Project): Promise<void> {
+    const htmlContent = this.generateServiceAgreementDocument(project);
+    const pdfBuffer = await this.generatePDF(htmlContent, `Service_Agreement_${project.projectName}`);
+    await this.emailService.sendServiceAgreement(project, pdfBuffer);
+  }
+
+  /**
+   * Generate a formal quote document HTML for a project
+   */
+  private generateQuoteDocument(project: Project): string {
     const template = this.loadTemplate('quote-template.txt');
     const mappedFields = this.mapProjectToTemplate(project);
     
@@ -57,7 +82,29 @@ export class DocumentGenerator {
     // Process triple bracket fields [[[SERVICE AGREEMENT]]]
     document = this.processDocumentLinks(document, project);
     
-    return document;
+    // Convert plain text to HTML format
+    return this.convertToHTML(document, 'Quote Document');
+  }
+
+  /**
+   * Generate a service agreement document HTML for a project
+   */
+  private generateServiceAgreementDocument(project: Project): string {
+    // For now, return a placeholder service agreement
+    // This will be replaced with actual template when provided
+    const content = `
+Service Agreement
+
+Project: ${project.projectName}
+Client: ${project.clientName}
+Contact: ${project.contactName}
+Manager: ${project.projectManager === 'SELENA' ? 'Selena' : 'Megan'}
+Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}` : 'TBD'}
+
+[Service Agreement template content to be provided]
+    `;
+    
+    return this.convertToHTML(content, 'Service Agreement');
   }
 
   /**
@@ -179,5 +226,102 @@ export class DocumentGenerator {
     };
     
     return thumbnailMap[jobType] || 'thumbnails/default.png';
+  }
+
+  /**
+   * Generate PDF from HTML content using puppeteer
+   */
+  private async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
+    const browser = await puppeteer.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox']
+    });
+
+    try {
+      const page = await browser.newPage();
+      await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
+      
+      const pdfBuffer = Buffer.from(await page.pdf({
+        format: 'A4',
+        printBackground: true,
+        margin: {
+          top: '1in',
+          right: '0.75in',
+          bottom: '1in',
+          left: '0.75in',
+        }
+      }));
+
+      return pdfBuffer;
+    } finally {
+      await browser.close();
+    }
+  }
+
+  /**
+   * Convert plain text document to formatted HTML
+   */
+  private convertToHTML(textContent: string, title: string): string {
+    // Convert line breaks to HTML paragraphs
+    const paragraphs = textContent
+      .split('\n\n')
+      .map(para => para.trim())
+      .filter(para => para.length > 0)
+      .map(para => `<p>${para.replace(/\n/g, '<br>')}</p>`)
+      .join('\n');
+
+    return `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>${title}</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+          }
+          h1, h2, h3 {
+            color: #d2691e;
+            margin-top: 30px;
+            margin-bottom: 15px;
+          }
+          h1 {
+            border-bottom: 2px solid #d2691e;
+            padding-bottom: 10px;
+          }
+          p {
+            margin-bottom: 12px;
+          }
+          .header {
+            text-align: center;
+            margin-bottom: 40px;
+          }
+          .project-details {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-left: 4px solid #d2691e;
+            margin: 20px 0;
+          }
+          .signature-section {
+            margin-top: 50px;
+            border-top: 1px solid #ccc;
+            padding-top: 20px;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>${title}</h1>
+        </div>
+        ${paragraphs}
+      </body>
+      </html>
+    `;
   }
 }

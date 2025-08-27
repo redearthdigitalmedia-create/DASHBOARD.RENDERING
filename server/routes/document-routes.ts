@@ -1,0 +1,113 @@
+import type { Express } from "express";
+import { DocumentGenerator } from "../document-generator";
+import { storage } from "../storage";
+
+const documentGenerator = new DocumentGenerator();
+
+export function documentRoutes(app: Express): void {
+  
+  // Generate and email quote document
+  app.post("/api/projects/:id/generate-quote", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Project not found" 
+        });
+      }
+
+      await documentGenerator.generateAndEmailQuoteDocument(project);
+      
+      res.json({ 
+        success: true, 
+        message: `Quote document generated and emailed to ${project.projectManager}` 
+      });
+    } catch (error) {
+      console.error("Error generating quote document:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to generate quote document" 
+      });
+    }
+  });
+
+  // Generate and email service agreement
+  app.post("/api/projects/:id/generate-service-agreement", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Project not found" 
+        });
+      }
+
+      await documentGenerator.generateAndEmailServiceAgreement(project);
+      
+      res.json({ 
+        success: true, 
+        message: `Service agreement generated and emailed to ${project.projectManager}` 
+      });
+    } catch (error) {
+      console.error("Error generating service agreement:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to generate service agreement" 
+      });
+    }
+  });
+
+  // Generate both documents if requested
+  app.post("/api/projects/:id/generate-documents", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      const { prepareFormalQuote, prepareServiceAgreement } = req.body;
+      
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Project not found" 
+        });
+      }
+
+      const results = [];
+      
+      if (prepareFormalQuote) {
+        await documentGenerator.generateAndEmailQuoteDocument(project);
+        results.push("Quote document generated and emailed");
+      }
+      
+      if (prepareServiceAgreement) {
+        await documentGenerator.generateAndEmailServiceAgreement(project);
+        results.push("Service agreement generated and emailed");
+      }
+      
+      if (results.length === 0) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "No documents requested" 
+        });
+      }
+      
+      res.json({ 
+        success: true, 
+        message: results.join(". "),
+        managerEmail: project.projectManager === 'SELENA' ? 'selena@redearthmarketing.com' : 'megan@redearthmarketing.com'
+      });
+      
+    } catch (error) {
+      console.error("Error generating documents:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to generate documents" 
+      });
+    }
+  });
+}

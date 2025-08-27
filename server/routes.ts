@@ -9,6 +9,7 @@ import { exportRoutes } from "./routes/export";
 import { testExportRoutes } from "./routes/test-export";
 import { testNowRoutes } from "./routes/test-now";
 import { debugSheetsRoutes } from "./routes/debug-sheets";
+import { documentRoutes } from "./routes/document-routes";
 
 // Configure multer for file uploads
 const upload = multer({ 
@@ -685,6 +686,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api", testExportRoutes);
   app.use("/api", testNowRoutes);
   app.use("/api", debugSheetsRoutes);
+  
+  // Document generation routes
+  documentRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
