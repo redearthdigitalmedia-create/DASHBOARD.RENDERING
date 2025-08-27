@@ -22,7 +22,7 @@ export default function Reports() {
   const currentMonth = new Date().getMonth();
   const currentMonthName = new Date().toLocaleString('default', { month: 'long' });
   
-  const completedProjects = projects.filter(p => p.projectStatus === "COMPLETE");
+  const completedProjects = projects.filter(p => p.projectStatus === "COMPLETE_PAID");
   
 
   
@@ -207,7 +207,7 @@ export default function Reports() {
     { month: 'Dec', goal: 35000, historical: null },
   ];
 
-  // Calculate actual revenue for current year months from COMPLETE projects
+  // Calculate actual revenue for current year months from COMPLETE_PAID projects
   const calculateMonthlyRevenue = (monthIndex: number) => {
     return completedProjects
       .filter(p => {
@@ -256,7 +256,7 @@ export default function Reports() {
   ].filter(item => item.value > 0); // Only show segments with data
 
   const stats = {
-    activeProjects: projects.filter(p => !["COMPLETE", "REVISIONS"].includes(p.projectStatus)).length,
+    activeProjects: projects.filter(p => !["COMPLETE_PAID", "REVISIONS"].includes(p.projectStatus)).length,
     totalRevenue: projects.reduce((sum, p) => sum + (parseFloat(p.projectQuote || "0")), 0),
     pendingProjects: projects.filter(p => ["QUOTE", "SERVICE_AGREEMENT"].includes(p.projectStatus)).length,
     completedProjects: completedProjects.length,
@@ -982,9 +982,9 @@ export default function Reports() {
                   {Object.entries(
                     projects.filter(p => 
                       p.projectManager === "MEGAN" && 
-                      ["COMPLETE", "REVISIONS"].includes(p.projectStatus) &&
-                      p.deliveryDate && 
-                      new Date(p.deliveryDate).getFullYear() === new Date().getFullYear()
+                      ["COMPLETE_PAID", "REVISIONS"].includes(p.projectStatus) &&
+                      p.actualDelivery && 
+                      new Date(p.actualDelivery).getFullYear() === new Date().getFullYear()
                     ).reduce((acc, project) => {
                       const revenue = parseFloat(project.projectQuote || "0");
                       acc[project.jobType] = (acc[project.jobType] || 0) + revenue;
@@ -1006,9 +1006,9 @@ export default function Reports() {
                   {Object.entries(
                     projects.filter(p => 
                       p.projectManager === "SELENA" && 
-                      ["COMPLETE", "REVISIONS"].includes(p.projectStatus) &&
-                      p.deliveryDate && 
-                      new Date(p.deliveryDate).getFullYear() === new Date().getFullYear()
+                      ["COMPLETE_PAID", "REVISIONS"].includes(p.projectStatus) &&
+                      p.actualDelivery && 
+                      new Date(p.actualDelivery).getFullYear() === new Date().getFullYear()
                     ).reduce((acc, project) => {
                       const revenue = parseFloat(project.projectQuote || "0");
                       acc[project.jobType] = (acc[project.jobType] || 0) + revenue;
@@ -1029,9 +1029,9 @@ export default function Reports() {
                 <div className="space-y-2 text-sm">
                   {Object.entries(
                     projects.filter(p => 
-                      ["COMPLETE", "REVISIONS"].includes(p.projectStatus) &&
-                      p.deliveryDate && 
-                      new Date(p.deliveryDate).getFullYear() === new Date().getFullYear()
+                      ["COMPLETE_PAID", "REVISIONS"].includes(p.projectStatus) &&
+                      p.actualDelivery && 
+                      new Date(p.actualDelivery).getFullYear() === new Date().getFullYear()
                     ).reduce((acc, project) => {
                       const revenue = parseFloat(project.projectQuote || "0");
                       acc[project.jobType] = (acc[project.jobType] || 0) + revenue;

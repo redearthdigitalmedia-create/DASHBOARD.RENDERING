@@ -705,6 +705,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                         <SelectItem value="LUMION">Lumion</SelectItem>
                         <SelectItem value="INVOICE_SENT">Invoice Sent</SelectItem>
                         <SelectItem value="COMPLETE">Complete</SelectItem>
+                        <SelectItem value="COMPLETE_PAID">Complete / Paid</SelectItem>
                         <SelectItem value="REVISIONS">Revisions</SelectItem>
                       </SelectContent>
                     </Select>

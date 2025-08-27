@@ -12,6 +12,7 @@ export const projectStatusEnum = pgEnum('project_status', [
   'LUMION', 
   'INVOICE_SENT', 
   'COMPLETE', 
+  'COMPLETE_PAID',
   'REVISIONS'
 ]);
 
