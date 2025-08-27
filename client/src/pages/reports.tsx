@@ -26,19 +26,18 @@ export default function Reports() {
   
 
   
-  // Overall Revenue Net calculations - using entry date if no actual delivery date
-  const ytdRevenueNet = completedProjects
+  // Overall Revenue calculations - using entry date if no actual delivery date
+  const ytdRevenue = completedProjects
     .filter(p => {
       const dateToUse = p.actualDelivery || p.entryDate;
       return dateToUse && new Date(dateToUse).getFullYear() === currentYear;
     })
     .reduce((sum, p) => {
       const quote = parseFloat(p.projectQuote || "0");
-      const productionCost = parseFloat(p.productionCost || "0");
-      return sum + (quote - productionCost);
+      return sum + quote;
     }, 0);
   
-  const mtdRevenueNet = completedProjects
+  const mtdRevenue = completedProjects
     .filter(p => {
       const dateToUse = p.actualDelivery || p.entryDate;
       if (!dateToUse) return false;
@@ -47,25 +46,23 @@ export default function Reports() {
     })
     .reduce((sum, p) => {
       const quote = parseFloat(p.projectQuote || "0");
-      const productionCost = parseFloat(p.productionCost || "0");
-      return sum + (quote - productionCost);
+      return sum + quote;
     }, 0);
 
-  // MEGAN Revenue Net calculations
+  // MEGAN Revenue calculations
   const completedProjectsMegan = completedProjects.filter(p => p.projectManager === "MEGAN");
   
-  const ytdRevenueNetMegan = completedProjectsMegan
+  const ytdRevenueMegan = completedProjectsMegan
     .filter(p => {
       const dateToUse = p.actualDelivery || p.entryDate;
       return dateToUse && new Date(dateToUse).getFullYear() === currentYear;
     })
     .reduce((sum, p) => {
       const quote = parseFloat(p.projectQuote || "0");
-      const productionCost = parseFloat(p.productionCost || "0");
-      return sum + (quote - productionCost);
+      return sum + quote;
     }, 0);
   
-  const mtdRevenueNetMegan = completedProjectsMegan
+  const mtdRevenueMegan = completedProjectsMegan
     .filter(p => {
       const dateToUse = p.actualDelivery || p.entryDate;
       if (!dateToUse) return false;
@@ -74,25 +71,23 @@ export default function Reports() {
     })
     .reduce((sum, p) => {
       const quote = parseFloat(p.projectQuote || "0");
-      const productionCost = parseFloat(p.productionCost || "0");
-      return sum + (quote - productionCost);
+      return sum + quote;
     }, 0);
 
-  // SELENA Revenue Net calculations
+  // SELENA Revenue calculations
   const completedProjectsSelena = completedProjects.filter(p => p.projectManager === "SELENA");
   
-  const ytdRevenueNetSelena = completedProjectsSelena
+  const ytdRevenueSelena = completedProjectsSelena
     .filter(p => {
       const dateToUse = p.actualDelivery || p.entryDate;
       return dateToUse && new Date(dateToUse).getFullYear() === currentYear;
     })
     .reduce((sum, p) => {
       const quote = parseFloat(p.projectQuote || "0");
-      const productionCost = parseFloat(p.productionCost || "0");
-      return sum + (quote - productionCost);
+      return sum + quote;
     }, 0);
   
-  const mtdRevenueNetSelena = completedProjectsSelena
+  const mtdRevenueSelena = completedProjectsSelena
     .filter(p => {
       const dateToUse = p.actualDelivery || p.entryDate;
       if (!dateToUse) return false;
@@ -101,8 +96,7 @@ export default function Reports() {
     })
     .reduce((sum, p) => {
       const quote = parseFloat(p.projectQuote || "0");
-      const productionCost = parseFloat(p.productionCost || "0");
-      return sum + (quote - productionCost);
+      return sum + quote;
     }, 0);
 
   // JOBS IN PRODUCTION calculations (LUMION or MODELING status)
@@ -260,12 +254,12 @@ export default function Reports() {
     totalRevenue: projects.reduce((sum, p) => sum + (parseFloat(p.projectQuote || "0")), 0),
     pendingProjects: projects.filter(p => ["QUOTE", "SERVICE_AGREEMENT"].includes(p.projectStatus)).length,
     completedProjects: completedProjects.length,
-    ytdRevenueNet,
-    mtdRevenueNet,
-    ytdRevenueNetMegan,
-    mtdRevenueNetMegan,
-    ytdRevenueNetSelena,
-    mtdRevenueNetSelena,
+    ytdRevenue,
+    mtdRevenue,
+    ytdRevenueMegan,
+    mtdRevenueMegan,
+    ytdRevenueSelena,
+    mtdRevenueSelena,
     // New main metrics
     jobsInProductionMegan,
     jobsInProductionSelena,
@@ -544,24 +538,24 @@ export default function Reports() {
             <CardContent className="p-6">
               <h3 className="text-xl font-bold text-gray-900 mb-4 text-center border-b pb-2">MEGAN</h3>
               
-              {/* Revenue Net */}
+              {/* Revenue */}
               <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this year">YTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote totals for completed and paid projects this year">YTD Revenue</span>
                   </div>
                   <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net-megan">
-                    {formatCurrency(stats.ytdRevenueNetMegan)}
+                    {formatCurrency(stats.ytdRevenueMegan)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">{currentMonthName} Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote totals for completed and paid projects this month">{currentMonthName} Revenue</span>
                   </div>
                   <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net-megan">
-                    {formatCurrency(stats.mtdRevenueNetMegan)}
+                    {formatCurrency(stats.mtdRevenueMegan)}
                   </span>
                 </div>
               </div>
@@ -660,24 +654,24 @@ export default function Reports() {
             <CardContent className="p-6">
               <h3 className="text-xl font-bold text-gray-900 mb-4 text-center border-b pb-2">SELENA</h3>
               
-              {/* Revenue Net */}
+              {/* Revenue */}
               <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this year">YTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote totals for completed and paid projects this year">YTD Revenue</span>
                   </div>
                   <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net-selena">
-                    {formatCurrency(stats.ytdRevenueNetSelena)}
+                    {formatCurrency(stats.ytdRevenueSelena)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">{currentMonthName} Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote totals for completed and paid projects this month">{currentMonthName} Revenue</span>
                   </div>
                   <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net-selena">
-                    {formatCurrency(stats.mtdRevenueNetSelena)}
+                    {formatCurrency(stats.mtdRevenueSelena)}
                   </span>
                 </div>
               </div>
@@ -776,24 +770,24 @@ export default function Reports() {
             <CardContent className="p-6">
               <h3 className="text-xl font-bold text-gray-900 mb-4 text-center border-b pb-2">COMPANY TOTALS</h3>
               
-              {/* Revenue Net */}
+              {/* Revenue */}
               <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this year">YTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote totals for completed and paid projects this year">YTD Revenue</span>
                   </div>
                   <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net">
-                    {formatCurrency(stats.ytdRevenueNet)}
+                    {formatCurrency(stats.ytdRevenue)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">{currentMonthName} Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote totals for completed and paid projects this month">{currentMonthName} Revenue</span>
                   </div>
                   <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net">
-                    {formatCurrency(stats.mtdRevenueNet)}
+                    {formatCurrency(stats.mtdRevenue)}
                   </span>
                 </div>
               </div>
@@ -890,7 +884,7 @@ export default function Reports() {
         
         <div className="mt-4 text-center">
           <p className="text-xs text-gray-500">
-            Revenue Net: 2025 YTD (Quote minus Production Cost for COMPLETE/REVISIONS projects) | 
+            Revenue: 2025 YTD (Quote totals for COMPLETE_PAID projects) | 
             In Production: LUMION/MODELING status | About to Start: QUOTE/SERVICE_AGREEMENT status | 
             Outstanding: INVOICE_SENT status | Progress: Project updates by timeframe
           </p>
