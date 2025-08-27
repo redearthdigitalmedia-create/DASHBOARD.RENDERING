@@ -28,6 +28,169 @@ const upload = multer({
   }
 });
 
+// Helper function to process alternative Excel format
+async function processAlternativeFormat(altData: Record<string, any>[], res: any, storage: any) {
+  try {
+    const columnMappings = {
+      orderNumber: ['order number', 'order_number', 'order', 'ordernumber'],
+      clientName: ['client name', 'client_name', 'client', 'clientname'],
+      contactName: ['contact name', 'contact_name', 'contact', 'contactname'],
+      projectName: ['project name', 'project_name', 'project', 'projectname'],
+      jobType: ['job type', 'job_type', 'jobtype', 'type'],
+      projectManager: ['project manager', 'project_manager', 'manager', 'projectmanager'],
+      projectStatus: ['project status', 'project_status', 'status', 'projectstatus'],
+      projectQuote: ['project quote', 'project_quote', 'quote', 'projectquote'],
+      productionCost: ['production cost', 'production_cost', 'vendor cost', 'vendor_cost', 'cost'],
+      projectStartDate: ['project start date', 'project_start_date', 'start date', 'start_date', 'startdate'],
+      actualDelivery: ['actual delivery', 'actual_delivery', 'delivery date', 'delivery_date', 'delivered'],
+      jobTypeOption: ['job type option', 'job_type_option', 'option'],
+      jobTypeOptionDetail: ['job type option detail', 'job_type_option_detail', 'detail'],
+      vendor: ['vendor'],
+      projectDetails: ['project details', 'details', 'notes']
+    };
+
+    // Find column headers (case insensitive)
+    const firstRow = altData[0];
+    const headerMapping: Record<string, string> = {};
+    
+    for (const [field, possibleHeaders] of Object.entries(columnMappings)) {
+      for (const header of Object.keys(firstRow)) {
+        if (possibleHeaders.includes(header.toLowerCase().trim())) {
+          headerMapping[field] = header;
+          break;
+        }
+      }
+    }
+
+    // Validate required fields
+    const requiredFields = ['clientName', 'jobType', 'projectManager', 'projectStatus'];
+    const missingFields = requiredFields.filter(field => !headerMapping[field]);
+    
+    if (missingFields.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `Missing required columns: ${missingFields.join(', ')}. Available columns: ${Object.keys(firstRow).join(', ')}`,
+      });
+    }
+
+    let importedCount = 0;
+    const errors: string[] = [];
+
+    // Get existing projects to find the highest order number
+    const existingProjects = await storage.getAllProjects();
+    const existingOrderNumbers = existingProjects
+      .map(p => p.orderNumber)
+      .filter(orderNum => orderNum.match(/^ORD-\d+$/))
+      .map(orderNum => parseInt(orderNum.replace('ORD-', '')))
+      .filter(num => !isNaN(num));
+    
+    let nextOrderNumber = existingOrderNumbers.length > 0 
+      ? Math.max(...existingOrderNumbers) + 1 
+      : 1;
+
+    // Process each row
+    for (let i = 0; i < altData.length; i++) {
+      const row = altData[i];
+      const rowNum = i + 1;
+      
+      try {
+        // Map the data
+        const projectData: any = {};
+        
+        for (const [field, header] of Object.entries(headerMapping)) {
+          const value = row[header];
+          if (value !== undefined && value !== "" && String(value).trim() !== "") {
+            // Handle special field transformations
+            if (field === 'projectQuote' || field === 'productionCost') {
+              const numValue = typeof value === 'string' 
+                ? parseFloat(value.replace(/[,$\s]/g, ''))
+                : parseFloat(value);
+              if (!isNaN(numValue)) {
+                projectData[field] = numValue;
+              }
+            } else if (field === 'projectStartDate' || field === 'actualDelivery') {
+              const stringValue = String(value).trim();
+              if (stringValue) {
+                const date = new Date(stringValue);
+                if (!isNaN(date.getTime())) {
+                  projectData[field] = date.toISOString().split('T')[0];
+                }
+              }
+            } else {
+              projectData[field] = String(value).trim();
+            }
+          }
+        }
+
+        // Generate order number if missing or empty
+        if (!projectData.orderNumber || String(projectData.orderNumber).trim() === '') {
+          projectData.orderNumber = `ORD-${String(nextOrderNumber).padStart(4, '0')}`;
+          nextOrderNumber++;
+          console.log(`Generated order number: ${projectData.orderNumber} for row ${rowNum}`);
+        }
+
+        // Add required default values if missing
+        if (!projectData.entryDate) {
+          projectData.entryDate = new Date().toISOString().split('T')[0];
+        }
+        if (!projectData.contactName) projectData.contactName = 'N/A';
+        if (!projectData.projectName) projectData.projectName = 'Imported Project';
+
+        // Convert numeric values to strings as expected by schema
+        if (projectData.projectQuote && typeof projectData.projectQuote === 'number') {
+          projectData.projectQuote = projectData.projectQuote.toString();
+        }
+        if (projectData.productionCost && typeof projectData.productionCost === 'number') {
+          projectData.productionCost = projectData.productionCost.toString();
+        }
+
+        // Validate against schema
+        const importSchema = insertProjectSchema.extend({
+          orderNumber: z.string()
+        });
+        const validatedData = importSchema.parse(projectData);
+        
+        // Auto-populate dates based on status
+        if (validatedData.projectStatus === 'MODELING_WORKING' && !validatedData.projectStartDate) {
+          validatedData.projectStartDate = new Date().toISOString().split('T')[0];
+        }
+        if ((validatedData.projectStatus === 'INVOICE_SENT' || validatedData.projectStatus === 'COMPLETE') && !validatedData.actualDelivery) {
+          validatedData.actualDelivery = new Date().toISOString().split('T')[0];
+        }
+
+        // Check if project exists and update or create
+        const existingProject = existingProjects.find(p => p.orderNumber === validatedData.orderNumber);
+        
+        if (existingProject) {
+          await storage.updateProject(existingProject.id, validatedData);
+        } else {
+          await storage.createProject(validatedData);
+        }
+        
+        importedCount++;
+      } catch (error) {
+        const errorMsg = `Row ${rowNum}: ${error instanceof Error ? error.message : 'Invalid data'}`;
+        errors.push(errorMsg);
+        if (errors.length > 20) break; // Limit error reporting
+      }
+    }
+
+    return res.json({
+      success: true,
+      message: `Successfully processed ${importedCount} projects from ${altData.length} rows`,
+      imported: importedCount,
+      errors: errors.length > 0 ? errors.slice(0, 10) : undefined
+    });
+
+  } catch (error) {
+    console.error("Alternative format processing error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Failed to process Excel file"
+    });
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all projects
   app.get("/api/projects", async (req, res) => {
@@ -196,8 +359,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
       
-      // Convert to JSON
-      const rawData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+      // Convert to JSON with better handling of empty cells and headers
+      const rawData = XLSX.utils.sheet_to_json(worksheet, { 
+        defval: "",
+        header: 1,
+        raw: false,
+        blankrows: false
+      }) as string[][];
+      
+      if (rawData.length < 2) {
+        return res.status(400).json({
+          success: false,
+          message: "File must contain at least a header row and one data row"
+        });
+      }
+      
+      // Extract headers and clean them up
+      const headers = rawData[0].map(h => String(h || '').trim()).filter(h => h !== '');
+      const dataRows = rawData.slice(1).filter(row => row.some(cell => cell && String(cell).trim() !== ''));
+      
+      // If we don't have proper headers, try alternative method
+      if (headers.length === 0) {
+        // Try reading with first row as header
+        const altData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+        if (altData.length === 0) {
+          return res.status(400).json({
+            success: false,
+            message: "Unable to read Excel file or file is empty"
+          });
+        }
+        
+        // Process the alternative format
+        const firstRow = altData[0] as Record<string, any>;
+        const availableHeaders = Object.keys(firstRow).filter(key => !key.startsWith('__EMPTY'));
+        
+        if (availableHeaders.length === 0) {
+          return res.status(400).json({
+            success: false,
+            message: "No valid column headers found. Please ensure your Excel file has proper column headers in the first row."
+          });
+        }
+        
+        // Use the alternative processing path
+        return processAlternativeFormat(altData, res, storage);
+      }
       
       if (rawData.length === 0) {
         return res.status(400).json({
@@ -221,29 +426,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         jobTypeOptionDetail: ['job type option detail', 'job_type_option_detail', 'detail']
       };
 
-      // Find column headers (case insensitive)
-      const firstRow = rawData[0] as Record<string, any>;
-      const headerMapping: Record<string, string> = {};
+      // Map headers to fields
+      const headerMapping: Record<string, number> = {};
       
       for (const [field, possibleHeaders] of Object.entries(columnMappings)) {
-        for (const header of Object.keys(firstRow)) {
-          if (possibleHeaders.includes(header.toLowerCase().trim())) {
-            headerMapping[field] = header;
+        for (let i = 0; i < headers.length; i++) {
+          const header = headers[i].toLowerCase().trim();
+          if (possibleHeaders.includes(header)) {
+            headerMapping[field] = i;
             break;
           }
         }
       }
 
-      // Validate required fields (orderNumber is optional now - we'll generate it if missing)
+      // Validate required fields (orderNumber is optional - we'll generate it if missing)
       const requiredFields = ['clientName', 'jobType', 'projectManager', 'projectStatus'];
-      const missingFields = requiredFields.filter(field => !headerMapping[field]);
+      const missingFields = requiredFields.filter(field => headerMapping[field] === undefined);
       
       if (missingFields.length > 0) {
         return res.status(400).json({
           success: false,
-          message: `Missing required columns: ${missingFields.join(', ')}. Available columns: ${Object.keys(firstRow).join(', ')}`,
+          message: `Missing required columns: ${missingFields.join(', ')}. Available columns: ${headers.join(', ')}`,
         });
       }
+
+      console.log('Column mapping found:', Object.keys(headerMapping));
+      console.log('Order number column index:', headerMapping['orderNumber']);
 
       let importedCount = 0;
       const errors: string[] = [];
@@ -260,18 +468,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? Math.max(...existingOrderNumbers) + 1 
         : 1;
 
-      // Process each row
-      for (let i = 0; i < rawData.length; i++) {
-        const row = rawData[i] as Record<string, any>;
-        const rowNum = i + 1;
+      // Process each data row
+      for (let i = 0; i < dataRows.length; i++) {
+        const row = dataRows[i];
+        const rowNum = i + 2; // +2 because we have header row and 0-indexed
         
         try {
+          // Skip empty rows
+          if (!row || row.every(cell => !cell || String(cell).trim() === '')) {
+            continue;
+          }
+          
           // Map the data
           const projectData: any = {};
           
-          for (const [field, header] of Object.entries(headerMapping)) {
-            const value = row[header];
-            if (value !== undefined && value !== "") {
+          for (const [field, headerIndex] of Object.entries(headerMapping)) {
+            const value = row[headerIndex];
+            if (value !== undefined && value !== null && String(value).trim() !== "") {
               // Handle special field transformations
               if (field === 'projectQuote' || field === 'productionCost') {
                 const numValue = typeof value === 'string' 
@@ -281,10 +494,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   projectData[field] = numValue;
                 }
               } else if (field === 'projectStartDate' || field === 'actualDelivery') {
-                if (value instanceof Date) {
-                  projectData[field] = value.toISOString().split('T')[0];
-                } else if (typeof value === 'string' && value.trim()) {
-                  const date = new Date(value);
+                const stringValue = String(value).trim();
+                if (stringValue) {
+                  const date = new Date(stringValue);
                   if (!isNaN(date.getTime())) {
                     projectData[field] = date.toISOString().split('T')[0];
                   }
@@ -295,10 +507,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           }
 
-          // Generate order number if missing
-          if (!projectData.orderNumber || projectData.orderNumber.trim() === '') {
+          // Generate order number if missing or empty
+          if (!projectData.orderNumber || String(projectData.orderNumber).trim() === '') {
             projectData.orderNumber = `ORD-${String(nextOrderNumber).padStart(4, '0')}`;
             nextOrderNumber++;
+            console.log(`Generated order number: ${projectData.orderNumber} for row ${rowNum}`);
+          }
+
+          // Add required default values if missing
+          if (!projectData.entryDate) {
+            projectData.entryDate = new Date().toISOString().split('T')[0];
+          }
+          if (!projectData.contactName) {
+            projectData.contactName = projectData.clientName ? 'N/A' : 'Unknown Contact';
+          }
+          if (!projectData.projectName) {
+            projectData.projectName = projectData.clientName ? `${projectData.clientName} Project` : 'Imported Project';
+          }
+
+          // Convert numeric values to strings as expected by schema
+          if (projectData.projectQuote && typeof projectData.projectQuote === 'number') {
+            projectData.projectQuote = projectData.projectQuote.toString();
+          }
+          if (projectData.productionCost && typeof projectData.productionCost === 'number') {
+            projectData.productionCost = projectData.productionCost.toString();
           }
 
           // Add orderNumber back since it's required for import
