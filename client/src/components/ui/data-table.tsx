@@ -347,7 +347,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   </td>
                   <td className="px-2 py-1 text-xs">{project.projectStartDate ? formatDate(project.projectStartDate) : ''}</td>
                   <td className="px-2 py-1 text-xs">{project.vendor || ''}</td>
-                  <td className="px-2 py-1 text-xs">{project.productionCost ? `$${project.productionCost}` : ''}</td>
+                  <td className="px-2 py-1 text-xs">{project.productionCost ? `$${project.productionCost}` : '$0.00'}</td>
                   <td className="px-2 py-1 text-xs font-medium">
                     {project.projectQuote && project.productionCost 
                       ? `${Math.round((Number(project.productionCost) / Number(project.projectQuote)) * 100)}%`
