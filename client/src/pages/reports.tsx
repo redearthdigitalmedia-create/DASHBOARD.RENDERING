@@ -233,11 +233,15 @@ export default function Reports() {
   })));
 
   const exteriorRenderingsCount = projects.filter(p => 
-    p.jobType === "RENDERINGS" && (p.jobTypeOption === "Exterior" || p.jobTypeOption === "exterior")
+    p.jobType === "RENDERINGS" && p.jobTypeOption === "EXTERIOR"
   ).length;
   
   const interiorRenderingsCount = projects.filter(p => 
-    p.jobType === "RENDERINGS" && (p.jobTypeOption === "Interior" || p.jobTypeOption === "interior")
+    p.jobType === "RENDERINGS" && p.jobTypeOption === "INTERIOR"
+  ).length;
+  
+  const floorplansCount = projects.filter(p => 
+    p.jobType === "FLOORPLANS"
   ).length;
   
   const sitePlansCount = projects.filter(p => 
@@ -248,18 +252,11 @@ export default function Reports() {
     p.jobType === "VIRTUAL_STAGING"
   ).length;
 
-  // Let's also just count all job types to see what we have
-  const allJobTypes = projects.reduce((acc, p) => {
-    acc[p.jobType] = (acc[p.jobType] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-
-  console.log('All job types in database:', allJobTypes);
-
   const jobTypesData = [
     { name: 'Exterior Renderings', value: exteriorRenderingsCount, color: '#3b82f6' },
     { name: 'Interior Renderings', value: interiorRenderingsCount, color: '#ef4444' },
-    { name: 'Site Plans', value: sitePlansCount, color: '#10b981' },
+    { name: 'Floorplans', value: floorplansCount, color: '#10b981' },
+    { name: 'Site Plans', value: sitePlansCount, color: '#8b5cf6' },
     { name: 'Virtual Renderings', value: virtualRenderingsCount, color: '#f59e0b' },
   ].filter(item => item.value > 0); // Only show segments with data
 
