@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload, Play, AlertCircle, FileX, Activity, Calendar, Percent } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import type { Project } from "@shared/schema";
 import { AppHeader } from "@/components/AppHeader";
 
@@ -190,6 +191,41 @@ export default function Reports() {
   const totalProductionCosts = projects.reduce((sum, p) => sum + parseFloat(p.productionCost || "0"), 0);
   const productionCostPercentageTotal = totalQuotes > 0 ? (totalProductionCosts / totalQuotes) * 100 : 0;
 
+  // Monthly Revenue Chart Data
+  const monthlyGoals = [
+    { month: 'Jan', goal: 30000, historical: 31160 },
+    { month: 'Feb', goal: 30000, historical: 24309 },
+    { month: 'Mar', goal: 30000, historical: 24079 },
+    { month: 'Apr', goal: 30000, historical: 36671 },
+    { month: 'May', goal: 30000, historical: 26630 },
+    { month: 'Jun', goal: 30000, historical: 27716 },
+    { month: 'Jul', goal: 30000, historical: 31629 },
+    { month: 'Aug', goal: 30000, historical: null },
+    { month: 'Sep', goal: 35000, historical: null },
+    { month: 'Oct', goal: 35000, historical: null },
+    { month: 'Nov', goal: 35000, historical: null },
+    { month: 'Dec', goal: 35000, historical: null },
+  ];
+
+  // Calculate actual revenue for current year months from COMPLETE projects
+  const calculateMonthlyRevenue = (monthIndex: number) => {
+    return completedProjects
+      .filter(p => {
+        const dateToUse = p.actualDelivery || p.entryDate;
+        if (!dateToUse) return false;
+        const projectDate = new Date(dateToUse);
+        return projectDate.getFullYear() === currentYear && projectDate.getMonth() === monthIndex;
+      })
+      .reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  };
+
+  // Build chart data combining historical and calculated values
+  const chartData = monthlyGoals.map((item, index) => ({
+    month: item.month,
+    goal: item.goal,
+    actual: item.historical !== null ? item.historical : calculateMonthlyRevenue(index),
+  }));
+
   const stats = {
     activeProjects: projects.filter(p => !["COMPLETE", "REVISIONS"].includes(p.projectStatus)).length,
     totalRevenue: projects.reduce((sum, p) => sum + (parseFloat(p.projectQuote || "0")), 0),
@@ -362,6 +398,87 @@ export default function Reports() {
         </CardContent>
       </Card>
 
+      {/* Revenue Goal vs Actual Chart Section */}
+      <div className="mb-8">
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">Revenue Analytics</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          {/* Monthly Goal vs Actual Chart */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <BarChart3 className="h-5 w-5 mr-2 text-blue-600" />
+                Monthly Goal vs Actual Revenue
+              </CardTitle>
+              <CardDescription>
+                2025 monthly revenue targets compared to actual performance
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={chartData}
+                    margin={{
+                      top: 20,
+                      right: 30,
+                      left: 20,
+                      bottom: 5,
+                    }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="month" />
+                    <YAxis 
+                      tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                    />
+                    <Tooltip 
+                      formatter={(value, name) => [
+                        `$${Number(value).toLocaleString()}`, 
+                        name === 'goal' ? 'Goal' : 'Actual'
+                      ]}
+                      labelFormatter={(label) => `${label} 2025`}
+                    />
+                    <Legend />
+                    <Bar 
+                      dataKey="goal" 
+                      fill="#ef4444" 
+                      name="Goal"
+                      opacity={0.7}
+                    />
+                    <Bar 
+                      dataKey="actual" 
+                      fill="#10b981" 
+                      name="Actual"
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Placeholder for Second Chart */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2 text-green-600" />
+                Chart 2 Coming Soon
+              </CardTitle>
+              <CardDescription>
+                Additional analytics will be added here
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="h-80 flex items-center justify-center bg-gray-50 rounded-lg">
+                <div className="text-center text-gray-500">
+                  <BarChart3 className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                  <p>Second chart will be implemented here</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+        </div>
+      </div>
 
       {/* MAIN Dashboard */}
       <div className="mb-8">
