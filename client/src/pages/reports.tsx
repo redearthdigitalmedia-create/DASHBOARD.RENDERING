@@ -436,7 +436,7 @@ export default function Reports() {
                     <Tooltip 
                       formatter={(value, name) => [
                         `$${Number(value).toLocaleString()}`, 
-                        name === 'goal' ? 'Goal' : 'Actual'
+                        name
                       ]}
                       labelFormatter={(label) => `${label} 2025`}
                     />
