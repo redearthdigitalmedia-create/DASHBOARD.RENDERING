@@ -381,18 +381,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`Row ${i}:`, rawData[i].slice(0, 15));
       }
 
-      // Headers are at row 1 (index 1), data starts at row 6 (index 5)
-      let headerRowIndex = 1; // Row 2 is index 1 (headers)
-      let dataStartIndex = 5;  // Row 6 is index 5 (data)
+      // Auto-detect header row and data start
+      let headerRowIndex = -1;
+      let dataStartIndex = 1;  // Default data start
       let headers: string[] = [];
       
-      if (rawData.length > headerRowIndex) {
-        headers = rawData[headerRowIndex].map(h => String(h || '').trim()).filter(h => h !== '');
-        console.log(`Using headers from row 2 (index ${headerRowIndex}):`, headers);
-        console.log(`Data will start from row 6 (index ${dataStartIndex})`);
-      } else {
-        console.log(`File doesn't have enough rows. Row count: ${rawData.length}, needed: ${headerRowIndex + 1}`);
-        headerRowIndex = -1;
+      // Try to find the header row by looking for common header patterns
+      for (let i = 0; i < Math.min(rawData.length, 5); i++) {
+        const potentialHeaders = rawData[i].map(h => String(h || '').toLowerCase().trim());
+        console.log(`Checking row ${i} for headers:`, potentialHeaders.slice(0, 10));
+        
+        const headerChecks = {
+          hasClientName: potentialHeaders.some(h => ['client', 'client name'].includes(h)),
+          hasJobType: potentialHeaders.some(h => ['job type', 'jobtype', 'type'].includes(h)),
+          hasManager: potentialHeaders.some(h => ['mgr', 'manager', 'project manager'].includes(h)),
+          hasStatus: potentialHeaders.some(h => ['status', 'project status'].includes(h)),
+          hasOrderNumber: potentialHeaders.some(h => ['order #', 'order number', 'order'].includes(h))
+        };
+        
+        console.log(`Row ${i} header checks:`, headerChecks);
+        
+        // If we find at least 3 of our expected headers, this is likely the header row
+        const headerScore = Object.values(headerChecks).filter(Boolean).length;
+        if (headerScore >= 3) {
+          headerRowIndex = i;
+          dataStartIndex = i + 1;
+          headers = rawData[i].map(h => String(h || '').trim()).filter(h => h !== '');
+          console.log(`Found headers at row ${i + 1}:`, headers);
+          break;
+        }
+      }
+      
+      if (headerRowIndex === -1) {
+        console.log(`No clear header row found. Trying first row as headers.`);
+        headerRowIndex = 0;
+        dataStartIndex = 1;
+        headers = rawData[0].map(h => String(h || '').trim()).filter(h => h !== '');
       }
       
       // If we found headers, use them
@@ -437,7 +461,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return processAlternativeFormat(altData, res, storage);
       }
       
-      const dataRows = rawData.slice(headerRowIndex + 1).filter(row => row.some(cell => cell && String(cell).trim() !== ''));
+      const dataRows = rawData.slice(dataStartIndex).filter(row => row.some(cell => cell && String(cell).trim() !== ''));
       
       if (rawData.length === 0) {
         return res.status(400).json({
