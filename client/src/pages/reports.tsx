@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload } from "lucide-react";
-import { ExcelUploader } from "@/components/ExcelUploader";
 import type { Project } from "@shared/schema";
 import { AppHeader } from "@/components/AppHeader";
 
@@ -247,8 +246,6 @@ export default function Reports() {
         </CardContent>
       </Card>
 
-      {/* Excel Upload Section */}
-      <ExcelUploader onUploadComplete={() => window.location.reload()} />
 
       {/* Revenue Net Dashboard - Single Row */}
       <div className="mb-8">
