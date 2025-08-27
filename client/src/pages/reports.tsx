@@ -106,15 +106,29 @@ export default function Reports() {
 
   // JOBS IN PRODUCTION calculations (LUMION or MODELING status)
   const jobsInProduction = projects.filter(p => ["LUMION", "MODELING"].includes(p.projectStatus));
-  const jobsInProductionMegan = jobsInProduction.filter(p => p.projectManager === "MEGAN").length;
-  const jobsInProductionSelena = jobsInProduction.filter(p => p.projectManager === "SELENA").length;
+  const jobsInProductionMeganProjects = jobsInProduction.filter(p => p.projectManager === "MEGAN");
+  const jobsInProductionSelenaProjects = jobsInProduction.filter(p => p.projectManager === "SELENA");
+  
+  const jobsInProductionMegan = jobsInProductionMeganProjects.length;
+  const jobsInProductionSelena = jobsInProductionSelenaProjects.length;
   const jobsInProductionTotal = jobsInProduction.length;
+  
+  const jobsInProductionVolumeMegan = jobsInProductionMeganProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const jobsInProductionVolumeSelena = jobsInProductionSelenaProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const jobsInProductionVolumeTotal = jobsInProduction.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
 
   // JOBS ABOUT TO START calculations (QUOTE or SERVICE_AGREEMENT status)
   const jobsAboutToStart = projects.filter(p => ["QUOTE", "SERVICE_AGREEMENT"].includes(p.projectStatus));
-  const jobsAboutToStartMegan = jobsAboutToStart.filter(p => p.projectManager === "MEGAN").length;
-  const jobsAboutToStartSelena = jobsAboutToStart.filter(p => p.projectManager === "SELENA").length;
+  const jobsAboutToStartMeganProjects = jobsAboutToStart.filter(p => p.projectManager === "MEGAN");
+  const jobsAboutToStartSelenaProjects = jobsAboutToStart.filter(p => p.projectManager === "SELENA");
+  
+  const jobsAboutToStartMegan = jobsAboutToStartMeganProjects.length;
+  const jobsAboutToStartSelena = jobsAboutToStartSelenaProjects.length;
   const jobsAboutToStartTotal = jobsAboutToStart.length;
+  
+  const jobsAboutToStartVolumeMegan = jobsAboutToStartMeganProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const jobsAboutToStartVolumeSelena = jobsAboutToStartSelenaProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const jobsAboutToStartVolumeTotal = jobsAboutToStart.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
 
   // OUTSTANDING INVOICES calculations (INVOICE_SENT status)
   const outstandingInvoices = projects.filter(p => p.projectStatus === "INVOICE_SENT");
@@ -144,9 +158,15 @@ export default function Reports() {
     jobsInProductionMegan,
     jobsInProductionSelena,
     jobsInProductionTotal,
+    jobsInProductionVolumeMegan,
+    jobsInProductionVolumeSelena,
+    jobsInProductionVolumeTotal,
     jobsAboutToStartMegan,
     jobsAboutToStartSelena,
     jobsAboutToStartTotal,
+    jobsAboutToStartVolumeMegan,
+    jobsAboutToStartVolumeSelena,
+    jobsAboutToStartVolumeTotal,
     outstandingInvoicesCountMegan,
     outstandingInvoicesCountSelena,
     outstandingInvoicesCountTotal,
@@ -384,14 +404,25 @@ export default function Reports() {
             <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
               <CardContent className="p-4">
                 <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Play className="h-5 w-5 text-blue-600 mr-2" />
-                    <span className="text-sm text-gray-600">Projects</span>
+                <div className="space-y-2">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <Play className="h-4 w-4 text-blue-600 mr-1" />
+                      <span className="text-xs text-gray-500">Projects</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-production-megan">
+                      {stats.jobsInProductionMegan}
+                    </h5>
                   </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-production-megan">
-                    {stats.jobsInProductionMegan}
-                  </h5>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-indigo-600 mr-1" />
+                      <span className="text-xs text-gray-500">Quote Volume</span>
+                    </div>
+                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-production-volume-megan">
+                      {formatCurrency(stats.jobsInProductionVolumeMegan)}
+                    </h6>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -399,14 +430,25 @@ export default function Reports() {
             <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
               <CardContent className="p-4">
                 <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Play className="h-5 w-5 text-blue-600 mr-2" />
-                    <span className="text-sm text-gray-600">Projects</span>
+                <div className="space-y-2">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <Play className="h-4 w-4 text-blue-600 mr-1" />
+                      <span className="text-xs text-gray-500">Projects</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-production-selena">
+                      {stats.jobsInProductionSelena}
+                    </h5>
                   </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-production-selena">
-                    {stats.jobsInProductionSelena}
-                  </h5>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-indigo-600 mr-1" />
+                      <span className="text-xs text-gray-500">Quote Volume</span>
+                    </div>
+                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-production-volume-selena">
+                      {formatCurrency(stats.jobsInProductionVolumeSelena)}
+                    </h6>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -414,14 +456,25 @@ export default function Reports() {
             <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200">
               <CardContent className="p-4">
                 <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Play className="h-5 w-5 text-indigo-600 mr-2" />
-                    <span className="text-sm text-gray-600">Projects</span>
+                <div className="space-y-2">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <Play className="h-4 w-4 text-indigo-600 mr-1" />
+                      <span className="text-xs text-gray-500">Projects</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-production-total">
+                      {stats.jobsInProductionTotal}
+                    </h5>
                   </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-production-total">
-                    {stats.jobsInProductionTotal}
-                  </h5>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-purple-600 mr-1" />
+                      <span className="text-xs text-gray-500">Quote Volume</span>
+                    </div>
+                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-production-volume-total">
+                      {formatCurrency(stats.jobsInProductionVolumeTotal)}
+                    </h6>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -436,14 +489,25 @@ export default function Reports() {
             <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
               <CardContent className="p-4">
                 <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Clock className="h-5 w-5 text-yellow-600 mr-2" />
-                    <span className="text-sm text-gray-600">Projects</span>
+                <div className="space-y-2">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <Clock className="h-4 w-4 text-yellow-600 mr-1" />
+                      <span className="text-xs text-gray-500">Projects</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-about-start-megan">
+                      {stats.jobsAboutToStartMegan}
+                    </h5>
                   </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-about-start-megan">
-                    {stats.jobsAboutToStartMegan}
-                  </h5>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-orange-600 mr-1" />
+                      <span className="text-xs text-gray-500">Quote Volume</span>
+                    </div>
+                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-about-start-volume-megan">
+                      {formatCurrency(stats.jobsAboutToStartVolumeMegan)}
+                    </h6>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -451,14 +515,25 @@ export default function Reports() {
             <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
               <CardContent className="p-4">
                 <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Clock className="h-5 w-5 text-yellow-600 mr-2" />
-                    <span className="text-sm text-gray-600">Projects</span>
+                <div className="space-y-2">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <Clock className="h-4 w-4 text-yellow-600 mr-1" />
+                      <span className="text-xs text-gray-500">Projects</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-about-start-selena">
+                      {stats.jobsAboutToStartSelena}
+                    </h5>
                   </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-about-start-selena">
-                    {stats.jobsAboutToStartSelena}
-                  </h5>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-orange-600 mr-1" />
+                      <span className="text-xs text-gray-500">Quote Volume</span>
+                    </div>
+                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-about-start-volume-selena">
+                      {formatCurrency(stats.jobsAboutToStartVolumeSelena)}
+                    </h6>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -466,14 +541,25 @@ export default function Reports() {
             <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
               <CardContent className="p-4">
                 <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Clock className="h-5 w-5 text-orange-600 mr-2" />
-                    <span className="text-sm text-gray-600">Projects</span>
+                <div className="space-y-2">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <Clock className="h-4 w-4 text-orange-600 mr-1" />
+                      <span className="text-xs text-gray-500">Projects</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-about-start-total">
+                      {stats.jobsAboutToStartTotal}
+                    </h5>
                   </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-about-start-total">
-                    {stats.jobsAboutToStartTotal}
-                  </h5>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-red-600 mr-1" />
+                      <span className="text-xs text-gray-500">Quote Volume</span>
+                    </div>
+                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-about-start-volume-total">
+                      {formatCurrency(stats.jobsAboutToStartVolumeTotal)}
+                    </h6>
+                  </div>
                 </div>
               </CardContent>
             </Card>
