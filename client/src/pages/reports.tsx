@@ -250,6 +250,10 @@ export default function Reports() {
     { name: 'Virtual Renderings', value: virtualRenderingsCount, color: '#f59e0b' },
   ].filter(item => item.value > 0); // Only show segments with data
 
+  // Debug log to check data
+  console.log('Chart Data:', chartData);
+  console.log('Job Types Data:', jobTypesData);
+
   const stats = {
     activeProjects: projects.filter(p => !["COMPLETE", "REVISIONS"].includes(p.projectStatus)).length,
     totalRevenue: projects.reduce((sum, p) => sum + (parseFloat(p.projectQuote || "0")), 0),
@@ -439,9 +443,11 @@ export default function Reports() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-80 w-full">
+                <ResponsiveContainer width="100%" height={300}>
                   <BarChart
+                    width={500}
+                    height={300}
                     data={chartData}
                     margin={{
                       top: 20,
@@ -494,9 +500,9 @@ export default function Reports() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
+              <div className="h-80 w-full">
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart width={400} height={400}>
                     <Pie
                       data={jobTypesData}
                       cx="50%"
