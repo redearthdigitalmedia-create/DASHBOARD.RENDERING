@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload, Play, AlertCircle, FileX } from "lucide-react";
+import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload, Play, AlertCircle, FileX, Activity, Calendar } from "lucide-react";
 import type { Project } from "@shared/schema";
 import { AppHeader } from "@/components/AppHeader";
 
@@ -143,6 +143,37 @@ export default function Reports() {
   const outstandingInvoicesQuoteSelena = outstandingInvoicesSelena.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
   const outstandingInvoicesQuoteTotal = outstandingInvoices.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
 
+  // STATUS PROGRESS - DAY (projects updated today)
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+  
+  const statusProgressToday = projects.filter(p => {
+    if (!p.updatedAt) return false;
+    const updatedDate = new Date(p.updatedAt);
+    return updatedDate >= today && updatedDate < tomorrow;
+  });
+  
+  const statusProgressTodayMegan = statusProgressToday.filter(p => p.projectManager === "MEGAN").length;
+  const statusProgressTodaySelena = statusProgressToday.filter(p => p.projectManager === "SELENA").length;
+  const statusProgressTodayTotal = statusProgressToday.length;
+
+  // STATUS PROGRESS - LAST 7 DAYS (projects updated in last 7 days)
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+  
+  const statusProgressLast7Days = projects.filter(p => {
+    if (!p.updatedAt) return false;
+    const updatedDate = new Date(p.updatedAt);
+    return updatedDate >= sevenDaysAgo;
+  });
+  
+  const statusProgressLast7DaysMegan = statusProgressLast7Days.filter(p => p.projectManager === "MEGAN").length;
+  const statusProgressLast7DaysSelena = statusProgressLast7Days.filter(p => p.projectManager === "SELENA").length;
+  const statusProgressLast7DaysTotal = statusProgressLast7Days.length;
+
   const stats = {
     activeProjects: projects.filter(p => !["COMPLETE", "REVISIONS"].includes(p.projectStatus)).length,
     totalRevenue: projects.reduce((sum, p) => sum + (parseFloat(p.projectQuote || "0")), 0),
@@ -173,6 +204,13 @@ export default function Reports() {
     outstandingInvoicesQuoteMegan,
     outstandingInvoicesQuoteSelena,
     outstandingInvoicesQuoteTotal,
+    // Status Progress metrics
+    statusProgressTodayMegan,
+    statusProgressTodaySelena,
+    statusProgressTodayTotal,
+    statusProgressLast7DaysMegan,
+    statusProgressLast7DaysSelena,
+    statusProgressLast7DaysTotal,
   };
 
   const formatCurrency = (amount: number) => {
@@ -650,6 +688,110 @@ export default function Reports() {
             </Card>
           </div>
           <p className="text-xs text-gray-500 mt-2 text-center">Projects with status: INVOICE_SENT</p>
+        </div>
+
+        {/* Status Progress - Day Section */}
+        <div className="mb-8">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Progress - Day</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card className="bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Activity className="h-5 w-5 text-emerald-600 mr-2" />
+                    <span className="text-sm text-gray-600">Updates Today</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-today-megan">
+                    {stats.statusProgressTodayMegan}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Activity className="h-5 w-5 text-emerald-600 mr-2" />
+                    <span className="text-sm text-gray-600">Updates Today</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-today-selena">
+                    {stats.statusProgressTodaySelena}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-r from-teal-50 to-cyan-50 border-teal-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Activity className="h-5 w-5 text-teal-600 mr-2" />
+                    <span className="text-sm text-gray-600">Updates Today</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-today-total">
+                    {stats.statusProgressTodayTotal}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-xs text-gray-500 mt-2 text-center">Order numbers with project updates today</p>
+        </div>
+
+        {/* Status Progress - Last 7 Days Section */}
+        <div className="mb-8">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Progress - Last 7 Days</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card className="bg-gradient-to-r from-violet-50 to-purple-50 border-violet-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Calendar className="h-5 w-5 text-violet-600 mr-2" />
+                    <span className="text-sm text-gray-600">7-Day Updates</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-7days-megan">
+                    {stats.statusProgressLast7DaysMegan}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-r from-violet-50 to-purple-50 border-violet-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Calendar className="h-5 w-5 text-violet-600 mr-2" />
+                    <span className="text-sm text-gray-600">7-Day Updates</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-7days-selena">
+                    {stats.statusProgressLast7DaysSelena}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-r from-purple-50 to-indigo-50 border-purple-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Calendar className="h-5 w-5 text-purple-600 mr-2" />
+                    <span className="text-sm text-gray-600">7-Day Updates</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-7days-total">
+                    {stats.statusProgressLast7DaysTotal}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-xs text-gray-500 mt-2 text-center">Order numbers with project updates in the last 7 days</p>
         </div>
       </div>
 
