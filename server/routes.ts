@@ -381,34 +381,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`Row ${i}:`, rawData[i].slice(0, 15));
       }
 
-      // Try to find the actual header row (skip title rows)
-      let headerRowIndex = -1;
+      // Headers are at row 1 (index 1), data starts at row 6 (index 5)
+      let headerRowIndex = 1; // Row 2 is index 1 (headers)
+      let dataStartIndex = 5;  // Row 6 is index 5 (data)
       let headers: string[] = [];
       
-      for (let i = 0; i < Math.min(rawData.length, 10); i++) {
-        const potentialHeaders = rawData[i].map(h => String(h || '').trim().toLowerCase());
-        console.log(`Checking row ${i} for headers:`, potentialHeaders.slice(0, 10));
-        
-        // Check if this row contains actual column headers
-        const hasClientName = potentialHeaders.some(h => h.includes('client'));
-        const hasJobType = potentialHeaders.some(h => h.includes('job') && h.includes('type'));
-        const hasManager = potentialHeaders.some(h => h.includes('manager'));
-        const hasStatus = potentialHeaders.some(h => h.includes('status'));
-        const hasOrderNumber = potentialHeaders.some(h => h.includes('order'));
-        
-        console.log(`Row ${i} header checks:`, { hasClientName, hasJobType, hasManager, hasStatus, hasOrderNumber });
-        
-        if ((hasClientName || hasJobType || hasManager || hasStatus || hasOrderNumber) && potentialHeaders.length > 3) {
-          headerRowIndex = i;
-          headers = rawData[i].map(h => String(h || '').trim()).filter(h => h !== '');
-          console.log(`Found headers at row ${i}:`, headers);
-          break;
-        }
+      if (rawData.length > headerRowIndex) {
+        headers = rawData[headerRowIndex].map(h => String(h || '').trim()).filter(h => h !== '');
+        console.log(`Using headers from row 2 (index ${headerRowIndex}):`, headers);
+        console.log(`Data will start from row 6 (index ${dataStartIndex})`);
+      } else {
+        console.log(`File doesn't have enough rows. Row count: ${rawData.length}, needed: ${headerRowIndex + 1}`);
+        headerRowIndex = -1;
       }
       
       // If we found headers, use them
       if (headerRowIndex >= 0 && headers.length > 0) {
-        const dataRows = rawData.slice(headerRowIndex + 1).filter(row => row.some(cell => cell && String(cell).trim() !== ''));
+        // We already defined dataRows above
         console.log(`Found headers at row ${headerRowIndex + 1}:`, headers);
       } else {
         // Fallback to alternative processing
@@ -457,29 +446,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Define column mappings (flexible header matching)
+      // Define column mappings based on your Excel file headers
       const columnMappings = {
-        orderNumber: ['order number', 'order_number', 'order', 'ordernumber'],
-        clientName: ['client name', 'client_name', 'client', 'clientname'],
+        orderNumber: ['order #', 'order number', 'order_number', 'order', 'ordernumber'],
+        entryDate: ['entry date', 'entry_date', 'date'],
+        clientName: ['client', 'client name', 'client_name', 'clientname'],
+        contactName: ['contact', 'contact name', 'contact_name', 'contactname'],
+        projectManager: ['mgr', 'project manager', 'project_manager', 'manager', 'projectmanager'],
+        projectName: ['project name', 'project_name', 'project', 'projectname'],
         jobType: ['job type', 'job_type', 'jobtype', 'type'],
-        projectManager: ['project manager', 'project_manager', 'manager', 'projectmanager'],
-        projectStatus: ['project status', 'project_status', 'status', 'projectstatus'],
-        projectQuote: ['project quote', 'project_quote', 'quote', 'projectquote'],
-        productionCost: ['production cost', 'production_cost', 'vendor cost', 'vendor_cost', 'cost'],
-        projectStartDate: ['project start date', 'project_start_date', 'start date', 'start_date', 'startdate'],
-        actualDelivery: ['actual delivery', 'actual_delivery', 'delivery date', 'delivery_date', 'delivered'],
-        jobTypeOption: ['job type option', 'job_type_option', 'option'],
-        jobTypeOptionDetail: ['job type option detail', 'job_type_option_detail', 'detail']
+        jobTypeOption: ['option', 'job type option', 'job_type_option'],
+        jobTypeOptionDetail: ['detail', 'job type option detail', 'job_type_option_detail'],
+        projectQuote: ['quote', 'project quote', 'project_quote', 'projectquote'],
+        projectStatus: ['status', 'project status', 'project_status', 'projectstatus'],
+        projectStartDate: ['start', 'project start date', 'project_start_date', 'start date', 'start_date', 'startdate'],
+        vendor: ['vendor'],
+        productionCost: ['prod cost', 'production cost', 'production_cost', 'vendor cost', 'vendor_cost', 'cost'],
+        actualDelivery: ['delivery', 'actual delivery', 'actual_delivery', 'delivery date', 'delivery_date', 'delivered'],
+        contactEmail: ['contact email', 'contact_email', 'email'],
+        contactPhone: ['contact phone', 'contact_phone', 'phone']
       };
 
-      // Map headers to fields
+      // Map headers to fields (case insensitive)
       const headerMapping: Record<string, number> = {};
       
       for (const [field, possibleHeaders] of Object.entries(columnMappings)) {
         for (let i = 0; i < headers.length; i++) {
           const header = headers[i].toLowerCase().trim();
-          if (possibleHeaders.includes(header)) {
+          if (possibleHeaders.some(h => h.toLowerCase() === header)) {
             headerMapping[field] = i;
+            console.log(`Mapped ${field} to column ${i} (${headers[i]})`);
             break;
           }
         }
@@ -488,6 +484,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate required fields (orderNumber is optional - we'll generate it if missing)
       const requiredFields = ['clientName', 'jobType', 'projectManager', 'projectStatus'];
       const missingFields = requiredFields.filter(field => headerMapping[field] === undefined);
+      
+      console.log('Header mapping result:', headerMapping);
+      console.log('Missing fields:', missingFields);
       
       if (missingFields.length > 0) {
         return res.status(400).json({
