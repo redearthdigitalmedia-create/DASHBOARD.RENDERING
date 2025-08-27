@@ -344,6 +344,203 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Helper function to process Excel data with direct column mapping
+  async function processExcelData(dataRows: string[][], headers: string[], res: express.Response, storage: any) {
+    // Direct column mapping for columns B, C, D, E, H, I, J, K, L, M, N, P, Q, R, S, T
+    // Excel columns: A=0, B=1, C=2, D=3, E=4, F=5, G=6, H=7, I=8, J=9, K=10, L=11, M=12, N=13, O=14, P=15, Q=16, R=17, S=18, T=19
+    const columnMapping = {
+      // Map by column position directly (no headers)
+      entryDate: 1,        // Column B
+      clientName: 2,       // Column C  
+      contactName: 3,      // Column D
+      contactEmail: 4,     // Column E (if needed)
+      projectManager: 6,   // Column G (MGR column is actually at position 6)
+      projectName: 8,      // Column I
+      jobType: 9,          // Column J
+      jobTypeOption: 10,   // Column K
+      jobTypeOptionDetail: 11, // Column L
+      projectQuote: 12,    // Column M
+      projectStatus: 13,   // Column N
+      // Skip column O (14)
+      projectStartDate: 15, // Column P
+      vendor: 16,          // Column Q
+      productionCost: 17,  // Column R
+      actualDelivery: 18,  // Column S
+      // Additional field could be in T (19) if needed
+    };
+    
+    console.log('Using direct column mapping - no headers needed');
+    console.log('Column mapping:', columnMapping);
+    
+    // No validation needed since we're using direct column positions
+    console.log('Using direct column positions for import');
+
+    let importedCount = 0;
+    const errors: string[] = [];
+
+    // Get existing projects to find the highest order number for auto-generation
+    const existingProjects = await storage.getAllProjects();
+    console.log('Existing projects count:', existingProjects.length);
+    const existingOrderNumbers = existingProjects
+      .map((p: any) => p.orderNumber)
+      .filter((orderNum: any) => orderNum.match(/^ORD-\d+$/))
+      .map((orderNum: any) => parseInt(orderNum.replace('ORD-', '')))
+      .filter((num: any) => !isNaN(num));
+    
+    let nextOrderNumber = existingOrderNumbers.length > 0 
+      ? Math.max(...existingOrderNumbers) + 1 
+      : 1;
+
+    console.log('Starting to process', dataRows.length, 'data rows');
+    console.log('First few data rows:', dataRows.slice(0, 3).map((row, i) => `Row ${i}: ${JSON.stringify(row.slice(0, 10))}`));
+    console.log('First data row example with column mapping:');
+    if (dataRows.length > 0) {
+      Object.entries(columnMapping).forEach(([field, colIndex]) => {
+        console.log(`  ${field} (col ${String.fromCharCode(65 + colIndex)}): "${dataRows[0][colIndex]}"`);
+      });
+    }
+
+    // Process each data row
+    for (let i = 0; i < dataRows.length; i++) {
+      const row = dataRows[i];
+      const rowNum = i + 2; // +2 because we have header row and 0-indexed
+      
+      try {
+        // Skip empty rows
+        if (!row || row.every(cell => !cell || String(cell).trim() === '')) {
+          console.log(`Skipping empty row ${rowNum}`);
+          continue;
+        }
+        
+        console.log(`Processing row ${rowNum}:`, row.slice(0, 5));
+        
+        // Map the data using direct column positions
+        const projectData: any = {};
+        
+        for (const [field, colIndex] of Object.entries(columnMapping)) {
+          const value = row[colIndex];
+          if (value !== undefined && value !== null && String(value).trim() !== "") {
+            // Handle special field transformations
+            if (field === 'projectQuote' || field === 'productionCost') {
+              const numValue = typeof value === 'string' 
+                ? parseFloat(value.replace(/[,$\s]/g, ''))
+                : parseFloat(value);
+              if (!isNaN(numValue)) {
+                projectData[field] = numValue;
+              }
+            } else if (field === 'entryDate' || field === 'projectStartDate' || field === 'actualDelivery') {
+              // Handle Excel date numbers or date strings
+              let dateValue: Date | null = null;
+              if (typeof value === 'number') {
+                // Excel date serial number - convert to JS date
+                dateValue = new Date((value - 25569) * 86400 * 1000);
+              } else {
+                const stringValue = String(value).trim();
+                if (stringValue) {
+                  dateValue = new Date(stringValue);
+                }
+              }
+              if (dateValue && !isNaN(dateValue.getTime())) {
+                projectData[field] = dateValue.toISOString().split('T')[0];
+              }
+            } else if (field === 'jobType') {
+              // Normalize job type values
+              const jobTypeValue = String(value).trim().toUpperCase();
+              if (jobTypeValue.includes('RENDER')) {
+                projectData[field] = 'RENDERINGS';
+              } else if (jobTypeValue.includes('FLOOR')) {
+                projectData[field] = 'FLOORPLANS';
+              } else if (jobTypeValue.includes('SITE')) {
+                projectData[field] = 'SITE_PLANS';
+              } else if (jobTypeValue.includes('VIRTUAL') || jobTypeValue.includes('STAGING')) {
+                projectData[field] = 'VIRTUAL_STAGING';
+              } else {
+                projectData[field] = jobTypeValue;
+              }
+            } else if (field === 'projectManager') {
+              // Normalize manager names
+              const mgr = String(value).trim().toUpperCase();
+              if (mgr === 'MEGAN' || mgr.includes('MEGAN')) {
+                projectData[field] = 'MEGAN';
+              } else if (mgr === 'SELENA' || mgr.includes('SELENA')) {
+                projectData[field] = 'SELENA';
+              } else {
+                projectData[field] = mgr;
+              }
+            } else {
+              projectData[field] = String(value).trim();
+            }
+          }
+        }
+
+        // Generate order number if missing or empty
+        if (!projectData.orderNumber || String(projectData.orderNumber).trim() === '') {
+          projectData.orderNumber = `ORD-${String(nextOrderNumber).padStart(4, '0')}`;
+          nextOrderNumber++;
+          console.log(`Generated order number: ${projectData.orderNumber} for row ${rowNum}`);
+        }
+
+        // Add required default values if missing
+        if (!projectData.entryDate) {
+          projectData.entryDate = new Date().toISOString().split('T')[0];
+        }
+        if (!projectData.contactName) {
+          projectData.contactName = projectData.clientName ? 'N/A' : 'Unknown Contact';
+        }
+        if (!projectData.projectName) {
+          projectData.projectName = projectData.clientName ? `${projectData.clientName} Project` : 'Imported Project';
+        }
+
+        // Convert numeric values to strings as expected by schema
+        if (projectData.projectQuote && typeof projectData.projectQuote === 'number') {
+          projectData.projectQuote = projectData.projectQuote.toString();
+        }
+        if (projectData.productionCost && typeof projectData.productionCost === 'number') {
+          projectData.productionCost = projectData.productionCost.toString();
+        }
+
+        // Add orderNumber back since it's required for import
+        const importSchema = insertProjectSchema.extend({
+          orderNumber: z.string()
+        });
+        const validatedData = importSchema.parse(projectData);
+        
+        // Auto-populate dates based on status
+        if (validatedData.projectStatus === 'MODELING_WORKING' && !validatedData.projectStartDate) {
+          validatedData.projectStartDate = new Date().toISOString().split('T')[0];
+        }
+        if ((validatedData.projectStatus === 'INVOICE_SENT' || validatedData.projectStatus === 'COMPLETE') && !validatedData.actualDelivery) {
+          validatedData.actualDelivery = new Date().toISOString().split('T')[0];
+        }
+
+        // Check if project exists and update or create
+        const existingProject = existingProjects.find((p: any) => p.orderNumber === validatedData.orderNumber);
+        
+        if (existingProject) {
+          console.log(`Updating existing project: ${validatedData.orderNumber}`);
+          await storage.updateProject(existingProject.id, validatedData);
+        } else {
+          console.log(`Creating new project: ${validatedData.orderNumber} for ${validatedData.clientName}`);
+          await storage.createProject(validatedData);
+        }
+        
+        importedCount++;
+      } catch (error) {
+        const errorMsg = `Row ${rowNum}: ${error instanceof Error ? error.message : 'Invalid data'}`;
+        console.error(errorMsg, error);
+        errors.push(errorMsg);
+        if (errors.length > 20) break; // Limit error reporting
+      }
+    }
+
+    res.json({
+      success: true,
+      message: `Successfully processed ${importedCount} projects from ${dataRows.length} rows (using columns B,C,D,E,H,I,J,K,L,M,N,P,Q,R,S,T)`,
+      imported: importedCount,
+      errors: errors.length > 0 ? errors.slice(0, 10) : undefined
+    });
+  }
+
   // Excel Import Route
   app.post("/api/projects/import-excel", upload.single('excel'), async (req, res) => {
     try {
@@ -419,11 +616,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         headers = rawData[0].map(h => String(h || '').trim()).filter(h => h !== '');
       }
       
-      // If we found headers, use them
-      if (headerRowIndex >= 0 && headers.length > 0) {
-        // We already defined dataRows above
-        console.log(`Found headers at row ${headerRowIndex + 1}:`, headers);
-      } else {
+      // Use direct column mapping approach instead of header-based detection
+      console.log('Using direct column mapping approach for specified columns B,C,D,E,G,H,I,J,K,L,M,N,P,Q,R,S,T');
+      
+      // Create dataRows from all rows (no header row needed)
+      const dataRows = rawData.filter(row => row.some(cell => cell && String(cell).trim() !== ''));
+      
+      if (dataRows.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "No data rows found in Excel file"
+        });
+      }
+
+      // Continue with processing using direct column mapping...
+      return processExcelData(dataRows, [], res, storage); // Pass empty headers since we're not using them
+      
+      // Legacy header-based logic (disabled)
+      if (false && headerRowIndex >= 0 && headers.length > 0) {
         // Fallback to alternative processing
         console.log('No proper headers found, trying alternative method');
         console.log('Raw data preview:', rawData.slice(0, 10).map((row, i) => `Row ${i}: ${JSON.stringify(row.slice(0, 10))}`));
@@ -460,84 +670,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Use the alternative processing path
         return processAlternativeFormat(altData, res, storage);
       }
-      
-      const dataRows = rawData.slice(dataStartIndex).filter(row => row.some(cell => cell && String(cell).trim() !== ''));
-      
-      if (rawData.length === 0) {
-        return res.status(400).json({
-          success: false,
-          message: "The Excel file appears to be empty"
-        });
-      }
-
-      // Define column mappings based on your Excel file headers
-      const columnMappings = {
-        orderNumber: ['order #', 'order number', 'order_number', 'order', 'ordernumber'],
-        entryDate: ['entry date', 'entry_date', 'date'],
-        clientName: ['client', 'client name', 'client_name', 'clientname'],
-        contactName: ['contact', 'contact name', 'contact_name', 'contactname'],
-        projectManager: ['mgr', 'project manager', 'project_manager', 'manager', 'projectmanager'],
-        projectName: ['project name', 'project_name', 'project', 'projectname'],
-        jobType: ['job type', 'job_type', 'jobtype', 'type'],
-        jobTypeOption: ['option', 'job type option', 'job_type_option'],
-        jobTypeOptionDetail: ['detail', 'job type option detail', 'job_type_option_detail'],
-        projectQuote: ['quote', 'project quote', 'project_quote', 'projectquote'],
-        projectStatus: ['status', 'project status', 'project_status', 'projectstatus'],
-        projectStartDate: ['start', 'project start date', 'project_start_date', 'start date', 'start_date', 'startdate'],
-        vendor: ['vendor'],
-        productionCost: ['prod cost', 'production cost', 'production_cost', 'vendor cost', 'vendor_cost', 'cost'],
-        actualDelivery: ['delivery', 'actual delivery', 'actual_delivery', 'delivery date', 'delivery_date', 'delivered'],
-        contactEmail: ['contact email', 'contact_email', 'email'],
-        contactPhone: ['contact phone', 'contact_phone', 'phone']
-      };
-
-      // Map headers to fields (case insensitive)
-      const headerMapping: Record<string, number> = {};
-      
-      for (const [field, possibleHeaders] of Object.entries(columnMappings)) {
-        for (let i = 0; i < headers.length; i++) {
-          const header = headers[i].toLowerCase().trim();
-          if (possibleHeaders.some(h => h.toLowerCase() === header)) {
-            headerMapping[field] = i;
-            console.log(`Mapped ${field} to column ${i} (${headers[i]})`);
-            break;
-          }
-        }
-      }
-
-      // Validate required fields (orderNumber is optional - we'll generate it if missing)
-      const requiredFields = ['clientName', 'jobType', 'projectManager', 'projectStatus'];
-      const missingFields = requiredFields.filter(field => headerMapping[field] === undefined);
-      
-      console.log('Header mapping result:', headerMapping);
-      console.log('Missing fields:', missingFields);
-      
-      if (missingFields.length > 0) {
-        return res.status(400).json({
-          success: false,
-          message: `Missing required columns: ${missingFields.join(', ')}. Available columns: ${headers.join(', ')}`,
-        });
-      }
-
-      console.log('Column mapping found:', Object.keys(headerMapping));
-      console.log('Order number column index:', headerMapping['orderNumber']);
-
-      let importedCount = 0;
-      const errors: string[] = [];
-
-      // Get existing projects to find the highest order number for auto-generation
-      const existingProjects = await storage.getAllProjects();
-      const existingOrderNumbers = existingProjects
-        .map(p => p.orderNumber)
-        .filter(orderNum => orderNum.match(/^ORD-\d+$/))
-        .map(orderNum => parseInt(orderNum.replace('ORD-', '')))
-        .filter(num => !isNaN(num));
-      
-      let nextOrderNumber = existingOrderNumbers.length > 0 
-        ? Math.max(...existingOrderNumbers) + 1 
-        : 1;
-
-      // Process each data row
+    } catch (error) {
+      console.error("Error importing Excel file:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to process Excel file", 
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
       for (let i = 0; i < dataRows.length; i++) {
         const row = dataRows[i];
         const rowNum = i + 2; // +2 because we have header row and 0-indexed
@@ -545,8 +686,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           // Skip empty rows
           if (!row || row.every(cell => !cell || String(cell).trim() === '')) {
+            console.log(`Skipping empty row ${rowNum}`);
             continue;
           }
+          
+          console.log(`Processing row ${rowNum}:`, row.slice(0, 5));
           
           // Map the data
           const projectData: any = {};
@@ -620,8 +764,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const existingProject = existingProjects.find(p => p.orderNumber === validatedData.orderNumber);
           
           if (existingProject) {
+            console.log(`Updating existing project: ${validatedData.orderNumber}`);
             await storage.updateProject(existingProject.id, validatedData);
           } else {
+            console.log(`Creating new project: ${validatedData.orderNumber} for ${validatedData.clientName}`);
             await storage.createProject(validatedData);
           }
           
