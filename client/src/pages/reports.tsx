@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload, Play, AlertCircle, FileX, Activity, Calendar } from "lucide-react";
+import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload, Play, AlertCircle, FileX, Activity, Calendar, Percent } from "lucide-react";
 import type { Project } from "@shared/schema";
 import { AppHeader } from "@/components/AppHeader";
 
@@ -174,6 +174,22 @@ export default function Reports() {
   const statusProgressLast7DaysSelena = statusProgressLast7Days.filter(p => p.projectManager === "SELENA").length;
   const statusProgressLast7DaysTotal = statusProgressLast7Days.length;
 
+  // PRODUCTION COST PERCENTAGE - YTD (production cost as percentage of quotes)
+  const meganProjects = projects.filter(p => p.projectManager === "MEGAN");
+  const selenaProjects = projects.filter(p => p.projectManager === "SELENA");
+  
+  const meganTotalQuotes = meganProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const meganTotalProductionCosts = meganProjects.reduce((sum, p) => sum + parseFloat(p.productionCost || "0"), 0);
+  const productionCostPercentageMegan = meganTotalQuotes > 0 ? (meganTotalProductionCosts / meganTotalQuotes) * 100 : 0;
+  
+  const selenaTotalQuotes = selenaProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const selenaTotalProductionCosts = selenaProjects.reduce((sum, p) => sum + parseFloat(p.productionCost || "0"), 0);
+  const productionCostPercentageSelena = selenaTotalQuotes > 0 ? (selenaTotalProductionCosts / selenaTotalQuotes) * 100 : 0;
+  
+  const totalQuotes = projects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const totalProductionCosts = projects.reduce((sum, p) => sum + parseFloat(p.productionCost || "0"), 0);
+  const productionCostPercentageTotal = totalQuotes > 0 ? (totalProductionCosts / totalQuotes) * 100 : 0;
+
   const stats = {
     activeProjects: projects.filter(p => !["COMPLETE", "REVISIONS"].includes(p.projectStatus)).length,
     totalRevenue: projects.reduce((sum, p) => sum + (parseFloat(p.projectQuote || "0")), 0),
@@ -211,6 +227,10 @@ export default function Reports() {
     statusProgressLast7DaysMegan,
     statusProgressLast7DaysSelena,
     statusProgressLast7DaysTotal,
+    // Production cost percentage metrics
+    productionCostPercentageMegan,
+    productionCostPercentageSelena,
+    productionCostPercentageTotal,
   };
 
   const formatCurrency = (amount: number) => {
@@ -431,6 +451,19 @@ export default function Reports() {
                 </div>
               </div>
               
+              {/* Production Cost */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Percent className="h-5 w-5 text-purple-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700" title="Year to date production costs as percentage of total quotes">Production Cost</span>
+                  </div>
+                  <span className="text-lg font-bold text-purple-700" data-testid="stat-production-cost-percentage-megan">
+                    {stats.productionCostPercentageMegan.toFixed(1)}%
+                  </span>
+                </div>
+              </div>
+              
               {/* Status Progress */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
@@ -534,6 +567,19 @@ export default function Reports() {
                 </div>
               </div>
               
+              {/* Production Cost */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Percent className="h-5 w-5 text-purple-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700" title="Year to date production costs as percentage of total quotes">Production Cost</span>
+                  </div>
+                  <span className="text-lg font-bold text-purple-700" data-testid="stat-production-cost-percentage-selena">
+                    {stats.productionCostPercentageSelena.toFixed(1)}%
+                  </span>
+                </div>
+              </div>
+              
               {/* Status Progress */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
@@ -633,6 +679,19 @@ export default function Reports() {
                 <div className="text-right">
                   <span className="text-sm text-gray-600" data-testid="stat-outstanding-invoices-quote-total">
                     {formatCurrency(stats.outstandingInvoicesQuoteTotal)}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Production Cost */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Percent className="h-5 w-5 text-purple-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700" title="Year to date production costs as percentage of total quotes">Production Cost</span>
+                  </div>
+                  <span className="text-lg font-bold text-purple-700" data-testid="stat-production-cost-percentage-total">
+                    {stats.productionCostPercentageTotal.toFixed(1)}%
                   </span>
                 </div>
               </div>
