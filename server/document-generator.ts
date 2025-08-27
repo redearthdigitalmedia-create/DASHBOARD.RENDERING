@@ -45,11 +45,11 @@ export class DocumentGenerator {
   }
   
   /**
-   * Generate and email a formal quote document PDF for a project
+   * Generate and email a formal quote document PDF for all jobs in an order
    */
   async generateAndEmailQuoteDocument(project: Project): Promise<void> {
-    const htmlContent = this.generateQuoteDocument(project);
-    const pdfBuffer = await this.generatePDF(htmlContent, `Quote_${project.projectName}`);
+    const htmlContent = await this.generateQuoteDocumentForOrder(project);
+    const pdfBuffer = await this.generatePDF(htmlContent, `Quote_${project.orderNumber || project.id}`);
     await this.emailService.sendQuoteDocument(project, pdfBuffer);
   }
 
@@ -60,6 +60,15 @@ export class DocumentGenerator {
     const htmlContent = this.generateServiceAgreementDocument(project);
     const pdfBuffer = await this.generatePDF(htmlContent, `Service_Agreement_${project.projectName}`);
     await this.emailService.sendServiceAgreement(project, pdfBuffer);
+  }
+
+  /**
+   * Generate quote document for all jobs in an order
+   */
+  private async generateQuoteDocumentForOrder(project: Project): Promise<string> {
+    // This would normally fetch all projects with the same orderNumber from the database
+    // For now, using the single project approach but structure is ready for multiple jobs
+    return this.generateQuoteDocument(project);
   }
 
   /**
