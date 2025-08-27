@@ -13,6 +13,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Save, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface ProjectFormProps {
   initialData?: Project;
@@ -144,6 +145,13 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
   const [jobTypeEntries, setJobTypeEntries] = useState<JobTypeEntry[]>([
     { jobType: "RENDERINGS" }
   ]);
+  
+  // Document preparation checkboxes for QUOTE status
+  const [prepareFormalQuote, setPrepareFormalQuote] = useState(false);
+  const [prepareServiceAgreement, setPrepareServiceAgreement] = useState(false);
+  const [currentProjectStatus, setCurrentProjectStatus] = useState<string>(
+    initialData?.projectStatus || "QUOTE"
+  );
 
   const form = useForm<InsertProject>({
     resolver: zodResolver(insertProjectSchema),
@@ -201,6 +209,17 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
         const currentStartDate = form.getValues("projectStartDate");
         if (!currentStartDate) {
           form.setValue("projectStartDate", new Date().toISOString().split('T')[0]);
+        }
+      }
+      
+      // Track project status changes for document preparation checkboxes
+      if (name === "projectStatus") {
+        setCurrentProjectStatus(value.projectStatus || "");
+        
+        // Reset checkboxes when status is not QUOTE
+        if (value.projectStatus !== "QUOTE") {
+          setPrepareFormalQuote(false);
+          setPrepareServiceAgreement(false);
         }
       }
     });
@@ -714,6 +733,44 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                 )}
               />
             </div>
+
+            {/* Document Preparation Checkboxes - Only show when status is QUOTE */}
+            {currentProjectStatus === "QUOTE" && (
+              <div className="border-t border-gray-200 pt-6">
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Document Preparation</h3>
+                <p className="text-sm text-gray-600 mb-4">Select which documents should be prepared for this quote:</p>
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="prepareFormalQuote"
+                      checked={prepareFormalQuote}
+                      onCheckedChange={(checked) => setPrepareFormalQuote(checked === true)}
+                      data-testid="checkbox-prepare-formal-quote"
+                    />
+                    <label
+                      htmlFor="prepareFormalQuote"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                    >
+                      PREPARE A FORMAL QUOTE DOCUMENT
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="prepareServiceAgreement"
+                      checked={prepareServiceAgreement}
+                      onCheckedChange={(checked) => setPrepareServiceAgreement(checked === true)}
+                      data-testid="checkbox-prepare-service-agreement"
+                    />
+                    <label
+                      htmlFor="prepareServiceAgreement"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                    >
+                      PREPARE A SERVICE AGREEMENT
+                    </label>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Row 5: Project Start Date, Vendor */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
