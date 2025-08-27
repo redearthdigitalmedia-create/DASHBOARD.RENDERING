@@ -226,12 +226,7 @@ export default function Reports() {
     actual: item.historical !== null ? item.historical : calculateMonthlyRevenue(index),
   }));
 
-  // Job Types Pie Chart Data - Debug actual project data first
-  console.log('Sample project data:', projects.slice(0, 3).map(p => ({ 
-    jobType: p.jobType, 
-    jobTypeOption: p.jobTypeOption 
-  })));
-
+  // Job Types Pie Chart Data
   const exteriorRenderingsCount = projects.filter(p => 
     p.jobType === "RENDERINGS" && p.jobTypeOption === "EXTERIOR"
   ).length;
@@ -259,10 +254,6 @@ export default function Reports() {
     { name: 'Site Plans', value: sitePlansCount, color: '#8b5cf6' },
     { name: 'Virtual Renderings', value: virtualRenderingsCount, color: '#f59e0b' },
   ].filter(item => item.value > 0); // Only show segments with data
-
-  // Debug log to check data
-  console.log('Chart Data:', chartData);
-  console.log('Job Types Data:', jobTypesData);
 
   const stats = {
     activeProjects: projects.filter(p => !["COMPLETE", "REVISIONS"].includes(p.projectStatus)).length,
@@ -908,50 +899,60 @@ export default function Reports() {
 
       <h2 className="text-xl font-semibold text-gray-900 mb-4">Secondary Metrics</h2>
 
-
-      {/* Additional Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <Card className="bg-blue-50 border-blue-200">
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <div className="p-3 bg-blue-100 rounded-lg">
-                <TrendingUp className="h-6 w-6 text-blue-600" />
-              </div>
-              <div className="ml-4">
-                <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-active-projects">
-                  {stats.activeProjects}
-                </h3>
-                <p className="text-blue-600 font-medium">Active Projects</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-green-50 border-green-200">
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <CheckCircle className="h-6 w-6 text-green-600" />
-              </div>
-              <div className="ml-4">
-                <h3 className="text-2xl font-bold text-gray-900" data-testid="stat-completed-projects">
-                  {stats.completedProjects}
-                </h3>
-                <p className="text-green-600 font-medium">Completed Projects</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Charts Placeholder */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      {/* Manager Breakdown Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        
+        {/* MEGAN Project Distribution */}
         <Card>
-          <CardContent className="p-8 text-center">
-            <BarChart3 className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Project Status Distribution</h3>
-            <p className="text-gray-500 mb-4">Visual breakdown of project statuses</p>
-            <div className="space-y-2 text-sm text-left">
+          <CardContent className="p-6">
+            <BarChart3 className="h-12 w-12 text-blue-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2 text-center">MEGAN - Project Distribution</h3>
+            <p className="text-gray-500 mb-4 text-center text-sm">Status breakdown</p>
+            <div className="space-y-2 text-sm">
+              {Object.entries(
+                projects.filter(p => p.projectManager === "MEGAN").reduce((acc, project) => {
+                  acc[project.projectStatus] = (acc[project.projectStatus] || 0) + 1;
+                  return acc;
+                }, {} as Record<string, number>)
+              ).map(([status, count]) => (
+                <div key={status} className="flex justify-between">
+                  <span className="text-gray-600">{status.replace('_', ' ')}:</span>
+                  <span className="font-medium">{count}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* SELENA Project Distribution */}
+        <Card>
+          <CardContent className="p-6">
+            <BarChart3 className="h-12 w-12 text-pink-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2 text-center">SELENA - Project Distribution</h3>
+            <p className="text-gray-500 mb-4 text-center text-sm">Status breakdown</p>
+            <div className="space-y-2 text-sm">
+              {Object.entries(
+                projects.filter(p => p.projectManager === "SELENA").reduce((acc, project) => {
+                  acc[project.projectStatus] = (acc[project.projectStatus] || 0) + 1;
+                  return acc;
+                }, {} as Record<string, number>)
+              ).map(([status, count]) => (
+                <div key={status} className="flex justify-between">
+                  <span className="text-gray-600">{status.replace('_', ' ')}:</span>
+                  <span className="font-medium">{count}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* TOTAL Project Distribution */}
+        <Card>
+          <CardContent className="p-6">
+            <BarChart3 className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2 text-center">TOTAL - Project Distribution</h3>
+            <p className="text-gray-500 mb-4 text-center text-sm">Company status breakdown</p>
+            <div className="space-y-2 text-sm">
               {Object.entries(
                 projects.reduce((acc, project) => {
                   acc[project.projectStatus] = (acc[project.projectStatus] || 0) + 1;
@@ -966,13 +967,64 @@ export default function Reports() {
             </div>
           </CardContent>
         </Card>
+      </div>
 
+      {/* Revenue by Job Type Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        {/* MEGAN Revenue by Job Type */}
         <Card>
-          <CardContent className="p-8 text-center">
-            <DollarSign className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Revenue by Job Type</h3>
-            <p className="text-gray-500 mb-4">Financial breakdown by project types</p>
-            <div className="space-y-2 text-sm text-left">
+          <CardContent className="p-6">
+            <DollarSign className="h-12 w-12 text-blue-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2 text-center">MEGAN - Revenue by Job Type</h3>
+            <p className="text-gray-500 mb-4 text-center text-sm">Financial breakdown</p>
+            <div className="space-y-2 text-sm">
+              {Object.entries(
+                projects.filter(p => p.projectManager === "MEGAN").reduce((acc, project) => {
+                  const revenue = parseFloat(project.projectQuote || "0");
+                  acc[project.jobType] = (acc[project.jobType] || 0) + revenue;
+                  return acc;
+                }, {} as Record<string, number>)
+              ).map(([jobType, revenue]) => (
+                <div key={jobType} className="flex justify-between">
+                  <span className="text-gray-600">{jobType.replace('_', ' ')}:</span>
+                  <span className="font-medium">{formatCurrency(revenue)}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* SELENA Revenue by Job Type */}
+        <Card>
+          <CardContent className="p-6">
+            <DollarSign className="h-12 w-12 text-pink-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2 text-center">SELENA - Revenue by Job Type</h3>
+            <p className="text-gray-500 mb-4 text-center text-sm">Financial breakdown</p>
+            <div className="space-y-2 text-sm">
+              {Object.entries(
+                projects.filter(p => p.projectManager === "SELENA").reduce((acc, project) => {
+                  const revenue = parseFloat(project.projectQuote || "0");
+                  acc[project.jobType] = (acc[project.jobType] || 0) + revenue;
+                  return acc;
+                }, {} as Record<string, number>)
+              ).map(([jobType, revenue]) => (
+                <div key={jobType} className="flex justify-between">
+                  <span className="text-gray-600">{jobType.replace('_', ' ')}:</span>
+                  <span className="font-medium">{formatCurrency(revenue)}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* TOTAL Revenue by Job Type */}
+        <Card>
+          <CardContent className="p-6">
+            <DollarSign className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2 text-center">TOTAL - Revenue by Job Type</h3>
+            <p className="text-gray-500 mb-4 text-center text-sm">Company financial breakdown</p>
+            <div className="space-y-2 text-sm">
               {Object.entries(
                 projects.reduce((acc, project) => {
                   const revenue = parseFloat(project.projectQuote || "0");
