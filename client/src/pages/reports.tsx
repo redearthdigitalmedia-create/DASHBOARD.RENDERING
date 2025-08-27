@@ -902,11 +902,11 @@ export default function Reports() {
       {/* Combined Manager Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         
-        {/* PROJECT DISTRIBUTION */}
+        {/* CURRENT PROJECT DISTRIBUTION */}
         <Card>
           <CardContent className="p-6">
             <BarChart3 className="h-12 w-12 text-blue-400 mx-auto mb-4" />
-            <h3 className="text-xl font-medium text-gray-900 mb-4 text-center">PROJECT DISTRIBUTION</h3>
+            <h3 className="text-xl font-medium text-gray-900 mb-4 text-center">CURRENT PROJECT DISTRIBUTION</h3>
             <p className="text-gray-500 mb-6 text-center text-sm">Status breakdown by manager</p>
             
             <div className="grid grid-cols-3 gap-4">
@@ -967,12 +967,12 @@ export default function Reports() {
           </CardContent>
         </Card>
 
-        {/* REVENUE BY JOB TYPE */}
+        {/* YTD REVENUE BY JOB TYPE */}
         <Card>
           <CardContent className="p-6">
             <DollarSign className="h-12 w-12 text-green-400 mx-auto mb-4" />
-            <h3 className="text-xl font-medium text-gray-900 mb-4 text-center">REVENUE BY JOB TYPE</h3>
-            <p className="text-gray-500 mb-6 text-center text-sm">Financial breakdown by manager</p>
+            <h3 className="text-xl font-medium text-gray-900 mb-4 text-center">YTD REVENUE BY JOB TYPE</h3>
+            <p className="text-gray-500 mb-6 text-center text-sm">Quote volumes for completed projects (COMPLETE/REVISIONS)</p>
             
             <div className="grid grid-cols-3 gap-4">
               {/* MEGAN Column */}
@@ -980,7 +980,12 @@ export default function Reports() {
                 <h4 className="text-lg font-semibold text-blue-600 mb-3 text-center">MEGAN</h4>
                 <div className="space-y-2 text-sm">
                   {Object.entries(
-                    projects.filter(p => p.projectManager === "MEGAN").reduce((acc, project) => {
+                    projects.filter(p => 
+                      p.projectManager === "MEGAN" && 
+                      ["COMPLETE", "REVISIONS"].includes(p.projectStatus) &&
+                      p.deliveryDate && 
+                      new Date(p.deliveryDate).getFullYear() === new Date().getFullYear()
+                    ).reduce((acc, project) => {
                       const revenue = parseFloat(project.projectQuote || "0");
                       acc[project.jobType] = (acc[project.jobType] || 0) + revenue;
                       return acc;
@@ -999,7 +1004,12 @@ export default function Reports() {
                 <h4 className="text-lg font-semibold text-pink-600 mb-3 text-center">SELENA</h4>
                 <div className="space-y-2 text-sm">
                   {Object.entries(
-                    projects.filter(p => p.projectManager === "SELENA").reduce((acc, project) => {
+                    projects.filter(p => 
+                      p.projectManager === "SELENA" && 
+                      ["COMPLETE", "REVISIONS"].includes(p.projectStatus) &&
+                      p.deliveryDate && 
+                      new Date(p.deliveryDate).getFullYear() === new Date().getFullYear()
+                    ).reduce((acc, project) => {
                       const revenue = parseFloat(project.projectQuote || "0");
                       acc[project.jobType] = (acc[project.jobType] || 0) + revenue;
                       return acc;
@@ -1018,7 +1028,11 @@ export default function Reports() {
                 <h4 className="text-lg font-semibold text-gray-600 mb-3 text-center">TOTAL</h4>
                 <div className="space-y-2 text-sm">
                   {Object.entries(
-                    projects.reduce((acc, project) => {
+                    projects.filter(p => 
+                      ["COMPLETE", "REVISIONS"].includes(p.projectStatus) &&
+                      p.deliveryDate && 
+                      new Date(p.deliveryDate).getFullYear() === new Date().getFullYear()
+                    ).reduce((acc, project) => {
                       const revenue = parseFloat(project.projectQuote || "0");
                       acc[project.jobType] = (acc[project.jobType] || 0) + revenue;
                       return acc;
