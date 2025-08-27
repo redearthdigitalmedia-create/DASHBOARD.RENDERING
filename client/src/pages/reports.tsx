@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload } from "lucide-react";
+import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload, Play, AlertCircle, FileX } from "lucide-react";
 import type { Project } from "@shared/schema";
 import { AppHeader } from "@/components/AppHeader";
 
@@ -104,6 +104,31 @@ export default function Reports() {
       return sum + (quote - productionCost);
     }, 0);
 
+  // JOBS IN PRODUCTION calculations (LUMION or MODELING status)
+  const jobsInProduction = projects.filter(p => ["LUMION", "MODELING"].includes(p.projectStatus));
+  const jobsInProductionMegan = jobsInProduction.filter(p => p.projectManager === "MEGAN").length;
+  const jobsInProductionSelena = jobsInProduction.filter(p => p.projectManager === "SELENA").length;
+  const jobsInProductionTotal = jobsInProduction.length;
+
+  // JOBS ABOUT TO START calculations (QUOTE or SERVICE_AGREEMENT status)
+  const jobsAboutToStart = projects.filter(p => ["QUOTE", "SERVICE_AGREEMENT"].includes(p.projectStatus));
+  const jobsAboutToStartMegan = jobsAboutToStart.filter(p => p.projectManager === "MEGAN").length;
+  const jobsAboutToStartSelena = jobsAboutToStart.filter(p => p.projectManager === "SELENA").length;
+  const jobsAboutToStartTotal = jobsAboutToStart.length;
+
+  // OUTSTANDING INVOICES calculations (INVOICE_SENT status)
+  const outstandingInvoices = projects.filter(p => p.projectStatus === "INVOICE_SENT");
+  const outstandingInvoicesMegan = outstandingInvoices.filter(p => p.projectManager === "MEGAN");
+  const outstandingInvoicesSelena = outstandingInvoices.filter(p => p.projectManager === "SELENA");
+  
+  const outstandingInvoicesCountMegan = outstandingInvoicesMegan.length;
+  const outstandingInvoicesCountSelena = outstandingInvoicesSelena.length;
+  const outstandingInvoicesCountTotal = outstandingInvoices.length;
+  
+  const outstandingInvoicesQuoteMegan = outstandingInvoicesMegan.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const outstandingInvoicesQuoteSelena = outstandingInvoicesSelena.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const outstandingInvoicesQuoteTotal = outstandingInvoices.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+
   const stats = {
     activeProjects: projects.filter(p => !["COMPLETE", "REVISIONS"].includes(p.projectStatus)).length,
     totalRevenue: projects.reduce((sum, p) => sum + (parseFloat(p.projectQuote || "0")), 0),
@@ -115,6 +140,19 @@ export default function Reports() {
     mtdRevenueNetMegan,
     ytdRevenueNetSelena,
     mtdRevenueNetSelena,
+    // New main metrics
+    jobsInProductionMegan,
+    jobsInProductionSelena,
+    jobsInProductionTotal,
+    jobsAboutToStartMegan,
+    jobsAboutToStartSelena,
+    jobsAboutToStartTotal,
+    outstandingInvoicesCountMegan,
+    outstandingInvoicesCountSelena,
+    outstandingInvoicesCountTotal,
+    outstandingInvoicesQuoteMegan,
+    outstandingInvoicesQuoteSelena,
+    outstandingInvoicesQuoteTotal,
   };
 
   const formatCurrency = (amount: number) => {
@@ -247,93 +285,289 @@ export default function Reports() {
       </Card>
 
 
-      {/* Revenue Net Dashboard - Single Row */}
+      {/* MAIN Dashboard */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Revenue Net Dashboard</h2>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Overall Revenue Net */}
-          <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
-            <CardContent className="p-4">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">Overall</h3>
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <DollarSign className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-xs text-gray-500">2025 YTD Net</span>
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">MAIN Dashboard</h2>
+        
+        {/* Revenue Net Section */}
+        <div className="mb-8">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Revenue Net</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Overall Revenue Net */}
+            <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">Overall</h4>
+                <div className="space-y-3">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-green-600 mr-1" />
+                      <span className="text-xs text-gray-500">2025 YTD Net</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-ytd-revenue-net">
+                      {formatCurrency(stats.ytdRevenueNet)}
+                    </h5>
                   </div>
-                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net">
-                    {formatCurrency(stats.ytdRevenueNet)}
-                  </h4>
-                </div>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <DollarSign className="h-5 w-5 text-blue-600 mr-2" />
-                    <span className="text-xs text-gray-500">{currentMonthName} Net</span>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-blue-600 mr-1" />
+                      <span className="text-xs text-gray-500">{currentMonthName} Net</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-mtd-revenue-net">
+                      {formatCurrency(stats.mtdRevenueNet)}
+                    </h5>
                   </div>
-                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net">
-                    {formatCurrency(stats.mtdRevenueNet)}
-                  </h4>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
 
-          {/* MEGAN Revenue Net */}
-          <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-            <CardContent className="p-4">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">MEGAN</h3>
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <DollarSign className="h-5 w-5 text-purple-600 mr-2" />
-                    <span className="text-xs text-gray-500">2025 YTD Net</span>
+            {/* MEGAN Revenue Net */}
+            <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
+                <div className="space-y-3">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-purple-600 mr-1" />
+                      <span className="text-xs text-gray-500">2025 YTD Net</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-ytd-revenue-net-megan">
+                      {formatCurrency(stats.ytdRevenueNetMegan)}
+                    </h5>
                   </div>
-                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net-megan">
-                    {formatCurrency(stats.ytdRevenueNetMegan)}
-                  </h4>
-                </div>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <DollarSign className="h-5 w-5 text-pink-600 mr-2" />
-                    <span className="text-xs text-gray-500">{currentMonthName} Net</span>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-pink-600 mr-1" />
+                      <span className="text-xs text-gray-500">{currentMonthName} Net</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-mtd-revenue-net-megan">
+                      {formatCurrency(stats.mtdRevenueNetMegan)}
+                    </h5>
                   </div>
-                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net-megan">
-                    {formatCurrency(stats.mtdRevenueNetMegan)}
-                  </h4>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
 
-          {/* SELENA Revenue Net */}
-          <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
-            <CardContent className="p-4">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">SELENA</h3>
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <DollarSign className="h-5 w-5 text-orange-600 mr-2" />
-                    <span className="text-xs text-gray-500">2025 YTD Net</span>
+            {/* SELENA Revenue Net */}
+            <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
+                <div className="space-y-3">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-orange-600 mr-1" />
+                      <span className="text-xs text-gray-500">2025 YTD Net</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-ytd-revenue-net-selena">
+                      {formatCurrency(stats.ytdRevenueNetSelena)}
+                    </h5>
                   </div>
-                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-ytd-revenue-net-selena">
-                    {formatCurrency(stats.ytdRevenueNetSelena)}
-                  </h4>
-                </div>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <DollarSign className="h-5 w-5 text-red-600 mr-2" />
-                    <span className="text-xs text-gray-500">{currentMonthName} Net</span>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-red-600 mr-1" />
+                      <span className="text-xs text-gray-500">{currentMonthName} Net</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-mtd-revenue-net-selena">
+                      {formatCurrency(stats.mtdRevenueNetSelena)}
+                    </h5>
                   </div>
-                  <h4 className="text-xl font-bold text-gray-900" data-testid="stat-mtd-revenue-net-selena">
-                    {formatCurrency(stats.mtdRevenueNetSelena)}
-                  </h4>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-xs text-gray-500 mt-2 text-center">Quote minus Production Cost for COMPLETE projects (using delivery date when available, entry date as fallback)</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2 text-center">Quote minus Production Cost for COMPLETE projects (using delivery date when available, entry date as fallback)</p>
+
+        {/* Jobs In Production Section */}
+        <div className="mb-8">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Jobs In Production</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Play className="h-5 w-5 text-blue-600 mr-2" />
+                    <span className="text-sm text-gray-600">Projects</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-production-megan">
+                    {stats.jobsInProductionMegan}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Play className="h-5 w-5 text-blue-600 mr-2" />
+                    <span className="text-sm text-gray-600">Projects</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-production-selena">
+                    {stats.jobsInProductionSelena}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Play className="h-5 w-5 text-indigo-600 mr-2" />
+                    <span className="text-sm text-gray-600">Projects</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-production-total">
+                    {stats.jobsInProductionTotal}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-xs text-gray-500 mt-2 text-center">Projects with status: LUMION or MODELING</p>
+        </div>
+
+        {/* Jobs About to Start Section */}
+        <div className="mb-8">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Jobs About to Start</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Clock className="h-5 w-5 text-yellow-600 mr-2" />
+                    <span className="text-sm text-gray-600">Projects</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-about-start-megan">
+                    {stats.jobsAboutToStartMegan}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Clock className="h-5 w-5 text-yellow-600 mr-2" />
+                    <span className="text-sm text-gray-600">Projects</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-about-start-selena">
+                    {stats.jobsAboutToStartSelena}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
+                <div className="text-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Clock className="h-5 w-5 text-orange-600 mr-2" />
+                    <span className="text-sm text-gray-600">Projects</span>
+                  </div>
+                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-jobs-about-start-total">
+                    {stats.jobsAboutToStartTotal}
+                  </h5>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-xs text-gray-500 mt-2 text-center">Projects with status: QUOTE or SERVICE_AGREEMENT</p>
+        </div>
+
+        {/* Outstanding Invoices Section */}
+        <div className="mb-8">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Outstanding Invoices</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card className="bg-gradient-to-r from-red-50 to-pink-50 border-red-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
+                <div className="space-y-2">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <FileX className="h-4 w-4 text-red-600 mr-1" />
+                      <span className="text-xs text-gray-500">Projects</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-outstanding-invoices-count-megan">
+                      {stats.outstandingInvoicesCountMegan}
+                    </h5>
+                  </div>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-pink-600 mr-1" />
+                      <span className="text-xs text-gray-500">Quote Volume</span>
+                    </div>
+                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-outstanding-invoices-quote-megan">
+                      {formatCurrency(stats.outstandingInvoicesQuoteMegan)}
+                    </h6>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-r from-red-50 to-pink-50 border-red-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
+                <div className="space-y-2">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <FileX className="h-4 w-4 text-red-600 mr-1" />
+                      <span className="text-xs text-gray-500">Projects</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-outstanding-invoices-count-selena">
+                      {stats.outstandingInvoicesCountSelena}
+                    </h5>
+                  </div>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-pink-600 mr-1" />
+                      <span className="text-xs text-gray-500">Quote Volume</span>
+                    </div>
+                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-outstanding-invoices-quote-selena">
+                      {formatCurrency(stats.outstandingInvoicesQuoteSelena)}
+                    </h6>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-gradient-to-r from-pink-50 to-purple-50 border-pink-200">
+              <CardContent className="p-4">
+                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
+                <div className="space-y-2">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <FileX className="h-4 w-4 text-pink-600 mr-1" />
+                      <span className="text-xs text-gray-500">Projects</span>
+                    </div>
+                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-outstanding-invoices-count-total">
+                      {stats.outstandingInvoicesCountTotal}
+                    </h5>
+                  </div>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-1">
+                      <DollarSign className="h-4 w-4 text-purple-600 mr-1" />
+                      <span className="text-xs text-gray-500">Quote Volume</span>
+                    </div>
+                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-outstanding-invoices-quote-total">
+                      {formatCurrency(stats.outstandingInvoicesQuoteTotal)}
+                    </h6>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-xs text-gray-500 mt-2 text-center">Projects with status: INVOICE_SENT</p>
+        </div>
       </div>
+
+      <h2 className="text-xl font-semibold text-gray-900 mb-4">Secondary Metrics</h2>
 
 
       {/* Additional Stats */}
