@@ -226,13 +226,18 @@ export default function Reports() {
     actual: item.historical !== null ? item.historical : calculateMonthlyRevenue(index),
   }));
 
-  // Job Types Pie Chart Data
+  // Job Types Pie Chart Data - Debug actual project data first
+  console.log('Sample project data:', projects.slice(0, 3).map(p => ({ 
+    jobType: p.jobType, 
+    jobTypeOption: p.jobTypeOption 
+  })));
+
   const exteriorRenderingsCount = projects.filter(p => 
-    p.jobType === "RENDERINGS" && p.jobTypeOption === "Exterior"
+    p.jobType === "RENDERINGS" && (p.jobTypeOption === "Exterior" || p.jobTypeOption === "exterior")
   ).length;
   
   const interiorRenderingsCount = projects.filter(p => 
-    p.jobType === "RENDERINGS" && p.jobTypeOption === "Interior"
+    p.jobType === "RENDERINGS" && (p.jobTypeOption === "Interior" || p.jobTypeOption === "interior")
   ).length;
   
   const sitePlansCount = projects.filter(p => 
@@ -242,6 +247,14 @@ export default function Reports() {
   const virtualRenderingsCount = projects.filter(p => 
     p.jobType === "VIRTUAL_STAGING"
   ).length;
+
+  // Let's also just count all job types to see what we have
+  const allJobTypes = projects.reduce((acc, p) => {
+    acc[p.jobType] = (acc[p.jobType] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  console.log('All job types in database:', allJobTypes);
 
   const jobTypesData = [
     { name: 'Exterior Renderings', value: exteriorRenderingsCount, color: '#3b82f6' },
