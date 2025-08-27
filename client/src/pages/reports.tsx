@@ -369,7 +369,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">MTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">{currentMonthName} Revenue Net</span>
                   </div>
                   <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net-megan">
                     {formatCurrency(stats.mtdRevenueNetMegan)}
@@ -472,7 +472,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">MTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">{currentMonthName} Revenue Net</span>
                   </div>
                   <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net-selena">
                     {formatCurrency(stats.mtdRevenueNetSelena)}
@@ -575,7 +575,7 @@ export default function Reports() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
-                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">MTD Revenue Net</span>
+                    <span className="text-sm font-semibold text-gray-700" title="Quote minus Production Cost for completed projects this month">{currentMonthName} Revenue Net</span>
                   </div>
                   <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net">
                     {formatCurrency(stats.mtdRevenueNet)}
