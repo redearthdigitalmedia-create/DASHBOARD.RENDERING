@@ -429,7 +429,9 @@ export default function Reports() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="month" />
                     <YAxis 
-                      tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                      domain={[0, 45000]}
+                      ticks={[10000, 20000, 25000, 30000, 35000, 40000, 45000]}
+                      tickFormatter={(value) => `$${(value / 1000).toFixed(0)}K`}
                     />
                     <Tooltip 
                       formatter={(value, name) => [
