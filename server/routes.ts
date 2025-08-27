@@ -373,15 +373,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
           message: "File must contain at least a header row and one data row"
         });
       }
+
+      // Debug: Show first few rows
+      console.log('Excel file analysis:');
+      console.log('Total rows:', rawData.length);
+      for (let i = 0; i < Math.min(rawData.length, 10); i++) {
+        console.log(`Row ${i}:`, rawData[i].slice(0, 15));
+      }
+
+      // Try to find the actual header row (skip title rows)
+      let headerRowIndex = -1;
+      let headers: string[] = [];
       
-      // Extract headers and clean them up
-      const headers = rawData[0].map(h => String(h || '').trim()).filter(h => h !== '');
-      const dataRows = rawData.slice(1).filter(row => row.some(cell => cell && String(cell).trim() !== ''));
+      for (let i = 0; i < Math.min(rawData.length, 10); i++) {
+        const potentialHeaders = rawData[i].map(h => String(h || '').trim().toLowerCase());
+        console.log(`Checking row ${i} for headers:`, potentialHeaders.slice(0, 10));
+        
+        // Check if this row contains actual column headers
+        const hasClientName = potentialHeaders.some(h => h.includes('client'));
+        const hasJobType = potentialHeaders.some(h => h.includes('job') && h.includes('type'));
+        const hasManager = potentialHeaders.some(h => h.includes('manager'));
+        const hasStatus = potentialHeaders.some(h => h.includes('status'));
+        const hasOrderNumber = potentialHeaders.some(h => h.includes('order'));
+        
+        console.log(`Row ${i} header checks:`, { hasClientName, hasJobType, hasManager, hasStatus, hasOrderNumber });
+        
+        if ((hasClientName || hasJobType || hasManager || hasStatus || hasOrderNumber) && potentialHeaders.length > 3) {
+          headerRowIndex = i;
+          headers = rawData[i].map(h => String(h || '').trim()).filter(h => h !== '');
+          console.log(`Found headers at row ${i}:`, headers);
+          break;
+        }
+      }
       
-      // If we don't have proper headers, try alternative method
-      if (headers.length === 0) {
-        // Try reading with first row as header
+      // If we found headers, use them
+      if (headerRowIndex >= 0 && headers.length > 0) {
+        const dataRows = rawData.slice(headerRowIndex + 1).filter(row => row.some(cell => cell && String(cell).trim() !== ''));
+        console.log(`Found headers at row ${headerRowIndex + 1}:`, headers);
+      } else {
+        // Fallback to alternative processing
+        console.log('No proper headers found, trying alternative method');
+        console.log('Raw data preview:', rawData.slice(0, 10).map((row, i) => `Row ${i}: ${JSON.stringify(row.slice(0, 10))}`));
+        
         const altData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+        console.log('Alt data preview:', altData.slice(0, 3));
+        
         if (altData.length === 0) {
           return res.status(400).json({
             success: false,
@@ -393,16 +429,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const firstRow = altData[0] as Record<string, any>;
         const availableHeaders = Object.keys(firstRow).filter(key => !key.startsWith('__EMPTY'));
         
+        console.log('Available headers from alternative method:', availableHeaders);
+        
         if (availableHeaders.length === 0) {
+          // If still no headers, provide detailed feedback about the file structure
           return res.status(400).json({
             success: false,
-            message: "No valid column headers found. Please ensure your Excel file has proper column headers in the first row."
+            message: `Your Excel file appears to have a complex structure. We found "${availableHeaders.join(', ')}" but need columns like: Client Name, Job Type, Project Manager, Project Status. Please ensure your Excel file has a clear row with column headers, or consider using a simpler CSV format with standard column names.`,
+            debug: {
+              totalRows: rawData.length,
+              firstFewRows: rawData.slice(0, 5),
+              detectedHeaders: availableHeaders
+            }
           });
         }
         
         // Use the alternative processing path
         return processAlternativeFormat(altData, res, storage);
       }
+      
+      const dataRows = rawData.slice(headerRowIndex + 1).filter(row => row.some(cell => cell && String(cell).trim() !== ''));
       
       if (rawData.length === 0) {
         return res.status(400).json({
