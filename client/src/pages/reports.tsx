@@ -247,6 +247,9 @@ export default function Reports() {
         </CardContent>
       </Card>
 
+      {/* Excel Upload Section */}
+      <ExcelUploader onUploadComplete={() => window.location.reload()} />
+
       {/* Revenue Net Dashboard - Single Row */}
       <div className="mb-8">
         <h2 className="text-xl font-semibold text-gray-900 mb-4">Revenue Net Dashboard</h2>
