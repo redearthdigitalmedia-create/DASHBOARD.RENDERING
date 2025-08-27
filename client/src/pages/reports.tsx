@@ -347,451 +347,292 @@ export default function Reports() {
       <div className="mb-8">
         <h2 className="text-2xl font-bold text-gray-900 mb-6">MAIN Dashboard</h2>
         
-        {/* Revenue Net Section */}
-        <div className="mb-8">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Revenue Net</h3>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Overall Revenue Net */}
-            <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">Overall</h4>
-                <div className="space-y-3">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-green-600 mr-1" />
-                      <span className="text-xs text-gray-500">2025 YTD Net</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-ytd-revenue-net">
-                      {formatCurrency(stats.ytdRevenueNet)}
-                    </h5>
+        {/* Consolidated Manager Dashboard Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* MEGAN Card */}
+          <Card className="bg-gradient-to-br from-blue-50 via-green-50 to-purple-50 border-blue-200 shadow-lg">
+            <CardContent className="p-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-4 text-center border-b pb-2">MEGAN</h3>
+              
+              {/* Revenue Net */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">Revenue Net</span>
                   </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-blue-600 mr-1" />
-                      <span className="text-xs text-gray-500">{currentMonthName} Net</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-mtd-revenue-net">
-                      {formatCurrency(stats.mtdRevenueNet)}
-                    </h5>
-                  </div>
+                  <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net-megan">
+                    {formatCurrency(stats.ytdRevenueNetMegan)}
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* MEGAN Revenue Net */}
-            <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
-                <div className="space-y-3">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-purple-600 mr-1" />
-                      <span className="text-xs text-gray-500">2025 YTD Net</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-ytd-revenue-net-megan">
-                      {formatCurrency(stats.ytdRevenueNetMegan)}
-                    </h5>
+              </div>
+              
+              {/* Jobs In Production */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <Play className="h-5 w-5 text-blue-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">In Production</span>
                   </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-pink-600 mr-1" />
-                      <span className="text-xs text-gray-500">{currentMonthName} Net</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-mtd-revenue-net-megan">
-                      {formatCurrency(stats.mtdRevenueNetMegan)}
-                    </h5>
-                  </div>
+                  <span className="text-lg font-bold text-blue-700" data-testid="stat-jobs-production-megan">
+                    {stats.jobsInProductionMegan}
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* SELENA Revenue Net */}
-            <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
-                <div className="space-y-3">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-orange-600 mr-1" />
-                      <span className="text-xs text-gray-500">2025 YTD Net</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-ytd-revenue-net-selena">
-                      {formatCurrency(stats.ytdRevenueNetSelena)}
-                    </h5>
-                  </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-red-600 mr-1" />
-                      <span className="text-xs text-gray-500">{currentMonthName} Net</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-mtd-revenue-net-selena">
-                      {formatCurrency(stats.mtdRevenueNetSelena)}
-                    </h5>
-                  </div>
+                <div className="text-right">
+                  <span className="text-sm text-gray-600" data-testid="stat-jobs-production-volume-megan">
+                    {formatCurrency(stats.jobsInProductionVolumeMegan)}
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-          <p className="text-xs text-gray-500 mt-2 text-center">Quote minus Production Cost for COMPLETE projects (using delivery date when available, entry date as fallback)</p>
-        </div>
-
-        {/* Jobs In Production Section */}
-        <div className="mb-8">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Jobs In Production</h3>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
-                <div className="space-y-2">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <Play className="h-4 w-4 text-blue-600 mr-1" />
-                      <span className="text-xs text-gray-500">Projects</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-production-megan">
-                      {stats.jobsInProductionMegan}
-                    </h5>
+              </div>
+              
+              {/* Jobs About to Start */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <Clock className="h-5 w-5 text-yellow-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">About to Start</span>
                   </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-indigo-600 mr-1" />
-                      <span className="text-xs text-gray-500">Quote Volume</span>
-                    </div>
-                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-production-volume-megan">
-                      {formatCurrency(stats.jobsInProductionVolumeMegan)}
-                    </h6>
-                  </div>
+                  <span className="text-lg font-bold text-yellow-700" data-testid="stat-jobs-about-start-megan">
+                    {stats.jobsAboutToStartMegan}
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
-                <div className="space-y-2">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <Play className="h-4 w-4 text-blue-600 mr-1" />
-                      <span className="text-xs text-gray-500">Projects</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-production-selena">
-                      {stats.jobsInProductionSelena}
-                    </h5>
-                  </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-indigo-600 mr-1" />
-                      <span className="text-xs text-gray-500">Quote Volume</span>
-                    </div>
-                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-production-volume-selena">
-                      {formatCurrency(stats.jobsInProductionVolumeSelena)}
-                    </h6>
-                  </div>
+                <div className="text-right">
+                  <span className="text-sm text-gray-600" data-testid="stat-jobs-about-start-volume-megan">
+                    {formatCurrency(stats.jobsAboutToStartVolumeMegan)}
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
-                <div className="space-y-2">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <Play className="h-4 w-4 text-indigo-600 mr-1" />
-                      <span className="text-xs text-gray-500">Projects</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-production-total">
-                      {stats.jobsInProductionTotal}
-                    </h5>
+              </div>
+              
+              {/* Outstanding Invoices */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <FileX className="h-5 w-5 text-red-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">Outstanding</span>
                   </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-purple-600 mr-1" />
-                      <span className="text-xs text-gray-500">Quote Volume</span>
-                    </div>
-                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-production-volume-total">
-                      {formatCurrency(stats.jobsInProductionVolumeTotal)}
-                    </h6>
-                  </div>
+                  <span className="text-lg font-bold text-red-700" data-testid="stat-outstanding-invoices-count-megan">
+                    {stats.outstandingInvoicesCountMegan}
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-          <p className="text-xs text-gray-500 mt-2 text-center">Projects with status: LUMION or MODELING</p>
-        </div>
-
-        {/* Jobs About to Start Section */}
-        <div className="mb-8">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Jobs About to Start</h3>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
-                <div className="space-y-2">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <Clock className="h-4 w-4 text-yellow-600 mr-1" />
-                      <span className="text-xs text-gray-500">Projects</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-about-start-megan">
-                      {stats.jobsAboutToStartMegan}
-                    </h5>
-                  </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-orange-600 mr-1" />
-                      <span className="text-xs text-gray-500">Quote Volume</span>
-                    </div>
-                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-about-start-volume-megan">
-                      {formatCurrency(stats.jobsAboutToStartVolumeMegan)}
-                    </h6>
-                  </div>
+                <div className="text-right">
+                  <span className="text-sm text-gray-600" data-testid="stat-outstanding-invoices-quote-megan">
+                    {formatCurrency(stats.outstandingInvoicesQuoteMegan)}
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
-                <div className="space-y-2">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <Clock className="h-4 w-4 text-yellow-600 mr-1" />
-                      <span className="text-xs text-gray-500">Projects</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-about-start-selena">
-                      {stats.jobsAboutToStartSelena}
-                    </h5>
-                  </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-orange-600 mr-1" />
-                      <span className="text-xs text-gray-500">Quote Volume</span>
-                    </div>
-                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-about-start-volume-selena">
-                      {formatCurrency(stats.jobsAboutToStartVolumeSelena)}
-                    </h6>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
-                <div className="space-y-2">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <Clock className="h-4 w-4 text-orange-600 mr-1" />
-                      <span className="text-xs text-gray-500">Projects</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-jobs-about-start-total">
-                      {stats.jobsAboutToStartTotal}
-                    </h5>
-                  </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-red-600 mr-1" />
-                      <span className="text-xs text-gray-500">Quote Volume</span>
-                    </div>
-                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-jobs-about-start-volume-total">
-                      {formatCurrency(stats.jobsAboutToStartVolumeTotal)}
-                    </h6>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <p className="text-xs text-gray-500 mt-2 text-center">Projects with status: QUOTE or SERVICE_AGREEMENT</p>
-        </div>
-
-        {/* Outstanding Invoices Section */}
-        <div className="mb-8">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Outstanding Invoices</h3>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card className="bg-gradient-to-r from-red-50 to-pink-50 border-red-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
-                <div className="space-y-2">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <FileX className="h-4 w-4 text-red-600 mr-1" />
-                      <span className="text-xs text-gray-500">Projects</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-outstanding-invoices-count-megan">
-                      {stats.outstandingInvoicesCountMegan}
-                    </h5>
-                  </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-pink-600 mr-1" />
-                      <span className="text-xs text-gray-500">Quote Volume</span>
-                    </div>
-                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-outstanding-invoices-quote-megan">
-                      {formatCurrency(stats.outstandingInvoicesQuoteMegan)}
-                    </h6>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-r from-red-50 to-pink-50 border-red-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
-                <div className="space-y-2">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <FileX className="h-4 w-4 text-red-600 mr-1" />
-                      <span className="text-xs text-gray-500">Projects</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-outstanding-invoices-count-selena">
-                      {stats.outstandingInvoicesCountSelena}
-                    </h5>
-                  </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-pink-600 mr-1" />
-                      <span className="text-xs text-gray-500">Quote Volume</span>
-                    </div>
-                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-outstanding-invoices-quote-selena">
-                      {formatCurrency(stats.outstandingInvoicesQuoteSelena)}
-                    </h6>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-r from-pink-50 to-purple-50 border-pink-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
-                <div className="space-y-2">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <FileX className="h-4 w-4 text-pink-600 mr-1" />
-                      <span className="text-xs text-gray-500">Projects</span>
-                    </div>
-                    <h5 className="text-lg font-bold text-gray-900" data-testid="stat-outstanding-invoices-count-total">
-                      {stats.outstandingInvoicesCountTotal}
-                    </h5>
-                  </div>
-                  <div className="text-center">
-                    <div className="flex items-center justify-center mb-1">
-                      <DollarSign className="h-4 w-4 text-purple-600 mr-1" />
-                      <span className="text-xs text-gray-500">Quote Volume</span>
-                    </div>
-                    <h6 className="text-sm font-bold text-gray-900" data-testid="stat-outstanding-invoices-quote-total">
-                      {formatCurrency(stats.outstandingInvoicesQuoteTotal)}
-                    </h6>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <p className="text-xs text-gray-500 mt-2 text-center">Projects with status: INVOICE_SENT</p>
-        </div>
-
-        {/* Status Progress - Day Section */}
-        <div className="mb-8">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Progress - Day</h3>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card className="bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Activity className="h-5 w-5 text-emerald-600 mr-2" />
-                    <span className="text-sm text-gray-600">Updates Today</span>
-                  </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-today-megan">
+              </div>
+              
+              {/* Status Progress */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-2 bg-white rounded-lg shadow-sm text-center">
+                  <Activity className="h-4 w-4 text-emerald-600 mx-auto mb-1" />
+                  <div className="text-xs text-gray-600">Today</div>
+                  <div className="text-md font-bold text-emerald-700" data-testid="stat-status-progress-today-megan">
                     {stats.statusProgressTodayMegan}
-                  </h5>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Activity className="h-5 w-5 text-emerald-600 mr-2" />
-                    <span className="text-sm text-gray-600">Updates Today</span>
                   </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-today-selena">
-                    {stats.statusProgressTodaySelena}
-                  </h5>
                 </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-r from-teal-50 to-cyan-50 border-teal-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Activity className="h-5 w-5 text-teal-600 mr-2" />
-                    <span className="text-sm text-gray-600">Updates Today</span>
-                  </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-today-total">
-                    {stats.statusProgressTodayTotal}
-                  </h5>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <p className="text-xs text-gray-500 mt-2 text-center">Order numbers with project updates today</p>
-        </div>
-
-        {/* Status Progress - Last 7 Days Section */}
-        <div className="mb-8">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Progress - Last 7 Days</h3>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card className="bg-gradient-to-r from-violet-50 to-purple-50 border-violet-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">MEGAN</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Calendar className="h-5 w-5 text-violet-600 mr-2" />
-                    <span className="text-sm text-gray-600">7-Day Updates</span>
-                  </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-7days-megan">
+                <div className="p-2 bg-white rounded-lg shadow-sm text-center">
+                  <Calendar className="h-4 w-4 text-violet-600 mx-auto mb-1" />
+                  <div className="text-xs text-gray-600">7 Days</div>
+                  <div className="text-md font-bold text-violet-700" data-testid="stat-status-progress-7days-megan">
                     {stats.statusProgressLast7DaysMegan}
-                  </h5>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-r from-violet-50 to-purple-50 border-violet-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">SELENA</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Calendar className="h-5 w-5 text-violet-600 mr-2" />
-                    <span className="text-sm text-gray-600">7-Day Updates</span>
                   </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-7days-selena">
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          {/* SELENA Card */}
+          <Card className="bg-gradient-to-br from-pink-50 via-orange-50 to-red-50 border-pink-200 shadow-lg">
+            <CardContent className="p-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-4 text-center border-b pb-2">SELENA</h3>
+              
+              {/* Revenue Net */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">Revenue Net</span>
+                  </div>
+                  <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net-selena">
+                    {formatCurrency(stats.ytdRevenueNetSelena)}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Jobs In Production */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <Play className="h-5 w-5 text-blue-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">In Production</span>
+                  </div>
+                  <span className="text-lg font-bold text-blue-700" data-testid="stat-jobs-production-selena">
+                    {stats.jobsInProductionSelena}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-sm text-gray-600" data-testid="stat-jobs-production-volume-selena">
+                    {formatCurrency(stats.jobsInProductionVolumeSelena)}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Jobs About to Start */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <Clock className="h-5 w-5 text-yellow-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">About to Start</span>
+                  </div>
+                  <span className="text-lg font-bold text-yellow-700" data-testid="stat-jobs-about-start-selena">
+                    {stats.jobsAboutToStartSelena}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-sm text-gray-600" data-testid="stat-jobs-about-start-volume-selena">
+                    {formatCurrency(stats.jobsAboutToStartVolumeSelena)}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Outstanding Invoices */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <FileX className="h-5 w-5 text-red-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">Outstanding</span>
+                  </div>
+                  <span className="text-lg font-bold text-red-700" data-testid="stat-outstanding-invoices-count-selena">
+                    {stats.outstandingInvoicesCountSelena}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-sm text-gray-600" data-testid="stat-outstanding-invoices-quote-selena">
+                    {formatCurrency(stats.outstandingInvoicesQuoteSelena)}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Status Progress */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-2 bg-white rounded-lg shadow-sm text-center">
+                  <Activity className="h-4 w-4 text-emerald-600 mx-auto mb-1" />
+                  <div className="text-xs text-gray-600">Today</div>
+                  <div className="text-md font-bold text-emerald-700" data-testid="stat-status-progress-today-selena">
+                    {stats.statusProgressTodaySelena}
+                  </div>
+                </div>
+                <div className="p-2 bg-white rounded-lg shadow-sm text-center">
+                  <Calendar className="h-4 w-4 text-violet-600 mx-auto mb-1" />
+                  <div className="text-xs text-gray-600">7 Days</div>
+                  <div className="text-md font-bold text-violet-700" data-testid="stat-status-progress-7days-selena">
                     {stats.statusProgressLast7DaysSelena}
-                  </h5>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-r from-purple-50 to-indigo-50 border-purple-200">
-              <CardContent className="p-4">
-                <h4 className="text-md font-semibold text-gray-900 mb-3 text-center">TOTAL</h4>
-                <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Calendar className="h-5 w-5 text-purple-600 mr-2" />
-                    <span className="text-sm text-gray-600">7-Day Updates</span>
                   </div>
-                  <h5 className="text-2xl font-bold text-gray-900" data-testid="stat-status-progress-7days-total">
-                    {stats.statusProgressLast7DaysTotal}
-                  </h5>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-          <p className="text-xs text-gray-500 mt-2 text-center">Order numbers with project updates in the last 7 days</p>
+              </div>
+            </CardContent>
+          </Card>
+          
+          {/* COMPANY TOTALS Card */}
+          <Card className="bg-gradient-to-br from-gray-50 via-slate-50 to-zinc-50 border-gray-300 shadow-lg">
+            <CardContent className="p-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-4 text-center border-b pb-2">COMPANY TOTALS</h3>
+              
+              {/* Revenue Net */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">Revenue Net</span>
+                  </div>
+                  <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net">
+                    {formatCurrency(stats.ytdRevenueNet)}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Jobs In Production */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <Play className="h-5 w-5 text-blue-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">In Production</span>
+                  </div>
+                  <span className="text-lg font-bold text-blue-700" data-testid="stat-jobs-production-total">
+                    {stats.jobsInProductionTotal}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-sm text-gray-600" data-testid="stat-jobs-production-volume-total">
+                    {formatCurrency(stats.jobsInProductionVolumeTotal)}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Jobs About to Start */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <Clock className="h-5 w-5 text-yellow-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">About to Start</span>
+                  </div>
+                  <span className="text-lg font-bold text-yellow-700" data-testid="stat-jobs-about-start-total">
+                    {stats.jobsAboutToStartTotal}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-sm text-gray-600" data-testid="stat-jobs-about-start-volume-total">
+                    {formatCurrency(stats.jobsAboutToStartVolumeTotal)}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Outstanding Invoices */}
+              <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <FileX className="h-5 w-5 text-red-600 mr-2" />
+                    <span className="text-sm font-semibold text-gray-700">Outstanding</span>
+                  </div>
+                  <span className="text-lg font-bold text-red-700" data-testid="stat-outstanding-invoices-count-total">
+                    {stats.outstandingInvoicesCountTotal}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-sm text-gray-600" data-testid="stat-outstanding-invoices-quote-total">
+                    {formatCurrency(stats.outstandingInvoicesQuoteTotal)}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Status Progress */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-2 bg-white rounded-lg shadow-sm text-center">
+                  <Activity className="h-4 w-4 text-emerald-600 mx-auto mb-1" />
+                  <div className="text-xs text-gray-600">Today</div>
+                  <div className="text-md font-bold text-emerald-700" data-testid="stat-status-progress-today-total">
+                    {stats.statusProgressTodayTotal}
+                  </div>
+                </div>
+                <div className="p-2 bg-white rounded-lg shadow-sm text-center">
+                  <Calendar className="h-4 w-4 text-violet-600 mx-auto mb-1" />
+                  <div className="text-xs text-gray-600">7 Days</div>
+                  <div className="text-md font-bold text-violet-700" data-testid="stat-status-progress-7days-total">
+                    {stats.statusProgressLast7DaysTotal}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+        
+        <div className="mt-4 text-center">
+          <p className="text-xs text-gray-500">
+            Revenue Net: 2025 YTD (Quote minus Production Cost for COMPLETE/REVISIONS projects) | 
+            In Production: LUMION/MODELING status | About to Start: QUOTE/SERVICE_AGREEMENT status | 
+            Outstanding: INVOICE_SENT status | Progress: Project updates by timeframe
+          </p>
         </div>
       </div>
 
