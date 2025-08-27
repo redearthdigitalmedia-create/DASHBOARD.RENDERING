@@ -12,6 +12,8 @@ This is a project management web application for Rendering Studio Dashboard, spe
 - **Job Type Filter**: Added comprehensive job type filtering dropdown alongside existing status and manager filters
 - **Automatic Daily Excel Export**: Implemented automated daily data preparation at 6:00 AM with complete project data including financial metrics and production percentages
 - **Google Sheets Integration**: Set up Google Apps Script integration for automatic daily imports at 6:30 AM, bypassing OAuth2 requirements
+- **Red Earth Marketing Branding**: Integrated company logo across all application pages with consistent header component for professional branding
+- **Virtual Staging Enhancement**: Added comprehensive image count options for Virtual Staging job type (One through Six or More Images) with three-tier option detail system
 
 # User Preferences
 
@@ -60,7 +62,7 @@ Preferred communication style: Simple, everyday language.
   - **Renderings**: Exterior (3 options), Interior (3 options), Animation (4 options)
   - **Floorplans**: Black and White (3 options), Colored (3 options), Dollhouse (3 options)  
   - **Site Plans**: Site plan JPG (3 options), With Interactive Map (3 options)
-  - **Virtual Staging**: No sub-options available
+  - **Virtual Staging**: Six image count options (One through Six or More Images) with staging quality levels
 
 ## Reporting & Export Features
 - **Automated Daily Export**: Scheduled upload to Google Sheets every day at 6:00 AM with complete project data
