@@ -966,7 +966,7 @@ export default function Reports() {
           <CardContent className="p-6">
             <DollarSign className="h-12 w-12 text-green-400 mx-auto mb-4" />
             <h3 className="text-xl font-medium text-gray-900 mb-4 text-center">YTD REVENUE BY JOB TYPE</h3>
-            <p className="text-gray-500 mb-6 text-center text-sm">Quote volumes for completed projects (COMPLETE/REVISIONS)</p>
+            <p className="text-gray-500 mb-6 text-center text-sm">Quote volumes for completed and paid projects (COMPLETE_PAID only)</p>
             
             <div className="grid grid-cols-3 gap-4">
               {/* MEGAN Column */}
@@ -976,7 +976,7 @@ export default function Reports() {
                   {Object.entries(
                     projects.filter(p => 
                       p.projectManager === "MEGAN" && 
-                      ["COMPLETE_PAID", "REVISIONS"].includes(p.projectStatus) &&
+                      p.projectStatus === "COMPLETE_PAID" &&
                       p.actualDelivery && 
                       new Date(p.actualDelivery).getFullYear() === new Date().getFullYear()
                     ).reduce((acc, project) => {
@@ -1000,7 +1000,7 @@ export default function Reports() {
                   {Object.entries(
                     projects.filter(p => 
                       p.projectManager === "SELENA" && 
-                      ["COMPLETE_PAID", "REVISIONS"].includes(p.projectStatus) &&
+                      p.projectStatus === "COMPLETE_PAID" &&
                       p.actualDelivery && 
                       new Date(p.actualDelivery).getFullYear() === new Date().getFullYear()
                     ).reduce((acc, project) => {
@@ -1023,7 +1023,7 @@ export default function Reports() {
                 <div className="space-y-2 text-sm">
                   {Object.entries(
                     projects.filter(p => 
-                      ["COMPLETE_PAID", "REVISIONS"].includes(p.projectStatus) &&
+                      p.projectStatus === "COMPLETE_PAID" &&
                       p.actualDelivery && 
                       new Date(p.actualDelivery).getFullYear() === new Date().getFullYear()
                     ).reduce((acc, project) => {
