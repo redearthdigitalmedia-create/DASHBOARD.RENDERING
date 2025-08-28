@@ -458,6 +458,23 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
+            position: relative;
+          }
+          body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('/attached_assets/Everest50mSmoothA0.1_1756408297903.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.03;
+            transform: rotate(90deg);
+            transform-origin: center;
+            z-index: -1;
           }
           h1, h2, h3 {
             color: hsl(211.5789, 51.3514%, 45%);
@@ -550,10 +567,22 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
           .details-left p, .details-right p {
             margin: 8px 0;
           }
+          .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+          }
+          .company-logo {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+          }
         </style>
       </head>
       <body>
         <div class="header">
+          <div class="logo-container">
+            <img src="/attached_assets/REM Social Profile Image-01_1756234997125.png" alt="Red Earth Marketing" class="company-logo">
+          </div>
           <h1>Quote for ${firstProject.projectName}</h1>
         </div>
         
@@ -618,6 +647,23 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
+            position: relative;
+          }
+          body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('/attached_assets/Everest50mSmoothA0.1_1756408297903.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.03;
+            transform: rotate(90deg);
+            transform-origin: center;
+            z-index: -1;
           }
           h1, h2, h3 {
             color: hsl(211.5789, 51.3514%, 45%);
