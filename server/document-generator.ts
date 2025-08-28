@@ -523,6 +523,24 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
           .total-section {
             margin: 40px 0;
           }
+          .details-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+          }
+          .details-left {
+            text-align: left;
+            flex: 1;
+            margin-right: 20px;
+          }
+          .details-right {
+            text-align: right;
+            flex: 1;
+            margin-left: 20px;
+          }
+          .details-left p, .details-right p {
+            margin: 8px 0;
+          }
         </style>
       </head>
       <body>
@@ -536,12 +554,18 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
         <p>Below, you'll find the detailed specifics of our proposal, including scope of work, asset descriptions, timelines, pricing, and next steps. Should you have any questions or require further customization, please don't hesitate to contact us.</p>
         
         <div class="project-details">
-          <p><strong>Proposal Date:</strong> ${new Date().toLocaleDateString()}</p>
-          <p><strong>Prepared by:</strong> ${firstProject.projectManager === 'MEGAN' ? 'Megan' : 'Selena'}</p>
-          <p><strong>Order #:</strong> ${firstProject.orderNumber}</p>
-          <p><strong>Prepared for:</strong> ${firstProject.clientName}</p>
-          <p><strong>Contact:</strong> ${firstProject.contactName}</p>
-          <p><strong>Project:</strong> ${firstProject.projectName}</p>
+          <div class="details-grid">
+            <div class="details-left">
+              <p><strong>Proposal Date:</strong> ${new Date().toLocaleDateString()}</p>
+              <p><strong>Prepared by:</strong> ${firstProject.projectManager === 'MEGAN' ? 'Megan' : 'Selena'}</p>
+              <p><strong>Order #:</strong> ${firstProject.orderNumber}</p>
+            </div>
+            <div class="details-right">
+              <p><strong>Prepared for:</strong> ${firstProject.clientName}</p>
+              <p><strong>Contact:</strong> ${firstProject.contactName}</p>
+              <p><strong>Project:</strong> ${firstProject.projectName}</p>
+            </div>
+          </div>
         </div>
 
         ${jobSectionsHTML}
