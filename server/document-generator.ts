@@ -135,10 +135,8 @@ export class DocumentGenerator {
     jobSections += `════════════════════════════════════════════════════════════════\n\n`;
     jobSections += `TOTAL ORDER VALUE: $${totalQuote.toFixed(2)}\n\n`;
     
-    // Replace job sections in the template
-    document = document.replace(/\[Project Name\][\s\S]*?Next Steps/s, jobSections + 'Next Steps');
-    
-    return this.convertToHTML(document, `Quote for ${firstProject.projectName}`);
+    // Generate HTML directly for quotes with thumbnails
+    return this.convertToHTMLWithThumbnails(firstProject, projects, totalQuote);
   }
 
   /**
@@ -405,6 +403,158 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
     } finally {
       await browser.close();
     }
+  }
+
+  /**
+   * Convert quote to HTML with thumbnails
+   */
+  private convertToHTMLWithThumbnails(firstProject: Project, projects: Project[], totalQuote: number): string {
+    let jobSectionsHTML = '';
+    
+    projects.forEach((project, index) => {
+      const jobNumber = index + 1;
+      const thumbnailPath = this.getThumbnailForJobType(project.jobType, project.jobTypeOption);
+      
+      jobSectionsHTML += `
+        <div class="job-section">
+          <img src="${thumbnailPath}" alt="${project.jobType} thumbnail" class="job-thumbnail left-aligned">
+          <div class="job-content">
+            <h3>${project.projectName} - JOB ${jobNumber}</h3>
+            <p class="job-details">${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption)}${project.jobTypeOptionDetail ? ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption, project.jobTypeOptionDetail)}` : ''}</p>
+            <p class="job-price">$${parseFloat(project.projectQuote || "0").toFixed(2)}</p>
+            <p class="job-description">Professional ${project.jobType.toLowerCase()} ${project.jobTypeOption?.toLowerCase()} description to be provided.</p>
+          </div>
+        </div>
+      `;
+    });
+
+    const totalSection = `
+      <div class="total-section">
+        <hr style="border: 2px solid #d2691e; margin: 30px 0;">
+        <h2 style="text-align: center; color: #d2691e; font-size: 18pt;">TOTAL ORDER VALUE: $${totalQuote.toFixed(2)}</h2>
+      </div>
+    `;
+
+    return `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>Quote for ${firstProject.projectName}</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+          }
+          h1, h2, h3 {
+            color: #d2691e;
+            margin-top: 30px;
+            margin-bottom: 15px;
+          }
+          h1 {
+            border-bottom: 2px solid #d2691e;
+            padding-bottom: 10px;
+          }
+          p {
+            margin-bottom: 12px;
+          }
+          .header {
+            text-align: center;
+            margin-bottom: 40px;
+          }
+          .project-details {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-left: 4px solid #d2691e;
+            margin: 20px 0;
+          }
+          .signature-section {
+            margin-top: 50px;
+            border-top: 1px solid #ccc;
+            padding-top: 20px;
+          }
+          .job-section {
+            display: flex;
+            align-items: flex-start;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #d2691e;
+          }
+          .job-thumbnail.left-aligned {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            margin-right: 20px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+          }
+          .job-content {
+            flex: 1;
+          }
+          .job-content h3 {
+            margin: 0 0 10px 0;
+            color: #d2691e;
+            font-size: 16pt;
+          }
+          .job-details {
+            font-weight: bold;
+            margin: 8px 0;
+            color: #333;
+          }
+          .job-price {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #d2691e;
+            margin: 8px 0;
+          }
+          .job-description {
+            font-style: italic;
+            color: #666;
+            margin: 10px 0;
+          }
+          .total-section {
+            margin: 40px 0;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>Quote for ${firstProject.projectName}</h1>
+        </div>
+        
+        <p><strong>${firstProject.contactName}</strong>,</p>
+        <p>Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities.</p>
+        <p>Below, you'll find the detailed specifics of our proposal, including scope of work, asset descriptions, timelines, pricing, and next steps.</p>
+        
+        <div class="project-details">
+          <p><strong>Proposal Date:</strong> ${new Date().toLocaleDateString()}</p>
+          <p><strong>Prepared by:</strong> ${firstProject.projectManager === 'MEGAN' ? 'Megan' : 'Selena'}</p>
+          <p><strong>Order #:</strong> ${firstProject.orderNumber}</p>
+          <p><strong>Prepared for:</strong> ${firstProject.clientName}</p>
+          <p><strong>Contact:</strong> ${firstProject.contactName}</p>
+          <p><strong>Project:</strong> ${firstProject.projectName}</p>
+        </div>
+
+        ${jobSectionsHTML}
+        
+        ${totalSection}
+        
+        <div class="signature-section">
+          <h3>Next Steps</h3>
+          <p>We look forward to getting to work for you with our team to get these marketing assets created for you. Give us a call with any questions you have at 910-839-8510 or email us at ${firstProject.projectManager === 'MEGAN' ? 'megan@redearthmarketing.com' : 'selena@redearthmarketing.com'}.</p>
+          <p><strong>READY TO ORDER?</strong> Review and sign the SERVICE AGREEMENT here. Once received our team will get to work and provide updates as your project progresses towards completion.</p>
+        </div>
+      </body>
+      </html>
+    `;
   }
 
   /**
