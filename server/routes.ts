@@ -812,7 +812,7 @@ Professional ${jobType.toLowerCase()} services with high-quality deliverables an
           <title>Quote Document - ${project.orderNumber}</title>
           <style>
             body { 
-              font-family: 'Times New Roman', Times, serif; 
+              font-family: 'Avenir Next LT Pro', 'Avenir Next', 'Avenir', 'Helvetica Neue', Arial, sans-serif; 
               margin: 60px; 
               line-height: 1.8; 
               font-size: 12pt;
