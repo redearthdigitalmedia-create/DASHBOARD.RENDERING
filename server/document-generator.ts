@@ -50,6 +50,14 @@ export class DocumentGenerator {
   }
   
   /**
+   * Format currency without cents and with comma separators
+   */
+  private formatCurrency(amount: string | number): string {
+    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    return Math.round(numAmount).toLocaleString('en-US');
+  }
+  
+  /**
    * Generate and email a formal quote document PDF for all jobs in an order
    */
   async generateAndEmailQuoteDocument(project: Project, emailTo?: string): Promise<void> {
@@ -125,7 +133,7 @@ export class DocumentGenerator {
       }
       
       jobSections += `</p>\n`;
-      jobSections += `<p class="job-price">$${parseFloat(project.projectQuote || "0").toFixed(2)}</p>\n`;
+      jobSections += `<p class="job-price">$${this.formatCurrency(project.projectQuote || "0")}</p>\n`;
       jobSections += `<p class="job-description">[[Professional ${project.jobType.toLowerCase()} ${project.jobTypeOption?.toLowerCase()} description to be provided]]</p>\n`;
       jobSections += `</div>\n`;
       jobSections += `</div>\n\n`;
@@ -133,7 +141,7 @@ export class DocumentGenerator {
     
     // Add total section
     jobSections += `════════════════════════════════════════════════════════════════\n\n`;
-    jobSections += `PROJECT QUOTE: $${totalQuote.toFixed(2)}\n\n`;
+    jobSections += `PROJECT QUOTE: $${this.formatCurrency(totalQuote)}\n\n`;
     
     // Generate HTML directly for quotes with thumbnails
     return this.convertToHTMLWithThumbnails(firstProject, projects, totalQuote);
@@ -234,7 +242,7 @@ Project: ${project.projectName}
 Client: ${project.clientName}
 Contact: ${project.contactName}
 Manager: ${project.projectManager === 'SELENA' ? 'Selena' : 'Megan'}
-Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}` : 'TBD'}
+Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` : 'TBD'}
 
 [Service Agreement template content to be provided]
     `;
@@ -275,7 +283,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
       '[JOB TYPE 2]': '', // For multiple job types - to be enhanced
       '[Option]': project.jobTypeOption ? this.formatJobTypeOption(project.jobTypeOption) : '',
       '[detail]': project.jobTypeOptionDetail ? this.formatJobTypeOptionDetail(project.jobTypeOptionDetail) : '',
-      '[quote]': project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}` : '$0.00',
+      '[quote]': project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` : '$0',
       '[project details Job type 1]': project.projectDetails || '',
       '[project details job type 2]': '',
       '[project details Job type 3]': '',
@@ -421,7 +429,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
           <div class="job-content">
             <h3>${project.projectName} - JOB ${jobNumber}</h3>
             <p class="job-details">${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption)}${project.jobTypeOptionDetail ? ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption, project.jobTypeOptionDetail)}` : ''}</p>
-            <p class="job-price">$${parseFloat(project.projectQuote || "0").toFixed(2)}</p>
+            <p class="job-price">$${this.formatCurrency(project.projectQuote || "0")}</p>
             <p class="job-description">Professional ${project.jobType.toLowerCase()} ${project.jobTypeOption?.toLowerCase()} description to be provided.</p>
           </div>
         </div>
@@ -431,7 +439,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
     const totalSection = `
       <div class="total-section">
         <hr style="border: 2px solid hsl(211.5789, 51.3514%, 45%); margin: 30px 0;">
-        <h2 style="text-align: left; color: hsl(211.5789, 51.3514%, 45%); font-size: 18pt;">PROJECT QUOTE: $${totalQuote.toFixed(2)}</h2>
+        <h2 style="text-align: left; color: hsl(211.5789, 51.3514%, 45%); font-size: 18pt;">PROJECT QUOTE: $${this.formatCurrency(totalQuote)}</h2>
       </div>
     `;
 
