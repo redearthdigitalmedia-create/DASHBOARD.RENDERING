@@ -471,7 +471,7 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            opacity: 0.03;
+            opacity: 0.06;
             transform: rotate(90deg);
             transform-origin: center;
             z-index: -1;
@@ -583,7 +583,7 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
           <div class="logo-container">
             <img src="/attached_assets/REM Social Profile Image-01_1756234997125.png" alt="Red Earth Marketing" class="company-logo">
           </div>
-          <h1>Quote for ${firstProject.projectName}</h1>
+          <h1>RENDERING STUDIO QUICK QUOTE</h1>
         </div>
         
         <p>${firstProject.contactName},</p>
@@ -660,7 +660,7 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            opacity: 0.03;
+            opacity: 0.06;
             transform: rotate(90deg);
             transform-origin: center;
             z-index: -1;
