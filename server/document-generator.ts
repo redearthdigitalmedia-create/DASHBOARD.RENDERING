@@ -462,19 +462,21 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
           }
           body::before {
             content: '';
-            position: fixed;
+            position: absolute;
             top: 0;
             left: 0;
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
             background-image: url('/attached_assets/Everest50mSmoothA0.1_1756408297903.jpg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            background-attachment: fixed;
             opacity: 0.06;
             transform: rotate(90deg);
-            transform-origin: center;
+            transform-origin: center center;
             z-index: -1;
+            pointer-events: none;
           }
           h1, h2, h3 {
             color: hsl(211.5789, 51.3514%, 45%);
@@ -651,19 +653,21 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
           }
           body::before {
             content: '';
-            position: fixed;
+            position: absolute;
             top: 0;
             left: 0;
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
             background-image: url('/attached_assets/Everest50mSmoothA0.1_1756408297903.jpg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            background-attachment: fixed;
             opacity: 0.06;
             transform: rotate(90deg);
-            transform-origin: center;
+            transform-origin: center center;
             z-index: -1;
+            pointer-events: none;
           }
           h1, h2, h3 {
             color: hsl(211.5789, 51.3514%, 45%);
