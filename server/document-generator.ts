@@ -361,23 +361,6 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
    * Generate PDF from HTML content using puppeteer
    */
   public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
-    // For development environment, create a simple PDF placeholder
-    // In production, this would use a working Chrome installation
-    if (process.env.NODE_ENV === 'development') {
-      // Create a simple PDF-like content for testing
-      const pdfContent = `
-        PDF Document: ${filename}
-        Generated: ${new Date().toISOString()}
-        
-        Content Preview:
-        ${htmlContent.substring(0, 500)}...
-        
-        Note: This is a development placeholder. 
-        In production, this would be a properly formatted PDF.
-      `;
-      return Buffer.from(pdfContent, 'utf-8');
-    }
-    
     const browser = await puppeteer.launch({
       headless: true,
       args: [
