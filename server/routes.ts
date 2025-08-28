@@ -729,8 +729,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get all projects with same order number for complete order processing
-      const allProjects = await storage.getProjects();
-      const orderProjects = allProjects.filter(p => p.orderNumber === project.orderNumber);
+      const allProjects = await storage.getAllProjects();
+      const orderProjects = allProjects.filter((p: any) => p.orderNumber === project.orderNumber);
       
       // Generate document content
       let documentContent = `
