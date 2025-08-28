@@ -10,6 +10,10 @@ import { testExportRoutes } from "./routes/test-export";
 import { testNowRoutes } from "./routes/test-now";
 import { debugSheetsRoutes } from "./routes/debug-sheets";
 import { documentRoutes } from "./routes/document-routes";
+import { WebSocketServer, WebSocket } from "ws";
+
+// Global broadcast function for real-time updates
+let globalBroadcastUpdate: ((type: string, data: any) => void) | null = null;
 
 // Configure multer for file uploads
 const upload = multer({ 
@@ -240,6 +244,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         const projects = await storage.createMultipleProjects(baseProject, jobTypeEntries);
+        
+        // Broadcast new projects to all connected clients
+        if (globalBroadcastUpdate) {
+          globalBroadcastUpdate('projects_created', projects);
+        }
+        
         res.status(201).json(projects);
       } else {
         // Handle single project creation
@@ -256,6 +266,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         const project = await storage.createProject(validatedData);
+        
+        // Broadcast new project to all connected clients
+        if (globalBroadcastUpdate) {
+          globalBroadcastUpdate('project_created', project);
+        }
+        
         res.status(201).json(project);
       }
     } catch (error) {
@@ -288,6 +304,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const updatedProject = await storage.updateProject(req.params.id, projectData);
+      
+      // Broadcast project update to all connected clients
+      if (globalBroadcastUpdate) {
+        globalBroadcastUpdate('project_updated', updatedProject);
+      }
+      
       res.json(updatedProject);
     } catch (error) {
       console.error("Error updating project:", error);
@@ -307,6 +329,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       await storage.deleteProject(req.params.id);
+      
+      // Broadcast project deletion to all connected clients
+      if (globalBroadcastUpdate) {
+        globalBroadcastUpdate('project_deleted', { id: req.params.id });
+      }
+      
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting project:", error);
@@ -691,5 +719,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   documentRoutes(app);
 
   const httpServer = createServer(app);
+  
+  // Set up WebSocket server for real-time updates
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  wss.on('connection', (ws: WebSocket) => {
+    console.log('New WebSocket connection established');
+    
+    ws.on('close', () => {
+      console.log('WebSocket connection closed');
+    });
+    
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+    });
+  });
+  
+  // Function to broadcast updates to all connected clients
+  const broadcastUpdate = (type: string, data: any) => {
+    const message = JSON.stringify({ type, data, timestamp: new Date().toISOString() });
+    
+    wss.clients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(message);
+      }
+    });
+  };
+  
+  // Store broadcastUpdate function globally for use in routes
+  globalBroadcastUpdate = broadcastUpdate;
+  
   return httpServer;
 }

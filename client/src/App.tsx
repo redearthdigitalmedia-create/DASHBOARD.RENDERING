@@ -8,6 +8,7 @@ import Reports from "@/pages/reports";
 import ProjectForm from "@/pages/project-form";
 import ProjectList from "@/pages/project-list";
 import NotFound from "@/pages/not-found";
+import { useWebSocket } from "@/hooks/useWebSocket";
 
 function Router() {
   return (
@@ -23,6 +24,9 @@ function Router() {
 }
 
 function App() {
+  // Initialize WebSocket connection for real-time updates
+  useWebSocket();
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
