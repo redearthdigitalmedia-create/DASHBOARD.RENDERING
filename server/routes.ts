@@ -1,4 +1,6 @@
 import type { Express } from "express";
+import express from "express";
+import path from "path";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import * as XLSX from "xlsx";
@@ -197,6 +199,8 @@ async function processAlternativeFormat(altData: Record<string, any>[], res: any
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Serve attached assets statically for thumbnails
+  app.use('/attached_assets', express.static(path.join(process.cwd(), 'attached_assets')));
   // Get all projects
   app.get("/api/projects", async (req, res) => {
     try {
