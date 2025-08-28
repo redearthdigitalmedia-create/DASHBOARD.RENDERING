@@ -715,6 +715,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api", testNowRoutes);
   app.use("/api", debugSheetsRoutes);
   
+  // Send PDF quote directly to email
+  app.post("/api/send-pdf-quote/:id", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      const { emailTo } = req.body;
+      
+      if (!emailTo) {
+        return res.status(400).json({ success: false, message: "Email address required" });
+      }
+      
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ success: false, message: "Project not found" });
+      }
+
+      // Get the quote HTML content
+      const response = await fetch(`http://localhost:5000/api/pdf-preview/${projectId}`);
+      const htmlContent = await response.text();
+      
+      // Create simple PDF content (text version for email)
+      const pdfContent = `
+RED EARTH MARKETING - PROFESSIONAL QUOTE
+
+Order Number: ${project.orderNumber}
+Date: ${new Date().toLocaleDateString()}
+
+Client: ${project.clientName}
+Contact: ${project.contactName || 'N/A'}
+Project: ${project.projectName}
+
+Job Type: ${project.jobType}
+${project.jobTypeOption ? `Option: ${project.jobTypeOption}` : ''}
+${project.jobTypeOptionDetail ? `Detail: ${project.jobTypeOptionDetail}` : ''}
+Quote: $${project.projectQuote || '0.00'}
+
+Professional services with high-quality deliverables and client revisions included.
+
+Thank you for choosing Red Earth Marketing!
+
+---
+This quote is valid for 30 days from the date issued.
+Contact: 910-839-8510 or ${project.projectManager === 'SELENA' ? 'selena@redearthmarketing.com' : 'megan@redearthmarketing.com'}
+      `;
+      
+      const nodemailer = require('nodemailer');
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: process.env.GMAIL_USER,
+          pass: process.env.GMAIL_APP_PASSWORD,
+        },
+      });
+      
+      await transporter.sendMail({
+        from: process.env.GMAIL_USER,
+        to: emailTo,
+        subject: `Red Earth Marketing - Quote for ${project.projectName}`,
+        text: pdfContent,
+        html: htmlContent
+      });
+      
+      res.json({ 
+        success: true, 
+        message: `Professional quote document sent to ${emailTo}`,
+        orderNumber: project.orderNumber,
+        projectName: project.projectName
+      });
+      
+    } catch (error) {
+      console.error("Error sending PDF quote:", error);
+      res.status(500).json({ success: false, message: error.message });
+    }
+  });
+  
   // Document generation routes
   documentRoutes(app);
   

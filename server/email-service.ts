@@ -11,8 +11,16 @@ export class EmailService {
   private transporter: nodemailer.Transporter;
 
   constructor() {
-    // Configure email transporter (using environment variables)
-    this.transporter = nodemailer.createTransport({
+    // Use Gmail if credentials are available, otherwise fall back to SMTP
+    const useGmail = process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD;
+    
+    this.transporter = nodemailer.createTransport(useGmail ? {
+      service: 'gmail',
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD,
+      },
+    } : {
       host: process.env.SMTP_HOST || 'smtp.gmail.com',
       port: parseInt(process.env.SMTP_PORT || '587'),
       secure: false, // true for 465, false for other ports
@@ -24,26 +32,28 @@ export class EmailService {
   }
 
   /**
-   * Send quote document to project manager
+   * Send quote document to specified email or project manager
    */
-  async sendQuoteDocument(project: Project, pdfBuffer: Buffer): Promise<void> {
-    const managerEmail = this.getManagerEmail(project.projectManager);
+  async sendQuoteDocument(project: Project, pdfBuffer: Buffer, emailTo?: string): Promise<void> {
+    const targetEmail = emailTo || this.getManagerEmail(project.projectManager);
     const attachment: EmailAttachment = {
       filename: `Quote_${project.projectName}_${project.orderNumber || project.id}.pdf`,
       content: pdfBuffer,
       contentType: 'application/pdf'
     };
 
+    const fromEmail = process.env.GMAIL_USER || process.env.SMTP_USER || 'noreply@redearthmarketing.com';
+    
     const mailOptions = {
-      from: process.env.SMTP_FROM || 'noreply@redearthmarketing.com',
-      to: managerEmail,
-      subject: `New Quote Document - ${project.projectName} (${project.clientName})`,
+      from: fromEmail,
+      to: targetEmail,
+      subject: `Red Earth Marketing - Quote Document: ${project.projectName}`,
       html: this.generateQuoteEmailTemplate(project),
       attachments: [attachment]
     };
 
     await this.transporter.sendMail(mailOptions);
-    console.log(`Quote document emailed to ${managerEmail} for project ${project.projectName}`);
+    console.log(`Quote document emailed to ${targetEmail} for project ${project.projectName}`);
   }
 
   /**

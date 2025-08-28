@@ -137,7 +137,7 @@ export function documentRoutes(app: Express): void {
   app.post("/api/projects/:id/generate-documents", async (req, res) => {
     try {
       const projectId = req.params.id;
-      const { prepareFormalQuote, prepareServiceAgreement } = req.body;
+      const { prepareFormalQuote, prepareServiceAgreement, emailTo } = req.body;
       
       const project = await storage.getProject(projectId);
       
@@ -151,8 +151,8 @@ export function documentRoutes(app: Express): void {
       const results = [];
       
       if (prepareFormalQuote) {
-        await documentGenerator.generateAndEmailQuoteDocument(project);
-        results.push("Quote document generated and emailed");
+        await documentGenerator.generateAndEmailQuoteDocument(project, emailTo);
+        results.push(`Quote document generated and emailed to ${emailTo || 'project manager'}`);
       }
       
       if (prepareServiceAgreement) {

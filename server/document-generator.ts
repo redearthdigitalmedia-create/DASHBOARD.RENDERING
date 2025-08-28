@@ -52,10 +52,10 @@ export class DocumentGenerator {
   /**
    * Generate and email a formal quote document PDF for all jobs in an order
    */
-  async generateAndEmailQuoteDocument(project: Project): Promise<void> {
+  async generateAndEmailQuoteDocument(project: Project, emailTo?: string): Promise<void> {
     const htmlContent = await this.generateQuoteDocumentForOrder(project);
     const pdfBuffer = await this.generatePDF(htmlContent, `Quote_${project.orderNumber || project.id}`);
-    await this.emailService.sendQuoteDocument(project, pdfBuffer);
+    await this.emailService.sendQuoteDocument(project, pdfBuffer, emailTo);
   }
 
   /**
