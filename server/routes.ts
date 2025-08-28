@@ -732,84 +732,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allProjects = await storage.getAllProjects();
       const orderProjects = allProjects.filter((p: any) => p.orderNumber === project.orderNumber);
       
-      // Generate document content
-      let documentContent = `
-        <html>
-        <head>
-          <title>Quote Document - ${project.orderNumber}</title>
-          <style>
-            body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
-            .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
-            .section { margin-bottom: 25px; }
-            .job-item { background: #f9f9f9; padding: 15px; margin: 10px 0; border-left: 4px solid #0066cc; }
-            .total { font-size: 18px; font-weight: bold; text-align: right; padding: 15px; background: #e6f3ff; }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <h1>RED EARTH MARKETING</h1>
-            <h2>FORMAL QUOTE</h2>
-            <p>Order Number: <strong>${project.orderNumber}</strong></p>
-            <p>Date: ${new Date().toLocaleDateString()}</p>
-          </div>
-          
-          <div class="section">
-            <h3>CLIENT INFORMATION</h3>
-            <p><strong>Client:</strong> ${project.clientName}</p>
-            <p><strong>Contact:</strong> ${project.contactName || 'N/A'}</p>
-          </div>
-          
-          <div class="section">
-            <h3>PROJECT DETAILS</h3>
-            <p><strong>Project Name:</strong> ${project.projectName}</p>
-          </div>
-          
-          <div class="section">
-            <h3>SERVICES REQUESTED</h3>`;
+      // Use your professional Red Earth Marketing template format
+      let template = `[Name,]
+
+Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities. With over two decades of experience, Red Earth has been involved in the creation and oversight of the strategy, leadership, and direct success of some of the best master-planned, private club and new home communities in North America and the Caribbean.
+
+With a team of North Carolina based, experienced professionals dedicated to understanding your unique needs, we craft tailored solutions that align with your vision and objectives to sell more homes and communities quicker. 
+
+Below, you'll find the detailed specifics of our proposal, including scope of work, asset descriptions, timelines, pricing, and next steps. Should you have any questions or require further customization, please don't hesitate to contact us.
+
+Proposal Date [Date]            Prepared by [Manager name]              Order # [Order #]
+
+Prepared for [Client Name]                      [Contact Name]  
+[Project Name]
+
+[JOB_SECTION]
+
+Next Steps – We look forward to getting to work for you with our team to get these marketing assets created for you. Give us a call with any questions you have at 910-839-8510 or email us at [manger email address.]
+
+READY TO ORDER? Review and sign the Service Agreement here. Once received our team will get to work and provide updates as your project progresses towards completion.`;
       
+      // Template field mappings
+      const currentDate = new Date().toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long', 
+        day: 'numeric'
+      });
+      
+      const managerName = project.projectManager === 'SELENA' ? 'Selena' : 'Megan';
+      const managerEmail = project.projectManager === 'SELENA' ? 'selena@redearthmarketing.com' : 'megan@redearthmarketing.com';
+      
+      // Replace template placeholders
+      template = template.replace(/\[Name,\]/g, `${project.contactName || project.clientName},`);
+      template = template.replace(/\[Date\]/g, currentDate);
+      template = template.replace(/\[Manager name\]/g, managerName);
+      template = template.replace(/\[Order #\]/g, project.orderNumber);
+      template = template.replace(/\[Client Name\]/g, project.clientName);
+      template = template.replace(/\[Contact Name\]/g, project.contactName || '');
+      template = template.replace(/\[Project Name\]/g, project.projectName);
+      template = template.replace(/\[manger email address\]/g, managerEmail);
+      
+      // Process multiple jobs in the order
+      let jobSection = '';
       let totalQuote = 0;
+      
       orderProjects.forEach((proj, index) => {
         const quote = parseFloat(proj.projectQuote?.toString() || '0');
         totalQuote += quote;
         
-        documentContent += `
-            <div class="job-item">
-              <strong>Job ${index + 1}:</strong> ${proj.jobType}
-              ${proj.jobTypeOption ? ` - ${proj.jobTypeOption}` : ''}
-              ${proj.jobTypeOptionDetail ? ` - ${proj.jobTypeOptionDetail}` : ''}
-              <br>
-              <strong>Quote:</strong> $${quote.toFixed(2)}
-            </div>`;
+        const jobType = proj.jobType === 'RENDERINGS' ? 'Renderings' : 
+                       proj.jobType === 'FLOORPLANS' ? 'Floor Plans' :
+                       proj.jobType === 'SITE_PLANS' ? 'Site Plans' :
+                       proj.jobType === 'VIRTUAL_STAGING' ? 'Virtual Staging' : proj.jobType;
+        
+        jobSection += `
+${proj.projectName}
+${jobType}${proj.jobTypeOption ? ` – ${proj.jobTypeOption}` : ''}${proj.jobTypeOptionDetail ? ` – ${proj.jobTypeOptionDetail}` : ''}                              $${quote.toFixed(2)}
+Professional ${jobType.toLowerCase()} services with high-quality deliverables and client revisions included.
+
+`;
       });
       
-      documentContent += `
-          </div>
-          
-          <div class="total">
-            TOTAL PROJECT QUOTE: $${totalQuote.toFixed(2)}
-          </div>
-          
-          <div class="section">
-            <h3>TERMS & CONDITIONS</h3>
-            <ul>
-              <li>50% deposit required to begin work</li>
-              <li>Final payment due upon delivery</li>
-              <li>Revisions included: 2 rounds</li>
-              <li>Delivery timeframe: 5-7 business days</li>
-            </ul>
-          </div>
-          
-          <div class="section">
-            <h3>CONTACT INFORMATION</h3>
-            <p><strong>Red Earth Marketing</strong><br>
-            Phone: (555) 123-4567<br>
-            Email: projects@redearthmarketing.com</p>
-          </div>
-          
-          <p style="text-align: center; margin-top: 40px; color: #666;">
-            Thank you for choosing our rendering services!<br>
-            <em>This quote is valid for 30 days from the date issued.</em>
-          </p>
+      // Replace the job section with actual jobs
+      template = template.replace(/\[JOB_SECTION\]/g, jobSection.trim());
+      
+      // Clean up any remaining placeholders
+      template = template.replace(/\[project details Job type \d+\]/g, '');
+      template = template.replace(/\[\[\[SERVICE AGREEMENT\]\]\]/g, 'Service Agreement Document');
+      
+      // Add total if multiple projects
+      if (orderProjects.length > 1) {
+        template += `\n\nTOTAL PROJECT QUOTE: $${totalQuote.toFixed(2)}`;
+      }
+      
+      // Convert to HTML with professional styling
+      const documentContent = `
+        <html>
+        <head>
+          <title>Quote Document - ${project.orderNumber}</title>
+          <style>
+            body { 
+              font-family: 'Times New Roman', Times, serif; 
+              margin: 60px; 
+              line-height: 1.8; 
+              font-size: 12pt;
+              color: #333;
+            }
+            .template-content {
+              white-space: pre-wrap;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="template-content">${template}</div>
         </body>
         </html>`;
       
