@@ -811,8 +811,8 @@ READY TO ORDER? Review and sign the Service Agreement here. Once received our te
         `;
       });
       
-      // Replace the job section with actual jobs
-      template = template.replace(/\[JOB_SECTION\]/g, jobSection.trim());
+      // Replace the job section with actual jobs (convert from plain text to HTML)
+      template = template.replace(/\[JOB_SECTION\]/g, `</div><div class="jobs-section">${jobSection.trim()}</div><div class="template-content">`);
       
       // Clean up any remaining placeholders
       template = template.replace(/\[project details Job type \d+\]/g, '');
@@ -933,8 +933,8 @@ READY TO ORDER? Review and sign the Service Agreement here. Once received our te
         </head>
         <body>
           <div class="header-logo">
-            <img src="/attached_assets/REM Social Profile Image-01_1756234997125.png" alt="Red Earth Marketing Logo">
             <div class="company-name">RED EARTH MARKETING</div>
+            <div style="font-size: 16pt; color: #D2691E; margin: 10px 0;">Leaders in New Home Community Marketing</div>
           </div>
           
           <div class="template-content">${template}</div>
