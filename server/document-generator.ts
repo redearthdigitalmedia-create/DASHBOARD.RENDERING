@@ -472,7 +472,7 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
             background-position: center;
             background-repeat: no-repeat;
             background-attachment: fixed;
-            opacity: 0.06;
+            opacity: 0.15;
             transform: rotate(90deg);
             transform-origin: center center;
             z-index: -1;
@@ -663,7 +663,7 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
             background-position: center;
             background-repeat: no-repeat;
             background-attachment: fixed;
-            opacity: 0.06;
+            opacity: 0.15;
             transform: rotate(90deg);
             transform-origin: center center;
             z-index: -1;
