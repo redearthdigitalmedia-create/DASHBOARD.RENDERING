@@ -77,6 +77,39 @@ export function documentRoutes(app: Express): void {
     }
   });
 
+  // View formatted quote in browser (for printing to PDF)
+  app.get("/api/projects/:id/view-quote", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return res.status(404).send(`
+          <html><body>
+            <h1>Project Not Found</h1>
+            <p>The project you're looking for could not be found.</p>
+          </body></html>
+        `);
+      }
+
+      // Generate HTML content for all jobs in the order
+      const htmlContent = await documentGenerator.generateQuoteDocumentForOrder(project);
+      
+      // Send HTML content directly for browser viewing
+      res.setHeader('Content-Type', 'text/html');
+      res.send(htmlContent);
+      
+    } catch (error) {
+      console.error("Error generating view quote:", error);
+      res.status(500).send(`
+        <html><body>
+          <h1>Error Generating Quote</h1>
+          <p>There was an error generating the quote: ${error instanceof Error ? error.message : 'Unknown error'}</p>
+        </body></html>
+      `);
+    }
+  });
+
   // Generate and email quote document
   app.post("/api/projects/:id/generate-quote", async (req, res) => {
     try {
