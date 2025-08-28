@@ -102,46 +102,9 @@ export class DocumentGenerator {
     if (projects.length === 0) return '';
     
     const firstProject = projects[0]; // Use first project for common info
-    const template = this.loadTemplate('quote-template.txt');
     
     // Calculate total for all jobs in the order
     const totalQuote = projects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
-    
-    // Common fields mapping
-    const commonMapping = this.mapProjectToTemplate(firstProject);
-    let document = template;
-    
-    // Replace common single bracket fields
-    for (const [placeholder, value] of Object.entries(commonMapping)) {
-      document = document.replaceAll(placeholder, value);
-    }
-    
-    // Build job sections for each project
-    let jobSections = '';
-    projects.forEach((project, index) => {
-      const jobNumber = index + 1;
-      const thumbnailPath = this.getThumbnailForJobType(project.jobType, project.jobTypeOption);
-      
-      jobSections += `\n<div class="job-section">\n`;
-      jobSections += `<img src="${thumbnailPath}" alt="${project.jobType} thumbnail" class="job-thumbnail left-aligned">\n`;
-      jobSections += `<div class="job-content">\n`;
-      jobSections += `<h3>${project.projectName} - JOB ${jobNumber}</h3>\n`;
-      jobSections += `<p class="job-details">${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption)}`;
-      
-      if (project.jobTypeOptionDetail) {
-        jobSections += ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption, project.jobTypeOptionDetail)}`;
-      }
-      
-      jobSections += `</p>\n`;
-      jobSections += `<p class="job-price">$${this.formatCurrency(project.projectQuote || "0")}</p>\n`;
-      jobSections += `<p class="job-description">[[Professional ${project.jobType.toLowerCase()} ${project.jobTypeOption?.toLowerCase()} description to be provided]]</p>\n`;
-      jobSections += `</div>\n`;
-      jobSections += `</div>\n\n`;
-    });
-    
-    // Add total section
-    jobSections += `════════════════════════════════════════════════════════════════\n\n`;
-    jobSections += `PROJECT QUOTE: $${this.formatCurrency(totalQuote)}\n\n`;
     
     // Generate HTML directly for quotes with thumbnails
     return this.convertToHTMLWithThumbnails(firstProject, projects, totalQuote);
@@ -209,24 +172,8 @@ export class DocumentGenerator {
    * Generate a formal quote document HTML for a project
    */
   private generateQuoteDocument(project: Project): string {
-    const template = this.loadTemplate('quote-template.txt');
-    const mappedFields = this.mapProjectToTemplate(project);
-    
-    let document = template;
-    
-    // Replace single bracket fields [field]
-    Object.entries(mappedFields).forEach(([placeholder, value]) => {
-      document = document.replace(new RegExp(`\\${placeholder}`, 'g'), value);
-    });
-    
-    // Process double bracket fields [[description]]
-    document = this.processJobTypeDescriptions(document, project);
-    
-    // Process triple bracket fields [[[SERVICE AGREEMENT]]]
-    document = this.processDocumentLinks(document, project);
-    
-    // Convert plain text to HTML format
-    return this.convertToHTML(document, 'Quote Document');
+    // Generate HTML directly for single project quote
+    return this.convertToHTMLWithThumbnails(project, [project], parseFloat(project.projectQuote || "0"));
   }
 
   /**
