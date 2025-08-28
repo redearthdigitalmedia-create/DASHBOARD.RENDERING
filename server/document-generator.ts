@@ -549,7 +549,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
           <h1>Quote for ${firstProject.projectName}</h1>
         </div>
         
-        <p><strong>${firstProject.contactName}</strong>,</p>
+        <p>${firstProject.contactName},</p>
         <p>Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities. With over two decades of experience, Red Earth has been involved in the creation and oversight of the strategy, leadership, and direct success of some of the best master-planned, private club and new home communities in North America and the Caribbean.</p>
         <p>With a team of North Carolina based, experienced professionals dedicated to understanding your unique needs, we craft tailored solutions that align with your vision and objectives to sell more homes and communities quicker.</p>
         <p>Below, you'll find the detailed specifics of our proposal, including scope of work, asset descriptions, timelines, pricing, and next steps. Should you have any questions or require further customization, please don't hesitate to contact us.</p>
