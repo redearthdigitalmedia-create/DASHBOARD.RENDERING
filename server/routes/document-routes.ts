@@ -6,6 +6,43 @@ const documentGenerator = new DocumentGenerator();
 
 export function documentRoutes(app: Express): void {
   
+  // Preview endpoint - Generate document content as text (no PDF, no email)
+  app.get("/api/projects/:id/preview-quote", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Project not found" 
+        });
+      }
+
+      // Generate document content for all jobs in the order
+      const htmlContent = await documentGenerator.generateQuoteDocumentForOrder(project);
+      
+      // Strip HTML tags and return plain text for easy reading
+      const plainText = htmlContent.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+      
+      res.json({ 
+        success: true,
+        orderNumber: project.orderNumber,
+        projectName: project.projectName,
+        documentContent: plainText,
+        htmlContent: htmlContent
+      });
+      
+    } catch (error) {
+      console.error("Error generating preview quote:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to generate quote preview",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Test endpoint - Generate and download quote document (no email)
   app.get("/api/projects/:id/test-quote", async (req, res) => {
     try {
