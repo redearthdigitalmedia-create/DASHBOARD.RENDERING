@@ -424,7 +424,7 @@ export default function Reports() {
       {/* Revenue Goal vs Actual Chart Section */}
       <div className="mb-8">
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Revenue Analytics</h2>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
           {/* Monthly Goal vs Actual Chart */}
           <Card>
@@ -519,6 +519,81 @@ export default function Reports() {
                     />
                   </PieChart>
                 </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Monthly Goals Thermometer */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Activity className="h-5 w-5 mr-2 text-red-600" />
+                {currentMonthName.toUpperCase()} GOALS
+              </CardTitle>
+              <CardDescription>
+                Monthly revenue target vs current progress
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="h-80 w-full flex flex-col items-center justify-center">
+                {/* Thermometer Visual */}
+                <div className="relative">
+                  {/* Thermometer Container */}
+                  <div className="w-16 h-60 bg-gray-200 rounded-full relative border-4 border-gray-300 shadow-lg">
+                    {/* Goal markings */}
+                    <div className="absolute right-full mr-2 top-0 text-xs text-gray-600 font-medium">
+                      ${currentMonth === 7 ? '30K' : '35K'}
+                    </div>
+                    <div className="absolute right-full mr-2 top-1/2 -translate-y-1/2 text-xs text-gray-600">
+                      ${currentMonth === 7 ? '15K' : '17.5K'}
+                    </div>
+                    <div className="absolute right-full mr-2 bottom-0 text-xs text-gray-600">
+                      $0
+                    </div>
+                    
+                    {/* Thermometer Fill */}
+                    <div 
+                      className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-red-600 via-orange-500 to-green-500 rounded-full transition-all duration-1000 ease-out"
+                      style={{ 
+                        height: `${Math.min((currentMonth === 7 ? 24541 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%` 
+                      }}
+                    ></div>
+                    
+                    {/* Current level indicator */}
+                    <div 
+                      className="absolute left-full ml-2 w-0 h-0 border-l-4 border-r-4 border-b-4 border-l-transparent border-r-transparent border-b-gray-700"
+                      style={{ 
+                        bottom: `${Math.min((currentMonth === 7 ? 24541 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%`,
+                        transform: 'translateY(50%)'
+                      }}
+                    ></div>
+                    <div 
+                      className="absolute left-full ml-6 text-sm font-bold text-gray-700 whitespace-nowrap"
+                      style={{ 
+                        bottom: `${Math.min((currentMonth === 7 ? 24541 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%`,
+                        transform: 'translateY(50%)'
+                      }}
+                    >
+                      {formatCurrency(currentMonth === 7 ? 24541 : mtdRevenue)}
+                    </div>
+                  </div>
+                  
+                  {/* Thermometer bulb */}
+                  <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-12 h-12 bg-red-600 rounded-full border-4 border-gray-300 shadow-lg"></div>
+                </div>
+                
+                {/* Progress Information */}
+                <div className="mt-6 text-center space-y-2">
+                  <div className="text-lg font-bold text-gray-900">
+                    {Math.round((currentMonth === 7 ? 24541 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100)}% Complete
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    Goal: {formatCurrency(currentMonth === 7 ? 30000 : 35000)}
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    Remaining: {formatCurrency((currentMonth === 7 ? 30000 : 35000) - (currentMonth === 7 ? 24541 : mtdRevenue))}
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>
