@@ -1,8 +1,13 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import puppeteer from 'puppeteer';
 import type { Project } from '@shared/schema';
 import { EmailService } from './email-service';
+
+// ES module __dirname equivalent
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Template field mapping for single bracket fields [field]
 interface TemplateFieldMapping {
@@ -65,10 +70,125 @@ export class DocumentGenerator {
   /**
    * Generate quote document for all jobs in an order
    */
-  private async generateQuoteDocumentForOrder(project: Project): Promise<string> {
-    // This would normally fetch all projects with the same orderNumber from the database
-    // For now, using the single project approach but structure is ready for multiple jobs
-    return this.generateQuoteDocument(project);
+  public async generateQuoteDocumentForOrder(project: Project): Promise<string> {
+    // Import storage to fetch all projects with the same order number
+    const { storage } = await import('./storage');
+    
+    // If no order number, just process single project
+    if (!project.orderNumber) {
+      return this.generateQuoteDocument(project);
+    }
+    
+    // Fetch all projects with the same order number
+    const allProjects = await storage.getAllProjects();
+    const orderProjects = allProjects.filter(p => p.orderNumber === project.orderNumber);
+    
+    // Generate document with all jobs in the order
+    return this.generateQuoteDocumentForMultipleJobs(orderProjects);
+  }
+
+  /**
+   * Generate a formal quote document HTML for multiple jobs in an order
+   */
+  private generateQuoteDocumentForMultipleJobs(projects: Project[]): string {
+    if (projects.length === 0) return '';
+    
+    const firstProject = projects[0]; // Use first project for common info
+    const template = this.loadTemplate('quote-template.txt');
+    
+    // Calculate total for all jobs in the order
+    const totalQuote = projects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+    
+    // Common fields mapping
+    const commonMapping = this.mapProjectToTemplate(firstProject);
+    let document = template;
+    
+    // Replace common single bracket fields
+    for (const [placeholder, value] of Object.entries(commonMapping)) {
+      document = document.replaceAll(placeholder, value);
+    }
+    
+    // Build job sections for each project
+    let jobSections = '';
+    projects.forEach((project, index) => {
+      const jobNumber = index + 1;
+      jobSections += `\n${project.projectName} - JOB ${jobNumber}\n`;
+      jobSections += `${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption)}`;
+      
+      if (project.jobTypeOptionDetail) {
+        jobSections += ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption, project.jobTypeOptionDetail)}`;
+      }
+      
+      jobSections += `\t\t\t\t$${parseFloat(project.projectQuote || "0").toFixed(2)}\n\n`;
+      jobSections += `[[Professional ${project.jobType.toLowerCase()} ${project.jobTypeOption?.toLowerCase()} description to be provided]]\n\n`;
+    });
+    
+    // Add total section
+    jobSections += `════════════════════════════════════════════════════════════════\n\n`;
+    jobSections += `TOTAL ORDER VALUE: $${totalQuote.toFixed(2)}\n\n`;
+    
+    // Replace job sections in the template
+    document = document.replace(/\[Project Name\][\s\S]*?Next Steps/s, jobSections + 'Next Steps');
+    
+    return this.convertToHTML(document, `Quote for ${firstProject.projectName}`);
+  }
+
+  /**
+   * Format job type for display
+   */
+  private formatJobType(jobType: string): string {
+    const mapping: Record<string, string> = {
+      'RENDERINGS': 'Renderings',
+      'FLOORPLANS': 'Floor Plans',
+      'SITE_PLANS': 'Site Plans',
+      'VIRTUAL_STAGING': 'Virtual Staging'
+    };
+    return mapping[jobType] || jobType;
+  }
+
+  /**
+   * Format job type option for display
+   */
+  private formatJobTypeOption(jobType: string, option?: string): string {
+    if (!option) return '';
+    
+    const mappings: Record<string, Record<string, string>> = {
+      'RENDERINGS': {
+        'EXTERIOR': 'Exterior',
+        'INTERIOR': 'Interior',
+        'ANIMATION': 'Animation'
+      },
+      'FLOORPLANS': {
+        'BLACK_AND_WHITE': 'Black and White',
+        'COLORED': 'Colored',
+        'DOLLHOUSE': 'Dollhouse'
+      },
+      'SITE_PLANS': {
+        'SITE_PLAN_JPG': 'Site Plan JPG',
+        'WITH_INTERACTIVE_MAP': 'With Interactive Map'
+      },
+      'VIRTUAL_STAGING': {
+        'ONE_IMAGE': 'One Image',
+        'TWO_IMAGES': 'Two Images',
+        'THREE_IMAGES': 'Three Images',
+        'FOUR_IMAGES': 'Four Images',
+        'FIVE_IMAGES': 'Five Images',
+        'SIX_OR_MORE_IMAGES': 'Six or More Images'
+      }
+    };
+    
+    return mappings[jobType]?.[option] || option;
+  }
+
+  /**
+   * Format job type option detail for display
+   */
+  private formatJobTypeOptionDetail(jobType: string, option?: string, detail?: string): string {
+    if (!detail) return '';
+    
+    // This can be expanded with specific formatting for each job type/option combination
+    const formatted = detail.replace(/_/g, ' ').toLowerCase();
+    return formatted.replace(/\b\w/g, l => l.toUpperCase());
   }
 
   /**
@@ -240,10 +360,35 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
   /**
    * Generate PDF from HTML content using puppeteer
    */
-  private async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
+  public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
+    // For development environment, create a simple PDF placeholder
+    // In production, this would use a working Chrome installation
+    if (process.env.NODE_ENV === 'development') {
+      // Create a simple PDF-like content for testing
+      const pdfContent = `
+        PDF Document: ${filename}
+        Generated: ${new Date().toISOString()}
+        
+        Content Preview:
+        ${htmlContent.substring(0, 500)}...
+        
+        Note: This is a development placeholder. 
+        In production, this would be a properly formatted PDF.
+      `;
+      return Buffer.from(pdfContent, 'utf-8');
+    }
+    
     const browser = await puppeteer.launch({
       headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
+      args: [
+        '--no-sandbox', 
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-accelerated-2d-canvas',
+        '--no-first-run',
+        '--no-zygote',
+        '--disable-gpu'
+      ]
     });
 
     try {

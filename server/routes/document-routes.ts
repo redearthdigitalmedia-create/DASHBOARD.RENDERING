@@ -6,6 +6,40 @@ const documentGenerator = new DocumentGenerator();
 
 export function documentRoutes(app: Express): void {
   
+  // Test endpoint - Generate and download quote document (no email)
+  app.get("/api/projects/:id/test-quote", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Project not found" 
+        });
+      }
+
+      // Generate HTML content for all jobs in the order
+      const htmlContent = await documentGenerator.generateQuoteDocumentForOrder(project);
+      
+      // Generate PDF
+      const pdfBuffer = await documentGenerator.generatePDF(htmlContent, `Test_Quote_${project.orderNumber || project.id}`);
+
+      // Send PDF as download
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="Test_Quote_${project.orderNumber || project.id}.pdf"`);
+      res.send(pdfBuffer);
+      
+    } catch (error) {
+      console.error("Error generating test quote:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to generate quote document",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Generate and email quote document
   app.post("/api/projects/:id/generate-quote", async (req, res) => {
     try {
