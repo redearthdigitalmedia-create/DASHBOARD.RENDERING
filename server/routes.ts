@@ -717,6 +717,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Document generation routes
   documentRoutes(app);
+  
+  // Simple PDF preview endpoint
+  app.get("/api/pdf-preview/:id", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return res.status(404).json({ success: false, message: "Project not found" });
+      }
+
+      // Get all projects with same order number for complete order processing
+      const allProjects = await storage.getProjects();
+      const orderProjects = allProjects.filter(p => p.orderNumber === project.orderNumber);
+      
+      // Generate document content
+      let documentContent = `
+        <html>
+        <head>
+          <title>Quote Document - ${project.orderNumber}</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+            .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
+            .section { margin-bottom: 25px; }
+            .job-item { background: #f9f9f9; padding: 15px; margin: 10px 0; border-left: 4px solid #0066cc; }
+            .total { font-size: 18px; font-weight: bold; text-align: right; padding: 15px; background: #e6f3ff; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>RED EARTH MARKETING</h1>
+            <h2>FORMAL QUOTE</h2>
+            <p>Order Number: <strong>${project.orderNumber}</strong></p>
+            <p>Date: ${new Date().toLocaleDateString()}</p>
+          </div>
+          
+          <div class="section">
+            <h3>CLIENT INFORMATION</h3>
+            <p><strong>Client:</strong> ${project.clientName}</p>
+            <p><strong>Contact:</strong> ${project.contactName || 'N/A'}</p>
+          </div>
+          
+          <div class="section">
+            <h3>PROJECT DETAILS</h3>
+            <p><strong>Project Name:</strong> ${project.projectName}</p>
+          </div>
+          
+          <div class="section">
+            <h3>SERVICES REQUESTED</h3>`;
+      
+      let totalQuote = 0;
+      orderProjects.forEach((proj, index) => {
+        const quote = parseFloat(proj.projectQuote?.toString() || '0');
+        totalQuote += quote;
+        
+        documentContent += `
+            <div class="job-item">
+              <strong>Job ${index + 1}:</strong> ${proj.jobType}
+              ${proj.jobTypeOption ? ` - ${proj.jobTypeOption}` : ''}
+              ${proj.jobTypeOptionDetail ? ` - ${proj.jobTypeOptionDetail}` : ''}
+              <br>
+              <strong>Quote:</strong> $${quote.toFixed(2)}
+            </div>`;
+      });
+      
+      documentContent += `
+          </div>
+          
+          <div class="total">
+            TOTAL PROJECT QUOTE: $${totalQuote.toFixed(2)}
+          </div>
+          
+          <div class="section">
+            <h3>TERMS & CONDITIONS</h3>
+            <ul>
+              <li>50% deposit required to begin work</li>
+              <li>Final payment due upon delivery</li>
+              <li>Revisions included: 2 rounds</li>
+              <li>Delivery timeframe: 5-7 business days</li>
+            </ul>
+          </div>
+          
+          <div class="section">
+            <h3>CONTACT INFORMATION</h3>
+            <p><strong>Red Earth Marketing</strong><br>
+            Phone: (555) 123-4567<br>
+            Email: projects@redearthmarketing.com</p>
+          </div>
+          
+          <p style="text-align: center; margin-top: 40px; color: #666;">
+            Thank you for choosing our rendering services!<br>
+            <em>This quote is valid for 30 days from the date issued.</em>
+          </p>
+        </body>
+        </html>`;
+      
+      res.setHeader('Content-Type', 'text/html');
+      res.send(documentContent);
+      
+    } catch (error) {
+      console.error("Error generating PDF preview:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to generate PDF preview" 
+      });
+    }
+  });
 
   const httpServer = createServer(app);
   
