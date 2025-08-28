@@ -133,7 +133,7 @@ export class DocumentGenerator {
     
     // Add total section
     jobSections += `════════════════════════════════════════════════════════════════\n\n`;
-    jobSections += `TOTAL ORDER VALUE: $${totalQuote.toFixed(2)}\n\n`;
+    jobSections += `PROJECT QUOTE: $${totalQuote.toFixed(2)}\n\n`;
     
     // Generate HTML directly for quotes with thumbnails
     return this.convertToHTMLWithThumbnails(firstProject, projects, totalQuote);
@@ -430,8 +430,8 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
 
     const totalSection = `
       <div class="total-section">
-        <hr style="border: 2px solid #d2691e; margin: 30px 0;">
-        <h2 style="text-align: center; color: #d2691e; font-size: 18pt;">TOTAL ORDER VALUE: $${totalQuote.toFixed(2)}</h2>
+        <hr style="border: 2px solid hsl(211.5789, 51.3514%, 45%); margin: 30px 0;">
+        <h2 style="text-align: left; color: hsl(211.5789, 51.3514%, 45%); font-size: 18pt;">PROJECT QUOTE: $${totalQuote.toFixed(2)}</h2>
       </div>
     `;
 
@@ -452,13 +452,14 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
             padding: 20px;
           }
           h1, h2, h3 {
-            color: #d2691e;
+            color: hsl(211.5789, 51.3514%, 45%);
             margin-top: 30px;
             margin-bottom: 15px;
           }
           h1 {
-            border-bottom: 2px solid #d2691e;
+            border-bottom: 2px solid hsl(211.5789, 51.3514%, 45%);
             padding-bottom: 10px;
+            text-align: left;
           }
           p {
             margin-bottom: 12px;
@@ -470,7 +471,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
           .project-details {
             background-color: #f8f9fa;
             padding: 20px;
-            border-left: 4px solid #d2691e;
+            border-left: 4px solid hsl(211.5789, 51.3514%, 45%);
             margin: 20px 0;
           }
           .signature-section {
@@ -485,7 +486,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
             padding: 20px;
             background-color: #f8f9fa;
             border-radius: 8px;
-            border-left: 4px solid #d2691e;
+            border-left: 4px solid hsl(211.5789, 51.3514%, 45%);
           }
           .job-thumbnail.left-aligned {
             width: 200px;
@@ -501,7 +502,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
           }
           .job-content h3 {
             margin: 0 0 10px 0;
-            color: #d2691e;
+            color: hsl(211.5789, 51.3514%, 45%);
             font-size: 16pt;
           }
           .job-details {
@@ -512,7 +513,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
           .job-price {
             font-size: 14pt;
             font-weight: bold;
-            color: #d2691e;
+            color: hsl(211.5789, 51.3514%, 45%);
             margin: 8px 0;
           }
           .job-description {
@@ -611,13 +612,14 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
             padding: 20px;
           }
           h1, h2, h3 {
-            color: #d2691e;
+            color: hsl(211.5789, 51.3514%, 45%);
             margin-top: 30px;
             margin-bottom: 15px;
           }
           h1 {
-            border-bottom: 2px solid #d2691e;
+            border-bottom: 2px solid hsl(211.5789, 51.3514%, 45%);
             padding-bottom: 10px;
+            text-align: left;
           }
           p {
             margin-bottom: 12px;
@@ -629,7 +631,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
           .project-details {
             background-color: #f8f9fa;
             padding: 20px;
-            border-left: 4px solid #d2691e;
+            border-left: 4px solid hsl(211.5789, 51.3514%, 45%);
             margin: 20px 0;
           }
           .signature-section {
@@ -644,7 +646,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
             padding: 20px;
             background-color: #f8f9fa;
             border-radius: 8px;
-            border-left: 4px solid #d2691e;
+            border-left: 4px solid hsl(211.5789, 51.3514%, 45%);
           }
           .job-thumbnail.left-aligned {
             width: 200px;
@@ -660,7 +662,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
           }
           .job-content h3 {
             margin: 0 0 10px 0;
-            color: #d2691e;
+            color: hsl(211.5789, 51.3514%, 45%);
             font-size: 16pt;
           }
           .job-details {
@@ -671,7 +673,7 @@ Quote: ${project.projectQuote ? `$${parseFloat(project.projectQuote).toFixed(2)}
           .job-price {
             font-size: 14pt;
             font-weight: bold;
-            color: #d2691e;
+            color: hsl(211.5789, 51.3514%, 45%);
             margin: 8px 0;
           }
           .job-description {
