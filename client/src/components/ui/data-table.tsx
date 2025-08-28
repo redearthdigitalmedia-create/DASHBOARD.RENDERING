@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Edit2, Trash2, Search, Filter, Check, X, Pencil } from "lucide-react";
+import { Edit2, Trash2, Search, Filter, Check, X, Pencil, FileText } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -129,6 +129,11 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
 
   const handleDelete = (id: string) => {
     onDelete(id);
+  };
+
+  const handleViewQuote = (project: Project) => {
+    // Open quote document in new tab
+    window.open(`/api/projects/${project.id}/view-quote`, '_blank');
   };
 
   const filteredProjects = projects.filter(project => {
@@ -362,9 +367,20 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                       <Button
                         variant="ghost"
                         size="sm"
+                        className="h-6 w-6 p-0 hover:bg-blue-100 hover:text-blue-600"
+                        onClick={() => handleViewQuote(project)}
+                        data-testid={`button-view-quote-${project.id}`}
+                        title="View Quote"
+                      >
+                        <FileText className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         className="h-6 w-6 p-0 hover:bg-gray-200"
                         onClick={() => handleEdit(project)}
                         data-testid={`button-edit-${project.id}`}
+                        title="Edit Project"
                       >
                         <Pencil className="h-3 w-3" />
                       </Button>
@@ -374,6 +390,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                         className="h-6 w-6 p-0 hover:bg-red-100 hover:text-red-600"
                         onClick={() => handleDelete(project.id)}
                         data-testid={`button-delete-${project.id}`}
+                        title="Delete Project"
                       >
                         <Trash2 className="h-3 w-3" />
                       </Button>
