@@ -772,7 +772,7 @@ READY TO ORDER? Review and sign the Service Agreement here. Once received our te
       template = template.replace(/\[Project Name\]/g, project.projectName);
       template = template.replace(/\[manger email address\]/g, managerEmail);
       
-      // Process multiple jobs in the order
+      // Process multiple jobs in the order with thumbnail images
       let jobSection = '';
       let totalQuote = 0;
       
@@ -785,12 +785,30 @@ READY TO ORDER? Review and sign the Service Agreement here. Once received our te
                        proj.jobType === 'SITE_PLANS' ? 'Site Plans' :
                        proj.jobType === 'VIRTUAL_STAGING' ? 'Virtual Staging' : proj.jobType;
         
+        // Get thumbnail placeholder based on job type
+        const getThumbnailUrl = (type: string) => {
+          switch (type) {
+            case 'RENDERINGS': return 'https://via.placeholder.com/120x80/4A90E2/FFFFFF?text=3D+Render';
+            case 'FLOORPLANS': return 'https://via.placeholder.com/120x80/50C878/FFFFFF?text=Floor+Plan';
+            case 'SITE_PLANS': return 'https://via.placeholder.com/120x80/FF6B35/FFFFFF?text=Site+Plan';
+            case 'VIRTUAL_STAGING': return 'https://via.placeholder.com/120x80/9B59B6/FFFFFF?text=V+Staging';
+            default: return 'https://via.placeholder.com/120x80/CCCCCC/FFFFFF?text=Service';
+          }
+        };
+        
         jobSection += `
-${proj.projectName}
-${jobType}${proj.jobTypeOption ? ` – ${proj.jobTypeOption}` : ''}${proj.jobTypeOptionDetail ? ` – ${proj.jobTypeOptionDetail}` : ''}                              $${quote.toFixed(2)}
-Professional ${jobType.toLowerCase()} services with high-quality deliverables and client revisions included.
-
-`;
+          <div class="job-item">
+            <div class="job-content">
+              <img src="${getThumbnailUrl(proj.jobType)}" alt="${jobType} thumbnail" class="job-thumbnail">
+              <div class="job-details">
+                <h4>${proj.projectName}</h4>
+                <h3>${jobType}${proj.jobTypeOption ? ` – ${proj.jobTypeOption}` : ''}${proj.jobTypeOptionDetail ? ` – ${proj.jobTypeOptionDetail}` : ''}</h3>
+                <p class="job-price">$${quote.toFixed(2)}</p>
+                <p class="job-description">Professional ${jobType.toLowerCase()} services with high-quality deliverables and client revisions included.</p>
+              </div>
+            </div>
+          </div>
+        `;
       });
       
       // Replace the job section with actual jobs
@@ -805,7 +823,7 @@ Professional ${jobType.toLowerCase()} services with high-quality deliverables an
         template += `\n\nTOTAL PROJECT QUOTE: $${totalQuote.toFixed(2)}`;
       }
       
-      // Convert to HTML with professional styling
+      // Convert to HTML with professional styling and branding
       const documentContent = `
         <html>
         <head>
@@ -813,18 +831,119 @@ Professional ${jobType.toLowerCase()} services with high-quality deliverables an
           <style>
             body { 
               font-family: 'Avenir Next LT Pro', 'Avenir Next', 'Avenir', 'Helvetica Neue', Arial, sans-serif; 
-              margin: 60px; 
-              line-height: 1.8; 
-              font-size: 12pt;
+              margin: 0;
+              padding: 40px; 
+              line-height: 1.6; 
+              font-size: 11pt;
               color: #333;
+              background: #ffffff;
             }
+            
+            .header-logo {
+              text-align: center;
+              margin-bottom: 30px;
+              border-bottom: 3px solid #D2691E;
+              padding-bottom: 20px;
+            }
+            
+            .header-logo img {
+              max-width: 200px;
+              height: auto;
+            }
+            
+            .company-name {
+              color: #D2691E;
+              font-size: 24pt;
+              font-weight: bold;
+              margin: 10px 0;
+            }
+            
             .template-content {
               white-space: pre-wrap;
+              margin-bottom: 30px;
+            }
+            
+            .job-item {
+              background: #f8f9fa;
+              border: 1px solid #e9ecef;
+              border-radius: 8px;
+              margin: 20px 0;
+              padding: 20px;
+              box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            
+            .job-content {
+              display: flex;
+              align-items: flex-start;
+              gap: 20px;
+            }
+            
+            .job-thumbnail {
+              border-radius: 6px;
+              border: 2px solid #D2691E;
+              flex-shrink: 0;
+            }
+            
+            .job-details h3 {
+              color: #D2691E;
+              margin: 0 0 10px 0;
+              font-size: 14pt;
+              font-weight: bold;
+            }
+            
+            .job-details h4 {
+              color: #666;
+              margin: 0 0 5px 0;
+              font-size: 12pt;
+              font-weight: normal;
+            }
+            
+            .job-price {
+              font-size: 16pt;
+              font-weight: bold;
+              color: #D2691E;
+              margin: 10px 0;
+            }
+            
+            .job-description {
+              color: #555;
+              font-style: italic;
+              margin: 10px 0 0 0;
+            }
+            
+            .total-section {
+              background: #D2691E;
+              color: white;
+              padding: 15px;
+              text-align: center;
+              font-size: 16pt;
+              font-weight: bold;
+              border-radius: 8px;
+              margin: 30px 0;
+            }
+            
+            .footer-branding {
+              text-align: center;
+              color: #D2691E;
+              border-top: 2px solid #D2691E;
+              padding-top: 20px;
+              margin-top: 40px;
             }
           </style>
         </head>
         <body>
+          <div class="header-logo">
+            <img src="/attached_assets/REM Social Profile Image-01_1756234997125.png" alt="Red Earth Marketing Logo">
+            <div class="company-name">RED EARTH MARKETING</div>
+          </div>
+          
           <div class="template-content">${template}</div>
+          
+          ${orderProjects.length > 1 ? `<div class="total-section">TOTAL PROJECT QUOTE: $${totalQuote.toFixed(2)}</div>` : ''}
+          
+          <div class="footer-branding">
+            <p><strong>Red Earth Marketing</strong> • Leaders in New Home Community Marketing</p>
+          </div>
         </body>
         </html>`;
       
