@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Avenir Next LT Pro', Arial, sans-serif;
+            color: #1a1a1a;
+            line-height: 1.6;
+            padding: 40px;
+            background: white;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #D2691E;
+            padding-bottom: 20px;
+        }
+        
+        .company-name {
+            font-size: 32px;
+            font-weight: 700;
+            color: #D2691E;
+            margin-bottom: 10px;
+        }
+        
+        .document-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-top: 15px;
+        }
+        
+        .project-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+            border-left: 4px solid #D2691E;
+        }
+        
+        .info-row {
+            display: flex;
+            margin: 8px 0;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            min-width: 120px;
+            color: #555;
+        }
+        
+        .info-value {
+            color: #333;
+        }
+        
+        .job-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        
+        .job-type {
+            font-size: 18px;
+            font-weight: 600;
+            color: #D2691E;
+            margin-bottom: 10px;
+        }
+        
+        .price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c5530;
+            margin: 15px 0;
+        }
+        
+        .total-section {
+            background: #D2691E;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .total-amount {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class='header'>
+        <div class='company-name'>RED EARTH MARKETING</div>
+        <div class='document-title'>PROFESSIONAL QUOTE</div>
+    </div>
+    
+    <div class='project-info'>
+        <div class='info-row'>
+            <div class='info-label'>Order Number:</div>
+            <div class='info-value'>ORD-0014</div>
+        </div>
+        <div class='info-row'>
+            <div class='info-label'>Date:</div>
+            <div class='info-value'>$(new Date().toLocaleDateString())</div>
+        </div>
+        <div class='info-row'>
+            <div class='info-label'>Client:</div>
+            <div class='info-value'>DR Horton</div>
+        </div>
+        <div class='info-row'>
+            <div class='info-label'>Contact:</div>
+            <div class='info-value'>Jared P</div>
+        </div>
+        <div class='info-row'>
+            <div class='info-label'>Project:</div>
+            <div class='info-value'>Rendering Job</div>
+        </div>
+    </div>
+    
+    <div class='job-section'>
+        <div class='job-type'>🏠 Renderings - Exterior</div>
+        <p><strong>Option Detail:</strong> Draft Quality</p>
+        <div class='price'>50.00</div>
+        <p>Professional exterior rendering services with high-quality deliverables and client revisions included.</p>
+    </div>
+    
+    <div class='total-section'>
+        <div>TOTAL ORDER VALUE</div>
+        <div class='total-amount'>50.00</div>
+    </div>
+    
+    <div class='footer'>
+        <p><strong>Red Earth Marketing</strong></p>
+        <p>910-839-8510 • selena@redearthmarketing.com</p>
+        <p style='margin-top: 15px; font-style: italic;'>This quote is valid for 30 days from the date issued.</p>
+        <p style='margin-top: 10px;'>Thank you for choosing Red Earth Marketing for your professional rendering needs!</p>
+    </div>
+</body>
+</html>

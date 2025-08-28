@@ -715,6 +715,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api", testNowRoutes);
   app.use("/api", debugSheetsRoutes);
   
+  // Generate PDF quote file
+  app.post("/api/generate-pdf-quote/:id", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ success: false, message: "Project not found" });
+      }
+
+      // Get the quote HTML content directly from document generator
+      const { DocumentGenerator } = await import('./document-generator');
+      const docGenerator = new DocumentGenerator();
+      const htmlContent = await docGenerator.generateQuoteDocumentForOrder(project);
+      
+      // Generate PDF buffer
+      const pdfBuffer = await docGenerator.generatePDF(htmlContent, `Quote_${project.orderNumber || project.id}`);
+      
+      // Save PDF to file system
+      const fs = await import('fs');
+      const path = await import('path');
+      const filename = `Quote_${project.orderNumber || project.id}_${Date.now()}.pdf`;
+      const filepath = path.join(process.cwd(), filename);
+      
+      fs.writeFileSync(filepath, pdfBuffer);
+      
+      res.json({ 
+        success: true, 
+        message: `PDF quote generated successfully`,
+        filename: filename,
+        filepath: filepath,
+        orderNumber: project.orderNumber,
+        projectName: project.projectName
+      });
+      
+    } catch (error) {
+      console.error("Error generating PDF quote:", error);
+      res.status(500).json({ success: false, message: error.message });
+    }
+  });
+
   // Send PDF quote directly to email
   app.post("/api/send-pdf-quote/:id", async (req, res) => {
     try {
@@ -730,9 +771,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ success: false, message: "Project not found" });
       }
 
-      // Get the quote HTML content
-      const response = await fetch(`http://localhost:5000/api/pdf-preview/${projectId}`);
-      const htmlContent = await response.text();
+      // Get the quote HTML content directly from document generator
+      const { DocumentGenerator } = await import('./document-generator');
+      const docGenerator = new DocumentGenerator();
+      const htmlContent = await docGenerator.generateQuoteDocumentForOrder(project);
       
       // Create simple PDF content (text version for email)
       const pdfContent = `
