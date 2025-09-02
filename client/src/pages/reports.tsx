@@ -194,7 +194,7 @@ export default function Reports() {
     { month: 'May', goal: 30000, historical: 26630 },
     { month: 'Jun', goal: 30000, historical: 27716 },
     { month: 'Jul', goal: 30000, historical: 31629 },
-    { month: 'Aug', goal: 30000, historical: null },
+    { month: 'Aug', goal: 30000, historical: 25140 },
     { month: 'Sep', goal: 35000, historical: null },
     { month: 'Oct', goal: 35000, historical: null },
     { month: 'Nov', goal: 35000, historical: null },
@@ -564,7 +564,7 @@ export default function Reports() {
                     <div 
                       className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-red-600 via-orange-500 to-green-500 rounded-full transition-all duration-1000 ease-out"
                       style={{ 
-                        height: `${Math.min((currentMonth === 7 ? 24541 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%` 
+                        height: `${Math.min((currentMonth === 7 ? 25140 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%` 
                       }}
                     ></div>
                     
@@ -572,18 +572,18 @@ export default function Reports() {
                     <div 
                       className="absolute left-full ml-2 w-0 h-0 border-l-4 border-r-4 border-b-4 border-l-transparent border-r-transparent border-b-gray-700"
                       style={{ 
-                        bottom: `${Math.min((currentMonth === 7 ? 24541 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%`,
+                        bottom: `${Math.min((currentMonth === 7 ? 25140 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%`,
                         transform: 'translateY(50%)'
                       }}
                     ></div>
                     <div 
                       className="absolute left-full ml-6 text-sm font-bold text-gray-700 whitespace-nowrap"
                       style={{ 
-                        bottom: `${Math.min((currentMonth === 7 ? 24541 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%`,
+                        bottom: `${Math.min((currentMonth === 7 ? 25140 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%`,
                         transform: 'translateY(50%)'
                       }}
                     >
-                      {formatCurrency(currentMonth === 7 ? 24541 : mtdRevenue)}
+                      {formatCurrency(currentMonth === 7 ? 25140 : mtdRevenue)}
                     </div>
                   </div>
                   
