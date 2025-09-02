@@ -155,11 +155,11 @@ export function documentRoutes(app: Express): void {
       const testPdfContent = "Test PDF content for email functionality test";
       const testPdfBuffer = Buffer.from(testPdfContent);
 
-      await documentGenerator.emailService.sendQuoteDocument(project, testPdfBuffer);
+      await documentGenerator.emailService.sendQuoteDocument(project, testPdfBuffer, 'john@redearthmarketing.com');
       
       res.json({ 
         success: true, 
-        message: `Test email sent to ${project.projectManager}` 
+        message: `Test email sent to john@redearthmarketing.com` 
       });
     } catch (error) {
       console.error("Error sending test email:", error);
