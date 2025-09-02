@@ -138,6 +138,38 @@ export function documentRoutes(app: Express): void {
     }
   });
 
+  // Test email endpoint without PDF generation
+  app.post("/api/test-email/:id", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Project not found" 
+        });
+      }
+
+      // Create a simple test PDF buffer
+      const testPdfContent = "Test PDF content for email functionality test";
+      const testPdfBuffer = Buffer.from(testPdfContent);
+
+      await documentGenerator.emailService.sendQuoteDocument(project, testPdfBuffer);
+      
+      res.json({ 
+        success: true, 
+        message: `Test email sent to ${project.projectManager}` 
+      });
+    } catch (error) {
+      console.error("Error sending test email:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to send test email: " + error.message 
+      });
+    }
+  });
+
   // Generate and email service agreement
   app.post("/api/projects/:id/generate-service-agreement", async (req, res) => {
     try {

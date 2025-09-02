@@ -335,7 +335,17 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
         '--disable-accelerated-2d-canvas',
         '--no-first-run',
         '--no-zygote',
-        '--disable-gpu'
+        '--disable-gpu',
+        '--disable-features=VizDisplayCompositor',
+        '--disable-web-security',
+        '--disable-features=TranslateUI',
+        '--disable-ipc-flooding-protection',
+        '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding',
+        '--disable-field-trial-config',
+        '--disable-back-forward-cache',
+        '--disable-component-extensions-with-background-pages',
+        '--font-render-hinting=none'
       ]
     });
 
