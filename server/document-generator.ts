@@ -1,8 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import puppeteer from 'puppeteer';
-import htmlPdf from 'html-pdf-node';
+import PDFDocument from 'pdfkit';
 import type { Project } from '@shared/schema';
 import { EmailService } from './email-service';
 
@@ -263,36 +262,6 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
     return document.replace(/\[\[\[SERVICE AGREEMENT\]\]\]/g, 'Service Agreement Document');
   }
 
-  /**
-   * Format job type for display
-   */
-  private formatJobType(jobType: string): string {
-    switch (jobType) {
-      case 'RENDERINGS': return 'Renderings';
-      case 'FLOORPLANS': return 'Floor Plans';
-      case 'SITE_PLANS': return 'Site Plans';
-      case 'VIRTUAL_STAGING': return 'Virtual Staging';
-      default: return jobType;
-    }
-  }
-
-  /**
-   * Format job type option for display
-   */
-  private formatJobTypeOption(option: string): string {
-    return option.split('_').map(word => 
-      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-    ).join(' ');
-  }
-
-  /**
-   * Format job type option detail for display
-   */
-  private formatJobTypeOptionDetail(detail: string): string {
-    return detail.split('_').map(word => 
-      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-    ).join(' ');
-  }
 
   /**
    * Add job type descriptions (to be called when user provides content)
@@ -324,177 +293,80 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   }
 
   /**
-   * Generate PDF from HTML content - simplified approach without Chrome
+   * Generate PDF from HTML content using PDFKit
    */
   public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
-    try {
-      // Create a basic text-based PDF content for now
-      // This is a temporary solution until Chrome dependencies are resolved
-      const pdfContent = this.createBasicPDF(htmlContent, filename);
-      return Buffer.from(pdfContent);
-    } catch (error) {
-      console.log('PDF generation failed, creating basic PDF:', error);
-      
-      // Create a minimal PDF structure
-      const basicPdf = this.createMinimalPDF(htmlContent, filename);
-      return Buffer.from(basicPdf);
-    }
-  }
-
-  /**
-   * Create a basic PDF structure without dependencies
-   */
-  private createBasicPDF(htmlContent: string, filename: string): string {
-    // Extract text content from HTML for basic PDF
-    const textContent = htmlContent
-      .replace(/<[^>]*>/g, ' ')  // Remove HTML tags
-      .replace(/\s+/g, ' ')      // Normalize spaces
-      .trim();
-
-    // Create a minimal PDF structure (this is a simplified approach)
-    const pdfHeader = `%PDF-1.4
-1 0 obj
-<<
-/Type /Catalog
-/Pages 2 0 R
->>
-endobj
-
-2 0 obj
-<<
-/Type /Pages
-/Kids [3 0 R]
-/Count 1
->>
-endobj
-
-3 0 obj
-<<
-/Type /Page
-/Parent 2 0 R
-/MediaBox [0 0 612 792]
-/Contents 4 0 R
-/Resources <<
-/Font <<
-/F1 5 0 R
->>
->>
->>
-endobj
-
-4 0 obj
-<<
-/Length ${textContent.length + 100}
->>
-stream
-BT
-/F1 12 Tf
-50 750 Td
-(RED EARTH MARKETING QUOTE) Tj
-0 -20 Td
-(${filename}) Tj
-0 -40 Td
-(${textContent.substring(0, 500)}) Tj
-ET
-endstream
-endobj
-
-5 0 obj
-<<
-/Type /Font
-/Subtype /Type1
-/BaseFont /Helvetica
->>
-endobj
-
-xref
-0 6
-0000000000 65535 f 
-0000000010 00000 n 
-0000000053 00000 n 
-0000000125 00000 n 
-0000000348 00000 n 
-0000000565 00000 n 
-trailer
-<<
-/Size 6
-/Root 1 0 R
->>
-startxref
-629
-%%EOF`;
-
-    return pdfHeader;
-  }
-
-  /**
-   * Create minimal PDF fallback
-   */
-  private createMinimalPDF(htmlContent: string, filename: string): string {
-    return `%PDF-1.4
-1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
-2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
-3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R>>endobj
-4 0 obj<</Length 44>>stream
-BT /F1 12 Tf 50 750 Td (Red Earth Marketing Quote) Tj ET
-endstream endobj
-xref 0 5
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000227 00000 n 
-trailer<</Size 5/Root 1 0 R>>
-startxref 321
-%%EOF`;
-  }
-
-  /**
-   * Fallback PDF generation using puppeteer
-   */
-  private async generatePDFWithPuppeteer(htmlContent: string, filename: string): Promise<Buffer> {
-    const browser = await puppeteer.launch({
-      headless: true,
-      args: [
-        '--no-sandbox', 
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-accelerated-2d-canvas',
-        '--no-first-run',
-        '--no-zygote',
-        '--disable-gpu',
-        '--disable-features=VizDisplayCompositor',
-        '--disable-web-security',
-        '--disable-features=TranslateUI',
-        '--disable-ipc-flooding-protection',
-        '--disable-backgrounding-occluded-windows',
-        '--disable-renderer-backgrounding',
-        '--disable-field-trial-config',
-        '--disable-back-forward-cache',
-        '--disable-component-extensions-with-background-pages',
-        '--font-render-hinting=none'
-      ]
+    return new Promise((resolve, reject) => {
+      try {
+        const doc = new PDFDocument({ margin: 50 });
+        const chunks: Buffer[] = [];
+        
+        // Collect PDF data into chunks
+        doc.on('data', (chunk) => chunks.push(chunk));
+        doc.on('end', () => {
+          const pdfBuffer = Buffer.concat(chunks);
+          resolve(pdfBuffer);
+        });
+        doc.on('error', (err) => reject(err));
+        
+        // Extract text content from HTML
+        const textContent = this.extractTextFromHTML(htmlContent);
+        
+        // Add Red Earth Marketing header
+        doc.fillColor('#2874A6') // Red Earth blue color
+           .fontSize(18)
+           .text('RED EARTH MARKETING', { align: 'center' })
+           .moveDown(0.5);
+        
+        doc.fontSize(14)
+           .text('RENDERING STUDIO QUICK QUOTE', { align: 'center' })
+           .moveDown(1);
+        
+        // Add content
+        doc.fillColor('#000000')
+           .fontSize(10)
+           .text(textContent, {
+             width: doc.page.width - 100,
+             align: 'left'
+           });
+        
+        // Finalize the PDF
+        doc.end();
+        
+      } catch (error) {
+        console.error('PDFKit generation failed:', error);
+        
+        // Create a minimal fallback PDF
+        const doc = new PDFDocument();
+        const chunks: Buffer[] = [];
+        
+        doc.on('data', (chunk) => chunks.push(chunk));
+        doc.on('end', () => {
+          const pdfBuffer = Buffer.concat(chunks);
+          resolve(pdfBuffer);
+        });
+        
+        doc.fontSize(16)
+           .text('RED EARTH MARKETING QUOTE', 50, 50)
+           .fontSize(12)
+           .text('Quote document generated', 50, 100)
+           .text(`File: ${filename}`, 50, 120);
+        
+        doc.end();
+      }
     });
-
-    try {
-      const page = await browser.newPage();
-      await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
-      
-      const pdfBuffer = Buffer.from(await page.pdf({
-        format: 'A4',
-        printBackground: true,
-        margin: {
-          top: '1in',
-          right: '0.75in',
-          bottom: '1in',
-          left: '0.75in',
-        }
-      }));
-
-      return pdfBuffer;
-    } finally {
-      await browser.close();
-    }
+  }
+  
+  /**
+   * Extract text content from HTML
+   */
+  private extractTextFromHTML(htmlContent: string): string {
+    return htmlContent
+      .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '') // Remove scripts
+      .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')   // Remove styles  
+      .replace(/<[^>]*>/g, ' ')                         // Replace tags with spaces
+      .replace(/\s+/g, ' ')                             // Normalize spaces
+      .trim();
   }
 
   /**
