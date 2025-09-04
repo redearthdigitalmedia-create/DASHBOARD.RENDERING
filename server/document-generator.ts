@@ -296,14 +296,14 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   }
 
   /**
-   * Generate PDF with comprehensive content using reliable jsPDF approach
+   * Generate PDF that exactly matches the beautiful HTML quote view
    */
   public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
     try {
-      // Use simple text-only jsPDF without images to avoid file size issues
-      const simpleTextPdf = await this.createSimpleTextPdf(htmlContent, filename);
-      console.log(`Generated simple text PDF: ${simpleTextPdf.length} bytes`);
-      return simpleTextPdf;
+      // Create comprehensive PDF that matches HTML exactly
+      const htmlMatchingPdf = await this.createHtmlMatchingPdf(htmlContent, filename);
+      console.log(`Generated HTML-matching PDF: ${htmlMatchingPdf.length} bytes`);
+      return htmlMatchingPdf;
       
     } catch (error) {
       console.error('PDF generation failed:', error);
@@ -803,156 +803,191 @@ ${550 + this.calculateContentLength(htmlContent)}
   }
 
   /**
-   * Create simple text-only PDF with all intro copy and content
+   * Create PDF that exactly matches the beautiful HTML quote view
    */
-  private async createSimpleTextPdf(htmlContent: string, filename: string): Promise<Buffer> {
+  private async createHtmlMatchingPdf(htmlContent: string, filename: string): Promise<Buffer> {
     const { jsPDF } = await import('jspdf');
     
-    // Create new PDF
     const doc = new jsPDF({
       orientation: 'portrait',
       unit: 'pt',
       format: 'a4'
     });
     
-    // Red Earth Marketing colors
-    const redEarthBlue = [75, 111, 140];
-    const darkGray = [51, 51, 51];
-    const lightGray = [102, 102, 102];
+    // Red Earth Marketing brand colors (matching HTML)
+    const redEarthBlue = [75, 111, 140];  // hsl(211.5789, 51.3514%, 45%)
+    const darkGray = [51, 51, 51];       // #333
+    const lightGray = [102, 102, 102];   // #666
     
-    // Extract project data
-    const projectName = this.extractFromHtml(htmlContent, /<title>Quote for ([^<]+)<\/title>/, 'Project Quote');
+    // Extract all data from HTML to match exactly
+    const projectName = this.extractFromHtml(htmlContent, /<title>Quote for ([^<]+)<\/title>/, 'Project');
     const clientName = this.extractFromHtml(htmlContent, /Prepared for:<\/strong>\s*([^<]+)/i, 'Client');
     const contactName = this.extractFromHtml(htmlContent, /Contact:<\/strong>\s*([^<]+)/i, 'Contact');
     const orderNumber = this.extractFromHtml(htmlContent, /Order #:<\/strong>\s*([^<]+)/i, 'ORD-0000');
     const totalPrice = this.extractFromHtml(htmlContent, /PROJECT QUOTE: \$([^<]+)/i, '0');
     const preparedBy = this.extractFromHtml(htmlContent, /Prepared by:<\/strong>\s*([^<]+)/i, 'Project Manager');
-    const greetingText = this.extractFromHtml(htmlContent, /<p>([^,]+),<\/p>/, contactName);
+    const greeting = this.extractFromHtml(htmlContent, /<p>([^,]+),<\/p>/, contactName);
+    const proposalDate = new Date().toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' });
     
-    let yPosition = 60;
+    let yPos = 50;
     
-    // Header
+    // === HEADER SECTION (matching HTML exactly) ===
+    // Company logo space and title
+    doc.setFontSize(20);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text('RED EARTH MARKETING', 297.5, yPos, { align: 'center' });
+    yPos += 15;
+    
+    doc.setFontSize(10);
+    doc.text('Leaders in New Home Community Marketing', 297.5, yPos, { align: 'center' });
+    yPos += 30;
+    
     doc.setFontSize(24);
-    doc.setTextColor(...redEarthBlue);
-    doc.setFont('helvetica', 'bold');
-    doc.text('RED EARTH MARKETING', 297.5, yPosition, { align: 'center' });
-    yPosition += 30;
+    doc.text('RENDERING STUDIO QUICK QUOTE', 297.5, yPos, { align: 'center' });
+    yPos += 40;
     
-    doc.setFontSize(18);
-    doc.text('RENDERING STUDIO QUICK QUOTE', 297.5, yPosition, { align: 'center' });
-    yPosition += 30;
-    
-    // Date
-    doc.setFontSize(11);
+    // === PERSONALIZED GREETING AND INTRO COPY ===
+    doc.setFontSize(12);
     doc.setTextColor(...darkGray);
     doc.setFont('helvetica', 'normal');
-    const currentDate = new Date().toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    });
-    doc.text(`Date: ${currentDate}`, 50, yPosition);
-    yPosition += 30;
+    doc.text(`${greeting},`, 50, yPos);
+    yPos += 25;
     
-    // Personalized greeting
-    doc.setFontSize(12);
-    doc.text(`${greetingText},`, 50, yPosition);
-    yPosition += 25;
-    
-    // Intro copy paragraphs
+    // Complete intro paragraphs (exactly from HTML)
     doc.setFontSize(10);
-    const introText = 'Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities.';
-    const introLines = doc.splitTextToSize(introText, 495);
-    doc.text(introLines, 50, yPosition);
-    yPosition += introLines.length * 12 + 15;
+    const introText1 = 'Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities. With over two decades of experience, Red Earth has been involved in the creation and oversight of the strategy, leadership, and direct success of some of the best master-planned, private club and new home communities in North America and the Caribbean.';
+    const intro1Lines = doc.splitTextToSize(introText1, 495);
+    doc.text(intro1Lines, 50, yPos);
+    yPos += intro1Lines.length * 12 + 15;
     
-    const experienceText = 'With over two decades of experience, Red Earth has been involved in the creation and oversight of the strategy, leadership, and direct success of some of the best master-planned, private club and new home communities in North America and the Caribbean.';
-    const experienceLines = doc.splitTextToSize(experienceText, 495);
-    doc.text(experienceLines, 50, yPosition);
-    yPosition += experienceLines.length * 12 + 15;
+    const introText2 = 'With a team of North Carolina based, experienced professionals dedicated to understanding your unique needs, we craft tailored solutions that align with your vision and objectives to sell more homes and communities quicker.';
+    const intro2Lines = doc.splitTextToSize(introText2, 495);
+    doc.text(intro2Lines, 50, yPos);
+    yPos += intro2Lines.length * 12 + 15;
     
-    const teamText = 'With a team of North Carolina based, experienced professionals dedicated to understanding your unique needs, we craft tailored solutions that align with your vision and objectives to sell more homes and communities quicker.';
-    const teamLines = doc.splitTextToSize(teamText, 495);
-    doc.text(teamLines, 50, yPosition);
-    yPosition += teamLines.length * 12 + 25;
+    const introText3 = 'Below, you will find the detailed specifics of our proposal, including scope of work, asset descriptions, timelines, pricing, and next steps. Should you have any questions or require further customization, please do not hesitate to contact us.';
+    const intro3Lines = doc.splitTextToSize(introText3, 495);
+    doc.text(intro3Lines, 50, yPos);
+    yPos += intro3Lines.length * 12 + 25;
     
-    // Project details header
-    doc.setFontSize(12);
-    doc.setTextColor(...redEarthBlue);
-    doc.setFont('helvetica', 'bold');
-    doc.text('PROJECT DETAILS', 50, yPosition);
-    yPosition += 25;
+    // === PROJECT DETAILS SECTION ===
+    // Background box (light gray)
+    doc.setFillColor(248, 249, 250); // #f8f9fa
+    doc.rect(50, yPos - 10, 495, 80, 'F');
     
-    // Project info
+    // Blue left border
+    doc.setFillColor(...redEarthBlue);
+    doc.rect(50, yPos - 10, 4, 80, 'F');
+    
     doc.setFontSize(10);
     doc.setTextColor(...darkGray);
-    doc.setFont('helvetica', 'normal');
-    doc.text(`Prepared by: ${preparedBy}`, 50, yPosition);
-    yPosition += 15;
-    doc.text(`Prepared for: ${clientName}`, 50, yPosition);
-    yPosition += 15;
-    doc.text(`Contact: ${contactName}`, 50, yPosition);
-    yPosition += 15;
-    doc.text(`Project: ${projectName}`, 50, yPosition);
-    yPosition += 15;
-    doc.text(`Order #: ${orderNumber}`, 50, yPosition);
-    yPosition += 30;
-    
-    // Job specifications
-    doc.setFontSize(12);
-    doc.setTextColor(...redEarthBlue);
     doc.setFont('helvetica', 'bold');
-    doc.text('JOB SPECIFICATIONS', 50, yPosition);
-    yPosition += 25;
     
-    // Add job sections (text only)
-    const jobTitleMatches = htmlContent.match(/<h3>([^<]+)<\/h3>/g) || [];
-    const jobDetailMatches = htmlContent.match(/<p class="job-details">([^<]+)<\/p>/g) || [];
-    const jobPriceMatches = htmlContent.match(/<p class="job-price">\$([^<]+)<\/p>/g) || [];
+    // Left column
+    doc.text(`Proposal Date: `, 60, yPos + 5);
+    doc.setFont('helvetica', 'normal');
+    doc.text(proposalDate, 140, yPos + 5);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Prepared by: `, 60, yPos + 20);
+    doc.setFont('helvetica', 'normal');
+    doc.text(preparedBy, 140, yPos + 20);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Order #: `, 60, yPos + 35);
+    doc.setFont('helvetica', 'normal');
+    doc.text(orderNumber, 120, yPos + 35);
     
-    for (let i = 0; i < Math.max(jobTitleMatches.length, 1); i++) {
-      const jobTitle = jobTitleMatches[i] ? jobTitleMatches[i].replace(/<\/?h3>/g, '') : `${projectName} - Job ${i + 1}`;
-      const jobDetails = jobDetailMatches[i] ? jobDetailMatches[i].replace(/<\/?p[^>]*>/g, '') : 'Professional rendering services';
-      const jobPrice = jobPriceMatches[i] ? jobPriceMatches[i].replace(/<\/?p[^>]*>/g, '').replace('$', '') : '0';
+    // Right column
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Prepared for: `, 300, yPos + 5);
+    doc.setFont('helvetica', 'normal');
+    doc.text(clientName, 380, yPos + 5);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Contact: `, 300, yPos + 20);
+    doc.setFont('helvetica', 'normal');
+    doc.text(contactName, 350, yPos + 20);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Project: `, 300, yPos + 35);
+    doc.setFont('helvetica', 'normal');
+    const projLines = doc.splitTextToSize(projectName, 200);
+    doc.text(projLines, 350, yPos + 35);
+    
+    yPos += 100;
+    
+    // === JOB SECTIONS (matching HTML exactly) ===
+    const jobSections = this.extractJobSectionsFromHtml(htmlContent);
+    
+    for (const job of jobSections) {
+      // Job section background
+      doc.setFillColor(248, 249, 250);
+      doc.rect(50, yPos - 10, 495, 90, 'F');
+      
+      // Blue left border
+      doc.setFillColor(...redEarthBlue);
+      doc.rect(50, yPos - 10, 4, 90, 'F');
       
       // Job title
-      doc.setFontSize(11);
+      doc.setFontSize(14);
       doc.setTextColor(...redEarthBlue);
       doc.setFont('helvetica', 'bold');
-      doc.text(jobTitle, 50, yPosition);
-      yPosition += 20;
+      const titleLines = doc.splitTextToSize(job.title, 430);
+      doc.text(titleLines, 210, yPos + 10);
       
       // Job details
-      doc.setFontSize(9);
-      doc.setTextColor(...lightGray);
-      doc.setFont('helvetica', 'normal');
-      const detailLines = doc.splitTextToSize(jobDetails, 495);
-      doc.text(detailLines, 50, yPosition);
-      yPosition += detailLines.length * 11 + 10;
+      doc.setFontSize(10);
+      doc.setTextColor(...darkGray);
+      doc.setFont('helvetica', 'bold');
+      const detailLines = doc.splitTextToSize(job.details, 430);
+      doc.text(detailLines, 210, yPos + 30);
       
       // Job price
-      doc.setFontSize(12);
+      doc.setFontSize(16);
       doc.setTextColor(...redEarthBlue);
       doc.setFont('helvetica', 'bold');
-      doc.text(`$${jobPrice}`, 50, yPosition);
-      yPosition += 25;
+      doc.text(`$${job.price}`, 210, yPos + 50);
+      
+      // Job description
+      doc.setFontSize(9);
+      doc.setTextColor(102, 102, 102);
+      doc.setFont('helvetica', 'italic');
+      const descLines = doc.splitTextToSize(`Professional ${job.details.toLowerCase()} services with detailed specifications and professional delivery.`, 430);
+      doc.text(descLines, 210, yPos + 70);
+      
+      yPos += 110;
     }
     
-    // Total price
-    yPosition += 20;
-    doc.setFontSize(18);
+    // === TOTAL PRICE SECTION ===
+    yPos += 20;
+    // Horizontal line
+    doc.setDrawColor(...redEarthBlue);
+    doc.setLineWidth(2);
+    doc.line(50, yPos, 545, yPos);
+    yPos += 30;
+    
+    doc.setFontSize(20);
     doc.setTextColor(...redEarthBlue);
     doc.setFont('helvetica', 'bold');
-    doc.text(`PROJECT QUOTE: $${totalPrice}`, 297.5, yPosition, { align: 'center' });
-    yPosition += 30;
+    doc.text(`PROJECT QUOTE: $${totalPrice}`, 297.5, yPos, { align: 'center' });
+    yPos += 40;
     
-    // Footer
-    doc.setFontSize(9);
-    doc.setTextColor(...lightGray);
+    // === NEXT STEPS SECTION ===
+    doc.setFontSize(12);
+    doc.text('Next Steps', 50, yPos);
+    yPos += 20;
+    
+    doc.setFontSize(10);
+    doc.setTextColor(...darkGray);
     doc.setFont('helvetica', 'normal');
-    doc.text('Red Earth Marketing • Professional Rendering Services', 297.5, yPosition, { align: 'center' });
+    const nextStepsText = `We look forward to getting to work for you with our team to get these marketing assets created for you. Give us a call with any questions you have at 910-839-8510 or email us at ${preparedBy.toLowerCase()}@redearthmarketing.com.`;
+    const nextStepsLines = doc.splitTextToSize(nextStepsText, 495);
+    doc.text(nextStepsLines, 50, yPos);
+    yPos += nextStepsLines.length * 12 + 15;
     
-    // Convert to buffer
+    doc.setFont('helvetica', 'bold');
+    const readyText = 'READY TO ORDER? Review and sign the SERVICE AGREEMENT here. Once received our team will get to work and provide updates as your project progresses towards completion.';
+    const readyLines = doc.splitTextToSize(readyText, 495);
+    doc.text(readyLines, 50, yPos);
+    
     const pdfArrayBuffer = doc.output('arraybuffer');
     return Buffer.from(pdfArrayBuffer);
   }
