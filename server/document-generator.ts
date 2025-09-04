@@ -609,17 +609,29 @@ ${550 + this.calculateContentLength(htmlContent)}
     
     let yPosition = 60;
     
-    // Header with Red Earth Marketing branding
+    // Add Red Earth Marketing logo at the top
+    try {
+      // Try to add the Red Earth Marketing logo
+      const logoPath = '/attached_assets/REM Social Profile Image-01_1756234997125.png';
+      const logoBase64 = await this.getImageAsBase64(logoPath);
+      if (logoBase64) {
+        doc.addImage(logoBase64, 'PNG', 50, yPosition, 80, 80);
+      }
+    } catch (logoError) {
+      console.log('Could not load logo image:', logoError.message);
+    }
+    
+    // Header with Red Earth Marketing branding (positioned next to logo)
     doc.setFontSize(24);
     doc.setTextColor(...redEarthBlue);
     doc.setFont('helvetica', 'bold');
-    doc.text('RED EARTH MARKETING', 297.5, yPosition, { align: 'center' });
-    yPosition += 30;
+    doc.text('RED EARTH MARKETING', 150, yPosition + 25);
+    yPosition += 50;
     
     // Subheader
     doc.setFontSize(18);
-    doc.text('RENDERING STUDIO QUICK QUOTE', 297.5, yPosition, { align: 'center' });
-    yPosition += 20;
+    doc.text('RENDERING STUDIO QUICK QUOTE', 150, yPosition + 15);
+    yPosition += 40;
     
     // Add horizontal line
     doc.setDrawColor(...redEarthBlue);
@@ -706,7 +718,7 @@ ${550 + this.calculateContentLength(htmlContent)}
     yPosition += 25;
     
     // Extract and add all job sections from HTML
-    yPosition = this.addComprehensiveJobSections(doc, htmlContent, yPosition, redEarthBlue, darkGray, lightGray);
+    yPosition = await this.addComprehensiveJobSections(doc, htmlContent, yPosition, redEarthBlue, darkGray, lightGray);
     
     // Total price section
     yPosition += 30;
@@ -736,7 +748,7 @@ ${550 + this.calculateContentLength(htmlContent)}
   /**
    * Add comprehensive job sections to jsPDF with all details from HTML
    */
-  private addComprehensiveJobSections(doc: any, htmlContent: string, yPosition: number, redEarthBlue: number[], darkGray: number[], lightGray: number[]): number {
+  private async addComprehensiveJobSections(doc: any, htmlContent: string, yPosition: number, redEarthBlue: number[], darkGray: number[], lightGray: number[]): Promise<number> {
     // Extract all job information from HTML using multiple patterns
     const jobTitleMatches = htmlContent.match(/<h3>([^<]+)<\/h3>/g) || [];
     const jobDetailMatches = htmlContent.match(/<p class="job-details">([^<]+)<\/p>/g) || [];
@@ -748,30 +760,44 @@ ${550 + this.calculateContentLength(htmlContent)}
       const jobDetails = jobDetailMatches[i] ? jobDetailMatches[i].replace(/<\/?p[^>]*>/g, '') : 'Professional rendering services';
       const jobPrice = jobPriceMatches[i] ? jobPriceMatches[i].replace(/<\/?p[^>]*>/g, '').replace('$', '') : '0';
       
-      // Job section with visual styling
+      // Add job type thumbnail image
+      try {
+        const thumbnailPath = this.getThumbnailForJobType(
+          this.extractJobTypeFromTitle(jobTitle), 
+          this.extractJobOptionFromDetails(jobDetails)
+        );
+        const imageBase64 = await this.getImageAsBase64(thumbnailPath);
+        if (imageBase64) {
+          doc.addImage(imageBase64, 'JPEG', 60, yPosition, 60, 45);
+        }
+      } catch (imageError) {
+        console.log('Could not load thumbnail image:', imageError.message);
+      }
+      
+      // Job section with visual styling (adjusted for image)
       doc.setDrawColor(...redEarthBlue);
       doc.setLineWidth(3);
       doc.line(50, yPosition, 50, yPosition + 70);
       
-      // Job title
+      // Job title (positioned next to thumbnail)
       doc.setFontSize(12);
       doc.setTextColor(...redEarthBlue);
       doc.setFont('helvetica', 'bold');
-      const titleLines = doc.splitTextToSize(jobTitle, 480);
-      doc.text(titleLines, 60, yPosition + 15);
+      const titleLines = doc.splitTextToSize(jobTitle, 380);
+      doc.text(titleLines, 130, yPosition + 15);
       
-      // Job details
+      // Job details (positioned next to thumbnail)
       doc.setFontSize(10);
       doc.setTextColor(...lightGray);
       doc.setFont('helvetica', 'normal');
-      const detailLines = doc.splitTextToSize(jobDetails, 480);
-      doc.text(detailLines, 60, yPosition + 35);
+      const detailLines = doc.splitTextToSize(jobDetails, 380);
+      doc.text(detailLines, 130, yPosition + 35);
       
-      // Job price
+      // Job price (positioned next to thumbnail)
       doc.setFontSize(13);
       doc.setTextColor(...redEarthBlue);
       doc.setFont('helvetica', 'bold');
-      doc.text(`$${jobPrice}`, 60, yPosition + 55);
+      doc.text(`$${jobPrice}`, 130, yPosition + 55);
       
       // Job description
       doc.setFontSize(9);
@@ -783,6 +809,71 @@ ${550 + this.calculateContentLength(htmlContent)}
     }
     
     return yPosition;
+  }
+
+  /**
+   * Load image as base64 for embedding in PDF
+   */
+  private async getImageAsBase64(imagePath: string): Promise<string | null> {
+    try {
+      const fs = await import('fs');
+      const path = await import('path');
+      
+      // Handle absolute paths and relative paths
+      const fullPath = imagePath.startsWith('/') 
+        ? path.join(process.cwd(), imagePath.substring(1))
+        : path.join(process.cwd(), imagePath);
+      
+      if (fs.existsSync(fullPath)) {
+        const imageBuffer = fs.readFileSync(fullPath);
+        const base64 = imageBuffer.toString('base64');
+        const extension = path.extname(fullPath).toLowerCase();
+        
+        // Return data URL format for jsPDF
+        if (extension === '.png') {
+          return `data:image/png;base64,${base64}`;
+        } else if (extension === '.jpg' || extension === '.jpeg') {
+          return `data:image/jpeg;base64,${base64}`;
+        }
+      }
+      
+      return null;
+    } catch (error) {
+      console.log('Error loading image:', error.message);
+      return null;
+    }
+  }
+
+  /**
+   * Extract job type from job title for thumbnail selection
+   */
+  private extractJobTypeFromTitle(title: string): string {
+    const lowerTitle = title.toLowerCase();
+    if (lowerTitle.includes('rendering') || lowerTitle.includes('exterior') || lowerTitle.includes('interior')) {
+      return 'RENDERINGS';
+    } else if (lowerTitle.includes('floorplan') || lowerTitle.includes('floor plan')) {
+      return 'FLOORPLANS';
+    } else if (lowerTitle.includes('site plan')) {
+      return 'SITE_PLANS';
+    } else if (lowerTitle.includes('virtual staging') || lowerTitle.includes('staging')) {
+      return 'VIRTUAL_STAGING';
+    }
+    return 'RENDERINGS'; // Default
+  }
+
+  /**
+   * Extract job option from details for more specific thumbnail selection
+   */
+  private extractJobOptionFromDetails(details: string): string {
+    const lowerDetails = details.toLowerCase();
+    if (lowerDetails.includes('exterior')) {
+      return 'Exterior';
+    } else if (lowerDetails.includes('interior')) {
+      return 'Interior';
+    } else if (lowerDetails.includes('floorplan') || lowerDetails.includes('floor plan')) {
+      return 'Black and White';
+    }
+    return '';
   }
 
   /**
