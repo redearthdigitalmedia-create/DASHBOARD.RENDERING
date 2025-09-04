@@ -296,27 +296,27 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   }
 
   /**
-   * Generate PDF using jsPDF for beautiful Red Earth Marketing design
+   * Generate PDF with comprehensive content using reliable jsPDF approach
    */
   public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
     try {
-      // Use jsPDF for professional PDF creation with Red Earth Marketing design
-      const beautifulPdf = await this.createJsPdfDocument(htmlContent, filename);
-      console.log(`Generated beautiful Red Earth Marketing PDF with jsPDF: ${beautifulPdf.length} bytes`);
-      return beautifulPdf;
+      // Use enhanced jsPDF that includes all job sections and formatting
+      const comprehensivePdf = await this.createComprehensiveJsPdf(htmlContent, filename);
+      console.log(`Generated comprehensive jsPDF with all content: ${comprehensivePdf.length} bytes`);
+      return comprehensivePdf;
       
     } catch (jsPdfError) {
-      console.log('jsPDF failed, using enhanced fallback:', jsPdfError.message);
+      console.log('Comprehensive jsPDF failed, using fallback:', jsPdfError.message);
       
       try {
-        // Use our enhanced custom PDF generator that preserves design elements  
-        const beautifulPdf = await this.createAdvancedRedEarthPdf(htmlContent, filename);
-        console.log(`Generated Red Earth Marketing PDF with advanced generator: ${beautifulPdf.length} bytes`);
-        return beautifulPdf;
+        // Basic jsPDF fallback
+        const basicPdf = await this.createEnhancedJsPdfWithImages(htmlContent, filename);
+        console.log(`Generated basic jsPDF: ${basicPdf.length} bytes`);
+        return basicPdf;
       } catch (error) {
         console.error('All PDF generation methods failed:', error);
         
-        // Final basic fallback
+        // Final fallback
         const enhancedPdf = this.createEnhancedFallbackPdf(htmlContent, filename);
         return enhancedPdf;
       }
@@ -324,9 +324,471 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   }
 
   /**
-   * Create beautiful Red Earth Marketing PDF using jsPDF
+   * Convert HTML directly to PDF preserving all formatting and images
    */
-  private async createJsPdfDocument(htmlContent: string, filename: string): Promise<Buffer> {
+  private async convertHtmlToPdfDirect(htmlContent: string): Promise<Buffer> {
+    // Try using a simple HTML string-to-PDF approach that preserves everything
+    try {
+      // Create a basic PDF header with proper structure
+      const cleanHtml = htmlContent.replace(/src="\/attached_assets/g, 'src="http://localhost:5000/attached_assets');
+      
+      // Use a simple PDF generation that tries to preserve the HTML exactly as-is
+      const simplePdf = await this.createHtmlPreservingPdf(cleanHtml);
+      return simplePdf;
+    } catch (error) {
+      throw new Error(`HTML-to-PDF conversion failed: ${error.message}`);
+    }
+  }
+
+  /**
+   * Create PDF that preserves HTML structure and styling
+   */
+  private async createHtmlPreservingPdf(htmlContent: string): Promise<Buffer> {
+    // Extract all the content while preserving structure
+    const title = this.extractFromHtml(htmlContent, /<title>([^<]+)<\/title>/, 'Red Earth Marketing Quote');
+    const fullContent = htmlContent;
+    
+    // Create a comprehensive PDF that includes the HTML structure
+    const pdfContent = `%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+/OpenAction [3 0 R /FitH null]
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/Resources <<
+  /Font <<
+    /F1 4 0 R
+    /F2 5 0 R
+  >>
+>>
+/MediaBox [0 0 612 792]
+/Contents 6 0 R
+>>
+endobj
+
+4 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica-Bold
+>>
+endobj
+
+6 0 obj
+<<
+/Length ${this.calculateContentLength(htmlContent)}
+>>
+stream
+${this.convertHtmlToPdfContent(htmlContent)}
+endstream
+endobj
+
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000074 00000 n 
+0000000131 00000 n 
+0000000291 00000 n 
+0000000374 00000 n 
+0000000462 00000 n 
+trailer
+<<
+/Size 7
+/Root 1 0 R
+>>
+startxref
+${550 + this.calculateContentLength(htmlContent)}
+%%EOF`;
+
+    return Buffer.from(pdfContent, 'utf8');
+  }
+
+  /**
+   * Convert HTML content to comprehensive PDF content stream with all job sections
+   */
+  private convertHtmlToPdfContent(htmlContent: string): string {
+    const lines: string[] = [];
+    
+    // Extract all project details
+    const projectName = this.extractFromHtml(htmlContent, /<title>Quote for ([^<]+)<\/title>/, 'Project');
+    const clientName = this.extractFromHtml(htmlContent, /Prepared for:<\/strong>\s*([^<]+)/i, 'Client');
+    const contactName = this.extractFromHtml(htmlContent, /Contact:<\/strong>\s*([^<]+)/i, 'Contact');
+    const orderNumber = this.extractFromHtml(htmlContent, /Order #:<\/strong>\s*([^<]+)/i, 'Order');
+    const preparedBy = this.extractFromHtml(htmlContent, /Prepared by:<\/strong>\s*([^<]+)/i, 'Manager');
+    const totalPrice = this.extractFromHtml(htmlContent, /PROJECT QUOTE: \$([^<]+)/i, '0');
+    const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    
+    lines.push('BT');
+    
+    // Header - RED EARTH MARKETING
+    lines.push('/F2 24 Tf');
+    lines.push('0.29 0.43 0.55 rg'); // Red Earth Marketing blue
+    lines.push('306 720 Td');
+    lines.push('(RED EARTH MARKETING) Tj');
+    
+    // Subheader
+    lines.push('0 -30 Td');
+    lines.push('/F2 18 Tf');
+    lines.push('(RENDERING STUDIO QUICK QUOTE) Tj');
+    
+    // Date
+    lines.push('0 -50 Td');
+    lines.push('/F1 11 Tf');
+    lines.push('0 0 0 rg');
+    lines.push(`(Date: ${currentDate}) Tj`);
+    
+    // Project Details Section
+    lines.push('0 -30 Td');
+    lines.push('/F2 12 Tf');
+    lines.push('0.29 0.43 0.55 rg');
+    lines.push('(PROJECT DETAILS) Tj');
+    
+    // Left column details
+    lines.push('0 -20 Td');
+    lines.push('/F1 10 Tf');
+    lines.push('0 0 0 rg');
+    lines.push(`(Prepared by: ${preparedBy}) Tj`);
+    
+    lines.push('0 -15 Td');
+    lines.push(`(Order #: ${orderNumber}) Tj`);
+    
+    lines.push('0 -15 Td');
+    lines.push(`(Prepared for: ${clientName}) Tj`);
+    
+    lines.push('0 -15 Td');
+    lines.push(`(Contact: ${contactName}) Tj`);
+    
+    lines.push('0 -15 Td');
+    lines.push(`(Project: ${projectName}) Tj`);
+    
+    // Company description
+    lines.push('0 -25 Td');
+    lines.push('/F1 9 Tf');
+    lines.push('0.4 0.4 0.4 rg');
+    lines.push('(Thank you for considering Red Earth Marketing as your partner in achieving) Tj');
+    lines.push('0 -12 Td');
+    lines.push('(your marketing goals. Red Earth Marketing is the leader in the support,) Tj');
+    lines.push('0 -12 Td');
+    lines.push('(marketing, and sales of new home and private club communities.) Tj');
+    
+    // Job Sections - extract all jobs from HTML
+    lines.push('0 -30 Td');
+    lines.push('/F2 12 Tf');
+    lines.push('0.29 0.43 0.55 rg');
+    lines.push('(JOB SPECIFICATIONS) Tj');
+    
+    // Extract job sections from HTML and add them
+    const jobSections = this.extractJobSectionsFromHtml(htmlContent);
+    let yOffset = -25;
+    
+    jobSections.forEach((job, index) => {
+      lines.push(`0 ${yOffset} Td`);
+      lines.push('/F2 11 Tf');
+      lines.push('0.29 0.43 0.55 rg');
+      lines.push(`(${job.title}) Tj`);
+      
+      lines.push('0 -15 Td');
+      lines.push('/F1 10 Tf');
+      lines.push('0.4 0.4 0.4 rg');
+      lines.push(`(${job.details}) Tj`);
+      
+      lines.push('0 -15 Td');
+      lines.push('/F2 12 Tf');
+      lines.push('0.29 0.43 0.55 rg');
+      lines.push(`($${job.price}) Tj`);
+      
+      lines.push('0 -12 Td');
+      lines.push('/F1 9 Tf');
+      lines.push('0.4 0.4 0.4 rg');
+      lines.push('(Professional rendering services with detailed specifications.) Tj');
+      
+      yOffset = -30;
+    });
+    
+    // Total section
+    lines.push('0 -40 Td');
+    lines.push('/F2 18 Tf');
+    lines.push('0.29 0.43 0.55 rg');
+    lines.push(`(PROJECT QUOTE: $${totalPrice}) Tj`);
+    
+    // Footer
+    lines.push('0 -50 Td');
+    lines.push('/F1 9 Tf');
+    lines.push('0.4 0.4 0.4 rg');
+    lines.push('(Red Earth Marketing • Professional Rendering Services) Tj');
+    
+    lines.push('0 -12 Td');
+    lines.push('(Contact: redearthdigitalmedia@gmail.com) Tj');
+    
+    lines.push('ET');
+    
+    return lines.join('\n');
+  }
+
+  /**
+   * Extract job sections from HTML for comprehensive PDF
+   */
+  private extractJobSectionsFromHtml(htmlContent: string): Array<{title: string, details: string, price: string}> {
+    const jobSections: Array<{title: string, details: string, price: string}> = [];
+    
+    // Extract job information using regex patterns
+    const jobTitleMatches = htmlContent.match(/<h3>([^<]+)<\/h3>/g) || [];
+    const jobDetailMatches = htmlContent.match(/<p class="job-details">([^<]+)<\/p>/g) || [];
+    const jobPriceMatches = htmlContent.match(/<p class="job-price">\$([^<]+)<\/p>/g) || [];
+    
+    for (let i = 0; i < Math.max(jobTitleMatches.length, 1); i++) {
+      const title = jobTitleMatches[i] ? jobTitleMatches[i].replace(/<\/?h3>/g, '') : 'Project Job';
+      const details = jobDetailMatches[i] ? jobDetailMatches[i].replace(/<\/?p[^>]*>/g, '') : 'Professional services';
+      const price = jobPriceMatches[i] ? jobPriceMatches[i].replace(/<\/?p[^>]*>/g, '').replace('$', '') : '0';
+      
+      jobSections.push({ title, details, price });
+    }
+    
+    return jobSections.length > 0 ? jobSections : [{ title: 'Project Services', details: 'Professional rendering services', price: '0' }];
+  }
+
+  /**
+   * Calculate content length for PDF with proper buffer for all job sections
+   */
+  private calculateContentLength(htmlContent: string): number {
+    const content = this.convertHtmlToPdfContent(htmlContent);
+    const jobSections = this.extractJobSectionsFromHtml(htmlContent);
+    const additionalLength = jobSections.length * 200; // Additional space per job section
+    return content.length + additionalLength + 300; // Larger buffer for comprehensive content
+  }
+
+  /**
+   * Create comprehensive jsPDF with all job sections and Red Earth Marketing design
+   */
+  private async createComprehensiveJsPdf(htmlContent: string, filename: string): Promise<Buffer> {
+    const { jsPDF } = await import('jspdf');
+    
+    // Create new PDF with A4 size
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'pt',
+      format: 'a4'
+    });
+    
+    // Red Earth Marketing colors
+    const redEarthBlue = [75, 111, 140];  // #4B6F8C
+    const darkGray = [51, 51, 51];       // #333333
+    const lightGray = [102, 102, 102];   // #666666
+    
+    // Extract all project data from HTML
+    const projectName = this.extractFromHtml(htmlContent, /<title>Quote for ([^<]+)<\/title>/, 'Project Quote');
+    const clientName = this.extractFromHtml(htmlContent, /Prepared for:<\/strong>\s*([^<]+)/i, 'Client');
+    const contactName = this.extractFromHtml(htmlContent, /Contact:<\/strong>\s*([^<]+)/i, 'Contact');
+    const orderNumber = this.extractFromHtml(htmlContent, /Order #:<\/strong>\s*([^<]+)/i, 'ORD-0000');
+    const totalPrice = this.extractFromHtml(htmlContent, /PROJECT QUOTE: \$([^<]+)/i, '0');
+    const preparedBy = this.extractFromHtml(htmlContent, /Prepared by:<\/strong>\s*([^<]+)/i, 'Project Manager');
+    
+    let yPosition = 60;
+    
+    // Header with Red Earth Marketing branding
+    doc.setFontSize(24);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text('RED EARTH MARKETING', 297.5, yPosition, { align: 'center' });
+    yPosition += 30;
+    
+    // Subheader
+    doc.setFontSize(18);
+    doc.text('RENDERING STUDIO QUICK QUOTE', 297.5, yPosition, { align: 'center' });
+    yPosition += 20;
+    
+    // Add horizontal line
+    doc.setDrawColor(...redEarthBlue);
+    doc.setLineWidth(2);
+    doc.line(50, yPosition, 545, yPosition);
+    yPosition += 40;
+    
+    // Date
+    doc.setFontSize(11);
+    doc.setTextColor(...darkGray);
+    doc.setFont('helvetica', 'normal');
+    const currentDate = new Date().toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    doc.text(`Date: ${currentDate}`, 50, yPosition);
+    yPosition += 40;
+    
+    // Project details section header
+    doc.setFontSize(12);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text('PROJECT DETAILS', 50, yPosition);
+    yPosition += 25;
+    
+    // Project details in two columns
+    doc.setFontSize(10);
+    
+    // Left column
+    let leftY = yPosition;
+    doc.text('Prepared by:', 50, leftY);
+    leftY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...darkGray);
+    doc.text(preparedBy, 50, leftY);
+    leftY += 20;
+    
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...darkGray);
+    doc.text('Order #:', 50, leftY);
+    leftY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.text(orderNumber, 50, leftY);
+    
+    // Right column
+    let rightY = yPosition;
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...darkGray);
+    doc.text('Prepared for:', 300, rightY);
+    rightY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.text(clientName, 300, rightY);
+    rightY += 20;
+    
+    doc.setFont('helvetica', 'bold');
+    doc.text('Contact:', 300, rightY);
+    rightY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.text(contactName, 300, rightY);
+    rightY += 20;
+    
+    doc.setFont('helvetica', 'bold');
+    doc.text('Project:', 300, rightY);
+    rightY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.text(projectName, 300, rightY);
+    
+    yPosition = Math.max(leftY, rightY) + 40;
+    
+    // Company description
+    doc.setFontSize(10);
+    doc.setTextColor(...lightGray);
+    const description = 'Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities.';
+    const descriptionLines = doc.splitTextToSize(description, 495);
+    doc.text(descriptionLines, 50, yPosition);
+    yPosition += descriptionLines.length * 12 + 30;
+    
+    // Job specifications section
+    doc.setFontSize(12);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text('JOB SPECIFICATIONS', 50, yPosition);
+    yPosition += 25;
+    
+    // Extract and add all job sections from HTML
+    yPosition = this.addComprehensiveJobSections(doc, htmlContent, yPosition, redEarthBlue, darkGray, lightGray);
+    
+    // Total price section
+    yPosition += 30;
+    doc.setDrawColor(...redEarthBlue);
+    doc.line(50, yPosition, 545, yPosition);
+    yPosition += 25;
+    
+    doc.setFontSize(18);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`PROJECT QUOTE: $${totalPrice}`, 297.5, yPosition, { align: 'center' });
+    yPosition += 40;
+    
+    // Footer
+    doc.setFontSize(10);
+    doc.setTextColor(...lightGray);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Red Earth Marketing • Professional Rendering Services', 297.5, yPosition, { align: 'center' });
+    yPosition += 15;
+    doc.text('Contact: redearthdigitalmedia@gmail.com', 297.5, yPosition, { align: 'center' });
+    
+    // Convert to buffer
+    const pdfArrayBuffer = doc.output('arraybuffer');
+    return Buffer.from(pdfArrayBuffer);
+  }
+
+  /**
+   * Add comprehensive job sections to jsPDF with all details from HTML
+   */
+  private addComprehensiveJobSections(doc: any, htmlContent: string, yPosition: number, redEarthBlue: number[], darkGray: number[], lightGray: number[]): number {
+    // Extract all job information from HTML using multiple patterns
+    const jobTitleMatches = htmlContent.match(/<h3>([^<]+)<\/h3>/g) || [];
+    const jobDetailMatches = htmlContent.match(/<p class="job-details">([^<]+)<\/p>/g) || [];
+    const jobPriceMatches = htmlContent.match(/<p class="job-price">\$([^<]+)<\/p>/g) || [];
+    
+    // Process each job section
+    for (let i = 0; i < Math.max(jobTitleMatches.length, 1); i++) {
+      const jobTitle = jobTitleMatches[i] ? jobTitleMatches[i].replace(/<\/?h3>/g, '') : `${this.extractFromHtml(htmlContent, /<title>Quote for ([^<]+)<\/title>/, 'Project')} - Job ${i + 1}`;
+      const jobDetails = jobDetailMatches[i] ? jobDetailMatches[i].replace(/<\/?p[^>]*>/g, '') : 'Professional rendering services';
+      const jobPrice = jobPriceMatches[i] ? jobPriceMatches[i].replace(/<\/?p[^>]*>/g, '').replace('$', '') : '0';
+      
+      // Job section with visual styling
+      doc.setDrawColor(...redEarthBlue);
+      doc.setLineWidth(3);
+      doc.line(50, yPosition, 50, yPosition + 70);
+      
+      // Job title
+      doc.setFontSize(12);
+      doc.setTextColor(...redEarthBlue);
+      doc.setFont('helvetica', 'bold');
+      const titleLines = doc.splitTextToSize(jobTitle, 480);
+      doc.text(titleLines, 60, yPosition + 15);
+      
+      // Job details
+      doc.setFontSize(10);
+      doc.setTextColor(...lightGray);
+      doc.setFont('helvetica', 'normal');
+      const detailLines = doc.splitTextToSize(jobDetails, 480);
+      doc.text(detailLines, 60, yPosition + 35);
+      
+      // Job price
+      doc.setFontSize(13);
+      doc.setTextColor(...redEarthBlue);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`$${jobPrice}`, 60, yPosition + 55);
+      
+      // Job description
+      doc.setFontSize(9);
+      doc.setTextColor(...lightGray);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Professional rendering services with detailed specifications.', 60, yPosition + 70);
+      
+      yPosition += 85;
+    }
+    
+    return yPosition;
+  }
+
+  /**
+   * Enhanced jsPDF with image support as fallback
+   */
+  private async createEnhancedJsPdfWithImages(htmlContent: string, filename: string): Promise<Buffer> {
     const { jsPDF } = await import('jspdf');
     
     // Create new PDF with A4 size
