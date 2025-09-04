@@ -296,26 +296,27 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   }
 
   /**
-   * Generate PDF from HTML content using Puppeteer to preserve beautiful formatting
+   * Generate PDF using jsPDF for beautiful Red Earth Marketing design
    */
   public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
     try {
-      // First try HTML-to-PDF conversion with Puppeteer to preserve all visual elements
-      const beautifulPdf = await this.convertHtmlToPdfWithPuppeteer(htmlContent);
-      console.log(`Generated beautiful Red Earth Marketing PDF with Puppeteer: ${beautifulPdf.length} bytes`);
+      // Use jsPDF for professional PDF creation with Red Earth Marketing design
+      const beautifulPdf = await this.createJsPdfDocument(htmlContent, filename);
+      console.log(`Generated beautiful Red Earth Marketing PDF with jsPDF: ${beautifulPdf.length} bytes`);
       return beautifulPdf;
-    } catch (puppeteerError) {
-      console.log('Puppeteer conversion failed, trying beautiful PDF fallback:', puppeteerError.message);
+      
+    } catch (jsPdfError) {
+      console.log('jsPDF failed, using enhanced fallback:', jsPdfError.message);
       
       try {
-        // Try our custom beautiful PDF generator as backup
-        const beautifulPdf = await this.createBeautifulRedEarthPdf(htmlContent, filename);
-        console.log(`Generated beautiful Red Earth Marketing PDF with custom generator: ${beautifulPdf.length} bytes`);
+        // Use our enhanced custom PDF generator that preserves design elements  
+        const beautifulPdf = await this.createAdvancedRedEarthPdf(htmlContent, filename);
+        console.log(`Generated Red Earth Marketing PDF with advanced generator: ${beautifulPdf.length} bytes`);
         return beautifulPdf;
       } catch (error) {
         console.error('All PDF generation methods failed:', error);
         
-        // Final fallback that still looks professional
+        // Final basic fallback
         const enhancedPdf = this.createEnhancedFallbackPdf(htmlContent, filename);
         return enhancedPdf;
       }
@@ -323,42 +324,445 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   }
 
   /**
-   * Convert HTML to PDF using Puppeteer to preserve all visual elements
+   * Create beautiful Red Earth Marketing PDF using jsPDF
+   */
+  private async createJsPdfDocument(htmlContent: string, filename: string): Promise<Buffer> {
+    const { jsPDF } = await import('jspdf');
+    
+    // Create new PDF with A4 size
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'pt',
+      format: 'a4'
+    });
+    
+    // Red Earth Marketing colors
+    const redEarthBlue = [75, 111, 140];  // #4B6F8C
+    const darkGray = [51, 51, 51];       // #333333
+    const lightGray = [102, 102, 102];   // #666666
+    
+    // Extract project data from HTML
+    const projectName = this.extractFromHtml(htmlContent, /<title>Quote for ([^<]+)<\/title>/, 'Project Quote');
+    const clientName = this.extractFromHtml(htmlContent, /<strong>Prepared for:<\/strong>\s*([^<]+)/i, 'Client');
+    const contactName = this.extractFromHtml(htmlContent, /<strong>Contact:<\/strong>\s*([^<]+)/i, 'Contact');
+    const orderNumber = this.extractFromHtml(htmlContent, /<strong>Order #:<\/strong>\s*([^<]+)/i, 'ORD-0000');
+    const totalPrice = this.extractFromHtml(htmlContent, /PROJECT QUOTE: \$([^<]+)/i, '0');
+    const preparedBy = this.extractFromHtml(htmlContent, /<strong>Prepared by:<\/strong>\s*([^<]+)/i, 'Project Manager');
+    
+    let yPosition = 60;
+    
+    // Header with Red Earth Marketing branding
+    doc.setFontSize(24);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text('RED EARTH MARKETING', 297.5, yPosition, { align: 'center' });
+    yPosition += 30;
+    
+    // Subheader
+    doc.setFontSize(18);
+    doc.text('RENDERING STUDIO QUICK QUOTE', 297.5, yPosition, { align: 'center' });
+    yPosition += 20;
+    
+    // Add horizontal line
+    doc.setDrawColor(...redEarthBlue);
+    doc.setLineWidth(2);
+    doc.line(50, yPosition, 545, yPosition);
+    yPosition += 40;
+    
+    // Date
+    doc.setFontSize(11);
+    doc.setTextColor(...darkGray);
+    doc.setFont('helvetica', 'normal');
+    const currentDate = new Date().toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    doc.text(`Date: ${currentDate}`, 50, yPosition);
+    yPosition += 40;
+    
+    // Project details in two columns
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'bold');
+    
+    // Left column
+    let leftY = yPosition;
+    doc.text('Prepared by:', 50, leftY);
+    leftY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.text(preparedBy, 50, leftY);
+    leftY += 25;
+    
+    doc.setFont('helvetica', 'bold');
+    doc.text('Order #:', 50, leftY);
+    leftY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.text(orderNumber, 50, leftY);
+    
+    // Right column
+    let rightY = yPosition;
+    doc.setFont('helvetica', 'bold');
+    doc.text('Prepared for:', 300, rightY);
+    rightY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.text(clientName, 300, rightY);
+    rightY += 25;
+    
+    doc.setFont('helvetica', 'bold');
+    doc.text('Contact:', 300, rightY);
+    rightY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.text(contactName, 300, rightY);
+    rightY += 25;
+    
+    doc.setFont('helvetica', 'bold');
+    doc.text('Project:', 300, rightY);
+    rightY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.text(projectName, 300, rightY);
+    
+    yPosition = Math.max(leftY, rightY) + 40;
+    
+    // Company description
+    doc.setFontSize(10);
+    doc.setTextColor(...lightGray);
+    const description = 'Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities.';
+    const descriptionLines = doc.splitTextToSize(description, 495);
+    doc.text(descriptionLines, 50, yPosition);
+    yPosition += descriptionLines.length * 12 + 30;
+    
+    // Job sections (extract from HTML)
+    yPosition = this.addJobSectionsToJsPdf(doc, htmlContent, yPosition, redEarthBlue, darkGray, lightGray);
+    
+    // Total price section
+    yPosition += 20;
+    doc.setDrawColor(...redEarthBlue);
+    doc.line(50, yPosition, 545, yPosition);
+    yPosition += 25;
+    
+    doc.setFontSize(18);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`PROJECT QUOTE: $${totalPrice}`, 297.5, yPosition, { align: 'center' });
+    yPosition += 40;
+    
+    // Footer
+    doc.setFontSize(10);
+    doc.setTextColor(...lightGray);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Red Earth Marketing • Professional Rendering Services', 297.5, yPosition, { align: 'center' });
+    yPosition += 15;
+    doc.text('Contact: redearthdigitalmedia@gmail.com', 297.5, yPosition, { align: 'center' });
+    
+    // Convert to buffer
+    const pdfArrayBuffer = doc.output('arraybuffer');
+    return Buffer.from(pdfArrayBuffer);
+  }
+
+  /**
+   * Add job sections to jsPDF document
+   */
+  private addJobSectionsToJsPdf(doc: any, htmlContent: string, yPosition: number, redEarthBlue: number[], darkGray: number[], lightGray: number[]): number {
+    // Extract job information from HTML
+    const jobMatches = htmlContent.match(/<h3>([^<]+)<\/h3>/g);
+    const detailMatches = htmlContent.match(/<p class="job-details">([^<]+)<\/p>/g);
+    const priceMatches = htmlContent.match(/<p class="job-price">\$([^<]+)<\/p>/g);
+    
+    if (jobMatches && detailMatches && priceMatches) {
+      for (let i = 0; i < jobMatches.length; i++) {
+        const jobTitle = jobMatches[i].replace(/<\/?h3>/g, '');
+        const jobDetails = detailMatches[i] ? detailMatches[i].replace(/<\/?p[^>]*>/g, '') : '';
+        const jobPrice = priceMatches[i] ? priceMatches[i].replace(/<\/?p[^>]*>/g, '').replace('$', '') : '0';
+        
+        // Job section background (simulate with border)
+        doc.setDrawColor(...redEarthBlue);
+        doc.setLineWidth(3);
+        doc.line(50, yPosition, 50, yPosition + 60);
+        
+        // Job title
+        doc.setFontSize(12);
+        doc.setTextColor(...redEarthBlue);
+        doc.setFont('helvetica', 'bold');
+        doc.text(jobTitle, 60, yPosition + 15);
+        
+        // Job details
+        doc.setFontSize(10);
+        doc.setTextColor(...lightGray);
+        doc.setFont('helvetica', 'normal');
+        doc.text(jobDetails, 60, yPosition + 30);
+        
+        // Job price
+        doc.setFontSize(12);
+        doc.setTextColor(...redEarthBlue);
+        doc.setFont('helvetica', 'bold');
+        doc.text(`$${jobPrice}`, 60, yPosition + 45);
+        
+        yPosition += 75;
+      }
+    }
+    
+    return yPosition;
+  }
+
+  /**
+   * Old React-PDF function (keeping for reference)
+   */
+  private async createReactPdfDocument(htmlContent: string, filename: string): Promise<Buffer> {
+    const ReactPDF = await import('@react-pdf/renderer');
+    const { Document, Page, Text, View, StyleSheet, Image, PDFDownloadLink, renderToBuffer } = ReactPDF;
+    
+    // Extract project data from HTML
+    const projectName = this.extractFromHtml(htmlContent, /<title>Quote for ([^<]+)<\/title>/, 'Project Quote');
+    const clientName = this.extractFromHtml(htmlContent, /<strong>Prepared for:<\/strong>\s*([^<]+)/i, 'Client');
+    const contactName = this.extractFromHtml(htmlContent, /<strong>Contact:<\/strong>\s*([^<]+)/i, 'Contact');
+    const orderNumber = this.extractFromHtml(htmlContent, /<strong>Order #:<\/strong>\s*([^<]+)/i, 'ORD-0000');
+    const totalPrice = this.extractFromHtml(htmlContent, /PROJECT QUOTE: \$([^<]+)/i, '0');
+    const preparedBy = this.extractFromHtml(htmlContent, /<strong>Prepared by:<\/strong>\s*([^<]+)/i, 'Project Manager');
+    
+    // Red Earth Marketing color scheme
+    const redEarthBlue = '#4B6F8C';  // hsl(211.5789, 51.3514%, 45%)
+    const darkGray = '#333333';
+    const lightGray = '#666666';
+    
+    // Define styles for beautiful PDF
+    const styles = StyleSheet.create({
+      page: {
+        fontFamily: 'Helvetica',
+        fontSize: 11,
+        padding: 30,
+        backgroundColor: '#FFFFFF',
+        color: darkGray,
+        lineHeight: 1.5
+      },
+      header: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: redEarthBlue,
+        textAlign: 'center',
+        marginBottom: 10,
+        borderBottom: `2px solid ${redEarthBlue}`,
+        paddingBottom: 10
+      },
+      subheader: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: redEarthBlue,
+        textAlign: 'center',
+        marginBottom: 30
+      },
+      section: {
+        marginBottom: 20
+      },
+      detailsGrid: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: 30
+      },
+      detailColumn: {
+        width: '48%'
+      },
+      label: {
+        fontWeight: 'bold',
+        fontSize: 10,
+        color: darkGray,
+        marginBottom: 5
+      },
+      value: {
+        fontSize: 11,
+        color: darkGray,
+        marginBottom: 10
+      },
+      jobSection: {
+        marginBottom: 25,
+        padding: 15,
+        backgroundColor: '#F8F9FA',
+        borderLeft: `4px solid ${redEarthBlue}`
+      },
+      jobTitle: {
+        fontSize: 14,
+        fontWeight: 'bold',
+        color: redEarthBlue,
+        marginBottom: 8
+      },
+      jobDetails: {
+        fontSize: 11,
+        color: lightGray,
+        marginBottom: 5
+      },
+      jobPrice: {
+        fontSize: 13,
+        fontWeight: 'bold',
+        color: redEarthBlue,
+        marginBottom: 8
+      },
+      totalSection: {
+        marginTop: 30,
+        paddingTop: 20,
+        borderTop: `2px solid ${redEarthBlue}`,
+        textAlign: 'center'
+      },
+      totalPrice: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: redEarthBlue
+      },
+      footer: {
+        marginTop: 40,
+        fontSize: 10,
+        color: lightGray,
+        textAlign: 'center'
+      },
+      description: {
+        fontSize: 10,
+        color: lightGray,
+        lineHeight: 1.4,
+        marginBottom: 20
+      }
+    });
+
+    // Create PDF document structure
+    const MyDocument = () => (
+      Document({}, 
+        Page({ size: 'A4', style: styles.page },
+          View({ style: styles.section },
+            Text({ style: styles.header }, 'RED EARTH MARKETING'),
+            Text({ style: styles.subheader }, 'RENDERING STUDIO QUICK QUOTE')
+          ),
+          
+          View({ style: styles.section },
+            Text({ style: styles.value }, `Date: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`)
+          ),
+
+          View({ style: styles.detailsGrid },
+            View({ style: styles.detailColumn },
+              Text({ style: styles.label }, 'Prepared by:'),
+              Text({ style: styles.value }, preparedBy),
+              Text({ style: styles.label }, 'Order #:'),
+              Text({ style: styles.value }, orderNumber)
+            ),
+            View({ style: styles.detailColumn },
+              Text({ style: styles.label }, 'Prepared for:'),
+              Text({ style: styles.value }, clientName),
+              Text({ style: styles.label }, 'Contact:'),
+              Text({ style: styles.value }, contactName),
+              Text({ style: styles.label }, 'Project:'),
+              Text({ style: styles.value }, projectName)
+            )
+          ),
+
+          View({ style: styles.section },
+            Text({ style: styles.description }, 
+              'Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. ' +
+              'Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities.'
+            )
+          ),
+
+          // Extract and display job sections from HTML
+          ...this.extractJobSectionsForPdf(htmlContent, styles),
+
+          View({ style: styles.totalSection },
+            Text({ style: styles.totalPrice }, `PROJECT QUOTE: $${totalPrice}`)
+          ),
+
+          View({ style: styles.footer },
+            Text({}, 'Red Earth Marketing • Professional Rendering Services'),
+            Text({}, 'Contact: redearthdigitalmedia@gmail.com')
+          )
+        )
+      )
+    );
+
+    // Render PDF to buffer
+    const pdfBuffer = await renderToBuffer(MyDocument());
+    return pdfBuffer;
+  }
+
+  /**
+   * Extract job sections from HTML for PDF rendering
+   */
+  private extractJobSectionsForPdf(htmlContent: string, styles: any): any[] {
+    const jobSections: any[] = [];
+    
+    // Extract job information using regex patterns
+    const jobMatches = htmlContent.match(/<h3>([^<]+)<\/h3>\s*<p class="job-details">([^<]+)<\/p>\s*<p class="job-price">\$([^<]+)<\/p>/g);
+    
+    if (jobMatches) {
+      jobMatches.forEach((match, index) => {
+        const titleMatch = match.match(/<h3>([^<]+)<\/h3>/);
+        const detailsMatch = match.match(/<p class="job-details">([^<]+)<\/p>/);
+        const priceMatch = match.match(/<p class="job-price">\$([^<]+)<\/p>/);
+        
+        if (titleMatch && detailsMatch && priceMatch) {
+          jobSections.push(
+            View({ style: styles.jobSection },
+              Text({ style: styles.jobTitle }, titleMatch[1]),
+              Text({ style: styles.jobDetails }, detailsMatch[1]),
+              Text({ style: styles.jobPrice }, `$${priceMatch[1]}`),
+              Text({ style: styles.jobDetails }, 'Professional rendering services with detailed specifications.')
+            )
+          );
+        }
+      });
+    }
+    
+    return jobSections;
+  }
+
+  /**
+   * Legacy Puppeteer function (kept for reference)
    */
   private async convertHtmlToPdfWithPuppeteer(htmlContent: string): Promise<Buffer> {
     const puppeteer = await import('puppeteer');
     
+    // Configure for Replit environment with proper Chrome path
     const browser = await puppeteer.default.launch({
       headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+      executablePath: '/home/runner/.cache/puppeteer/chrome/linux-139.0.7258.138/chrome-linux64/chrome',
+      args: [
+        '--no-sandbox', 
+        '--disable-setuid-sandbox', 
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--disable-extensions',
+        '--no-first-run',
+        '--disable-default-apps',
+        '--disable-features=TranslateUI',
+        '--disable-ipc-flooding-protection'
+      ]
     });
     
     try {
       const page = await browser.newPage();
       
-      // Set page size and wait for assets to load
-      await page.setViewport({ width: 1200, height: 800 });
+      // Set proper viewport for consistent rendering
+      await page.setViewport({ width: 1200, height: 1600 });
       
-      // Set the HTML content with base URL for assets
-      await page.setContent(htmlContent, {
+      // Modify HTML to use absolute URLs for images
+      const baseUrl = 'https://965d445a-31ec-40d6-902e-d0c28dc46e6c-00-7p6c50nk53wx.picard.replit.dev';
+      const htmlWithAbsoluteUrls = htmlContent.replace(/src="\/attached_assets/g, `src="${baseUrl}/attached_assets`);
+      
+      // Set the HTML content and wait for all resources
+      await page.setContent(htmlWithAbsoluteUrls, {
         waitUntil: ['networkidle0', 'domcontentloaded'],
         timeout: 30000
       });
       
-      // Wait a bit more for any dynamic content and assets
-      await page.waitForTimeout(1000);
+      // Wait for images to load completely
+      await page.waitForTimeout(2000);
       
-      // Generate PDF with professional settings
+      // Generate PDF with proper settings for Red Earth Marketing design
       const pdfBuffer = await page.pdf({
         format: 'A4',
-        printBackground: true,  // This preserves colors and backgrounds
+        printBackground: true,  // Preserves Red Earth colors and styling
         margin: {
-          top: '0.5in',
-          right: '0.5in', 
-          bottom: '0.5in',
-          left: '0.5in'
+          top: '0.4in',
+          right: '0.4in', 
+          bottom: '0.4in',
+          left: '0.4in'
         },
-        preferCSSPageSize: false
+        preferCSSPageSize: false,
+        scale: 0.8  // Prevent content from going off page
       });
       
       return Buffer.from(pdfBuffer);
@@ -368,9 +772,9 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   }
 
   /**
-   * Create beautiful Red Earth Marketing PDF that preserves design and project details
+   * Create advanced Red Earth Marketing PDF with proper layout and design preservation
    */
-  private async createBeautifulRedEarthPdf(htmlContent: string, filename: string): Promise<Buffer> {
+  private async createAdvancedRedEarthPdf(htmlContent: string, filename: string): Promise<Buffer> {
     // Extract project information directly from the filename pattern and HTML
     const filenameParts = filename.match(/Quote_(.+)_ORD-(\d+)/);
     const projectName = filenameParts ? filenameParts[1] : this.extractFromHtml(htmlContent, /<title>Quote for ([^<]+)<\/title>/, 'Project');
