@@ -300,26 +300,17 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
    */
   public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
     try {
-      // Use enhanced jsPDF that includes all job sections and formatting
-      const comprehensivePdf = await this.createComprehensiveJsPdf(htmlContent, filename);
-      console.log(`Generated comprehensive jsPDF with all content: ${comprehensivePdf.length} bytes`);
-      return comprehensivePdf;
+      // Use simple text-only jsPDF without images to avoid file size issues
+      const simpleTextPdf = await this.createSimpleTextPdf(htmlContent, filename);
+      console.log(`Generated simple text PDF: ${simpleTextPdf.length} bytes`);
+      return simpleTextPdf;
       
-    } catch (jsPdfError) {
-      console.log('Comprehensive jsPDF failed, using fallback:', jsPdfError.message);
+    } catch (error) {
+      console.error('PDF generation failed:', error);
       
-      try {
-        // Basic jsPDF fallback
-        const basicPdf = await this.createEnhancedJsPdfWithImages(htmlContent, filename);
-        console.log(`Generated basic jsPDF: ${basicPdf.length} bytes`);
-        return basicPdf;
-      } catch (error) {
-        console.error('All PDF generation methods failed:', error);
-        
-        // Final fallback
-        const enhancedPdf = this.createEnhancedFallbackPdf(htmlContent, filename);
-        return enhancedPdf;
-      }
+      // Final fallback
+      const enhancedPdf = this.createEnhancedFallbackPdf(htmlContent, filename);
+      return enhancedPdf;
     }
   }
 
@@ -609,40 +600,52 @@ ${550 + this.calculateContentLength(htmlContent)}
     
     let yPosition = 60;
     
-    // Add Red Earth Marketing logo at the top
-    try {
-      // Try to add the Red Earth Marketing logo
-      const logoPath = '/attached_assets/REM Social Profile Image-01_1756234997125.png';
-      const logoBase64 = await this.getImageAsBase64(logoPath);
-      if (logoBase64) {
-        doc.addImage(logoBase64, 'PNG', 50, yPosition, 80, 80);
-      }
-    } catch (logoError) {
-      console.log('Could not load logo image:', logoError.message);
-    }
-    
-    // Header with Red Earth Marketing branding (positioned next to logo)
+    // Header with Red Earth Marketing branding
     doc.setFontSize(24);
     doc.setTextColor(...redEarthBlue);
     doc.setFont('helvetica', 'bold');
-    doc.text('RED EARTH MARKETING', 150, yPosition + 25);
-    yPosition += 50;
+    doc.text('RED EARTH MARKETING', 297.5, yPosition, { align: 'center' });
+    yPosition += 30;
     
     // Subheader
     doc.setFontSize(18);
-    doc.text('RENDERING STUDIO QUICK QUOTE', 150, yPosition + 15);
-    yPosition += 40;
+    doc.text('RENDERING STUDIO QUICK QUOTE', 297.5, yPosition, { align: 'center' });
+    yPosition += 20;
     
     // Add horizontal line
     doc.setDrawColor(...redEarthBlue);
     doc.setLineWidth(2);
     doc.line(50, yPosition, 545, yPosition);
-    yPosition += 40;
+    yPosition += 30;
     
-    // Date
-    doc.setFontSize(11);
+    // Personalized greeting from HTML
+    const greetingText = this.extractFromHtml(htmlContent, /<p>([^,]+),<\/p>/, contactName);
+    doc.setFontSize(12);
     doc.setTextColor(...darkGray);
     doc.setFont('helvetica', 'normal');
+    doc.text(`${greetingText},`, 50, yPosition);
+    yPosition += 25;
+    
+    // Add Red Earth Marketing intro copy from HTML template
+    doc.setFontSize(10);
+    doc.setTextColor(...darkGray);
+    const introText = 'Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities.';
+    const introLines = doc.splitTextToSize(introText, 495);
+    doc.text(introLines, 50, yPosition);
+    yPosition += introLines.length * 12 + 15;
+    
+    const experienceText = 'With over two decades of experience, Red Earth has been involved in the creation and oversight of the strategy, leadership, and direct success of some of the best master-planned, private club and new home communities in North America and the Caribbean.';
+    const experienceLines = doc.splitTextToSize(experienceText, 495);
+    doc.text(experienceLines, 50, yPosition);
+    yPosition += experienceLines.length * 12 + 15;
+    
+    const teamText = 'With a team of North Carolina based, experienced professionals dedicated to understanding your unique needs, we craft tailored solutions that align with your vision and objectives to sell more homes and communities quicker.';
+    const teamLines = doc.splitTextToSize(teamText, 495);
+    doc.text(teamLines, 50, yPosition);
+    yPosition += teamLines.length * 12 + 20;
+    
+    // Date and project info
+    doc.setFontSize(11);
     const currentDate = new Date().toLocaleDateString('en-US', { 
       year: 'numeric', 
       month: 'long', 
@@ -760,19 +763,7 @@ ${550 + this.calculateContentLength(htmlContent)}
       const jobDetails = jobDetailMatches[i] ? jobDetailMatches[i].replace(/<\/?p[^>]*>/g, '') : 'Professional rendering services';
       const jobPrice = jobPriceMatches[i] ? jobPriceMatches[i].replace(/<\/?p[^>]*>/g, '').replace('$', '') : '0';
       
-      // Add job type thumbnail image
-      try {
-        const thumbnailPath = this.getThumbnailForJobType(
-          this.extractJobTypeFromTitle(jobTitle), 
-          this.extractJobOptionFromDetails(jobDetails)
-        );
-        const imageBase64 = await this.getImageAsBase64(thumbnailPath);
-        if (imageBase64) {
-          doc.addImage(imageBase64, 'JPEG', 60, yPosition, 60, 45);
-        }
-      } catch (imageError) {
-        console.log('Could not load thumbnail image:', imageError.message);
-      }
+      // Skip images in PDF to avoid massive file sizes - focus on text content
       
       // Job section with visual styling (adjusted for image)
       doc.setDrawColor(...redEarthBlue);
@@ -812,68 +803,158 @@ ${550 + this.calculateContentLength(htmlContent)}
   }
 
   /**
-   * Load image as base64 for embedding in PDF
+   * Create simple text-only PDF with all intro copy and content
    */
-  private async getImageAsBase64(imagePath: string): Promise<string | null> {
-    try {
-      const fs = await import('fs');
-      const path = await import('path');
+  private async createSimpleTextPdf(htmlContent: string, filename: string): Promise<Buffer> {
+    const { jsPDF } = await import('jspdf');
+    
+    // Create new PDF
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'pt',
+      format: 'a4'
+    });
+    
+    // Red Earth Marketing colors
+    const redEarthBlue = [75, 111, 140];
+    const darkGray = [51, 51, 51];
+    const lightGray = [102, 102, 102];
+    
+    // Extract project data
+    const projectName = this.extractFromHtml(htmlContent, /<title>Quote for ([^<]+)<\/title>/, 'Project Quote');
+    const clientName = this.extractFromHtml(htmlContent, /Prepared for:<\/strong>\s*([^<]+)/i, 'Client');
+    const contactName = this.extractFromHtml(htmlContent, /Contact:<\/strong>\s*([^<]+)/i, 'Contact');
+    const orderNumber = this.extractFromHtml(htmlContent, /Order #:<\/strong>\s*([^<]+)/i, 'ORD-0000');
+    const totalPrice = this.extractFromHtml(htmlContent, /PROJECT QUOTE: \$([^<]+)/i, '0');
+    const preparedBy = this.extractFromHtml(htmlContent, /Prepared by:<\/strong>\s*([^<]+)/i, 'Project Manager');
+    const greetingText = this.extractFromHtml(htmlContent, /<p>([^,]+),<\/p>/, contactName);
+    
+    let yPosition = 60;
+    
+    // Header
+    doc.setFontSize(24);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text('RED EARTH MARKETING', 297.5, yPosition, { align: 'center' });
+    yPosition += 30;
+    
+    doc.setFontSize(18);
+    doc.text('RENDERING STUDIO QUICK QUOTE', 297.5, yPosition, { align: 'center' });
+    yPosition += 30;
+    
+    // Date
+    doc.setFontSize(11);
+    doc.setTextColor(...darkGray);
+    doc.setFont('helvetica', 'normal');
+    const currentDate = new Date().toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    doc.text(`Date: ${currentDate}`, 50, yPosition);
+    yPosition += 30;
+    
+    // Personalized greeting
+    doc.setFontSize(12);
+    doc.text(`${greetingText},`, 50, yPosition);
+    yPosition += 25;
+    
+    // Intro copy paragraphs
+    doc.setFontSize(10);
+    const introText = 'Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities.';
+    const introLines = doc.splitTextToSize(introText, 495);
+    doc.text(introLines, 50, yPosition);
+    yPosition += introLines.length * 12 + 15;
+    
+    const experienceText = 'With over two decades of experience, Red Earth has been involved in the creation and oversight of the strategy, leadership, and direct success of some of the best master-planned, private club and new home communities in North America and the Caribbean.';
+    const experienceLines = doc.splitTextToSize(experienceText, 495);
+    doc.text(experienceLines, 50, yPosition);
+    yPosition += experienceLines.length * 12 + 15;
+    
+    const teamText = 'With a team of North Carolina based, experienced professionals dedicated to understanding your unique needs, we craft tailored solutions that align with your vision and objectives to sell more homes and communities quicker.';
+    const teamLines = doc.splitTextToSize(teamText, 495);
+    doc.text(teamLines, 50, yPosition);
+    yPosition += teamLines.length * 12 + 25;
+    
+    // Project details header
+    doc.setFontSize(12);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text('PROJECT DETAILS', 50, yPosition);
+    yPosition += 25;
+    
+    // Project info
+    doc.setFontSize(10);
+    doc.setTextColor(...darkGray);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Prepared by: ${preparedBy}`, 50, yPosition);
+    yPosition += 15;
+    doc.text(`Prepared for: ${clientName}`, 50, yPosition);
+    yPosition += 15;
+    doc.text(`Contact: ${contactName}`, 50, yPosition);
+    yPosition += 15;
+    doc.text(`Project: ${projectName}`, 50, yPosition);
+    yPosition += 15;
+    doc.text(`Order #: ${orderNumber}`, 50, yPosition);
+    yPosition += 30;
+    
+    // Job specifications
+    doc.setFontSize(12);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text('JOB SPECIFICATIONS', 50, yPosition);
+    yPosition += 25;
+    
+    // Add job sections (text only)
+    const jobTitleMatches = htmlContent.match(/<h3>([^<]+)<\/h3>/g) || [];
+    const jobDetailMatches = htmlContent.match(/<p class="job-details">([^<]+)<\/p>/g) || [];
+    const jobPriceMatches = htmlContent.match(/<p class="job-price">\$([^<]+)<\/p>/g) || [];
+    
+    for (let i = 0; i < Math.max(jobTitleMatches.length, 1); i++) {
+      const jobTitle = jobTitleMatches[i] ? jobTitleMatches[i].replace(/<\/?h3>/g, '') : `${projectName} - Job ${i + 1}`;
+      const jobDetails = jobDetailMatches[i] ? jobDetailMatches[i].replace(/<\/?p[^>]*>/g, '') : 'Professional rendering services';
+      const jobPrice = jobPriceMatches[i] ? jobPriceMatches[i].replace(/<\/?p[^>]*>/g, '').replace('$', '') : '0';
       
-      // Handle absolute paths and relative paths
-      const fullPath = imagePath.startsWith('/') 
-        ? path.join(process.cwd(), imagePath.substring(1))
-        : path.join(process.cwd(), imagePath);
+      // Job title
+      doc.setFontSize(11);
+      doc.setTextColor(...redEarthBlue);
+      doc.setFont('helvetica', 'bold');
+      doc.text(jobTitle, 50, yPosition);
+      yPosition += 20;
       
-      if (fs.existsSync(fullPath)) {
-        const imageBuffer = fs.readFileSync(fullPath);
-        const base64 = imageBuffer.toString('base64');
-        const extension = path.extname(fullPath).toLowerCase();
-        
-        // Return data URL format for jsPDF
-        if (extension === '.png') {
-          return `data:image/png;base64,${base64}`;
-        } else if (extension === '.jpg' || extension === '.jpeg') {
-          return `data:image/jpeg;base64,${base64}`;
-        }
-      }
+      // Job details
+      doc.setFontSize(9);
+      doc.setTextColor(...lightGray);
+      doc.setFont('helvetica', 'normal');
+      const detailLines = doc.splitTextToSize(jobDetails, 495);
+      doc.text(detailLines, 50, yPosition);
+      yPosition += detailLines.length * 11 + 10;
       
-      return null;
-    } catch (error) {
-      console.log('Error loading image:', error.message);
-      return null;
+      // Job price
+      doc.setFontSize(12);
+      doc.setTextColor(...redEarthBlue);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`$${jobPrice}`, 50, yPosition);
+      yPosition += 25;
     }
-  }
-
-  /**
-   * Extract job type from job title for thumbnail selection
-   */
-  private extractJobTypeFromTitle(title: string): string {
-    const lowerTitle = title.toLowerCase();
-    if (lowerTitle.includes('rendering') || lowerTitle.includes('exterior') || lowerTitle.includes('interior')) {
-      return 'RENDERINGS';
-    } else if (lowerTitle.includes('floorplan') || lowerTitle.includes('floor plan')) {
-      return 'FLOORPLANS';
-    } else if (lowerTitle.includes('site plan')) {
-      return 'SITE_PLANS';
-    } else if (lowerTitle.includes('virtual staging') || lowerTitle.includes('staging')) {
-      return 'VIRTUAL_STAGING';
-    }
-    return 'RENDERINGS'; // Default
-  }
-
-  /**
-   * Extract job option from details for more specific thumbnail selection
-   */
-  private extractJobOptionFromDetails(details: string): string {
-    const lowerDetails = details.toLowerCase();
-    if (lowerDetails.includes('exterior')) {
-      return 'Exterior';
-    } else if (lowerDetails.includes('interior')) {
-      return 'Interior';
-    } else if (lowerDetails.includes('floorplan') || lowerDetails.includes('floor plan')) {
-      return 'Black and White';
-    }
-    return '';
+    
+    // Total price
+    yPosition += 20;
+    doc.setFontSize(18);
+    doc.setTextColor(...redEarthBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`PROJECT QUOTE: $${totalPrice}`, 297.5, yPosition, { align: 'center' });
+    yPosition += 30;
+    
+    // Footer
+    doc.setFontSize(9);
+    doc.setTextColor(...lightGray);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Red Earth Marketing • Professional Rendering Services', 297.5, yPosition, { align: 'center' });
+    
+    // Convert to buffer
+    const pdfArrayBuffer = doc.output('arraybuffer');
+    return Buffer.from(pdfArrayBuffer);
   }
 
   /**
