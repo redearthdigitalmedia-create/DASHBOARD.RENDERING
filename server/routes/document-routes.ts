@@ -138,7 +138,7 @@ export function documentRoutes(app: Express): void {
     }
   });
 
-  // Test email endpoint without PDF generation
+  // Test email endpoint with real PDF generation
   app.post("/api/test-email/:id", async (req, res) => {
     try {
       const projectId = req.params.id;
@@ -151,11 +151,8 @@ export function documentRoutes(app: Express): void {
         });
       }
 
-      // Create a simple test PDF buffer
-      const testPdfContent = "Test PDF content for email functionality test";
-      const testPdfBuffer = Buffer.from(testPdfContent);
-
-      await documentGenerator.emailService.sendQuoteDocument(project, testPdfBuffer, 'john@redearthmarketing.com');
+      // Generate the same PDF that gets sent via email
+      await documentGenerator.generateAndEmailQuoteDocument(project, 'john@redearthmarketing.com');
       
       res.json({ 
         success: true, 

@@ -293,80 +293,173 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   }
 
   /**
-   * Generate PDF from HTML content using PDFKit
+   * Generate PDF from HTML content using PDFKit - Adobe compatible
    */
   public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
     return new Promise((resolve, reject) => {
       try {
-        const doc = new PDFDocument({ margin: 50 });
-        const chunks: Buffer[] = [];
+        const doc = new PDFDocument({
+          margin: 72, // 1 inch margins
+          size: 'A4',
+          bufferPages: true,
+          autoFirstPage: true,
+          info: {
+            Title: 'Red Earth Marketing Quote',
+            Author: 'Red Earth Marketing',
+            Subject: 'Rendering Services Quote',
+            Creator: 'Red Earth Marketing Quote System'
+          }
+        });
+        const chunks: any[] = [];
         
         // Collect PDF data into chunks
-        doc.on('data', (chunk) => chunks.push(chunk));
+        doc.on('data', (chunk: any) => chunks.push(chunk));
         doc.on('end', () => {
-          const pdfBuffer = Buffer.concat(chunks);
-          resolve(pdfBuffer);
+          try {
+            const pdfBuffer = Buffer.concat(chunks);
+            console.log(`Generated PDF with ${pdfBuffer.length} bytes`);
+            resolve(pdfBuffer);
+          } catch (error) {
+            console.error('Error creating PDF buffer:', error);
+            reject(error);
+          }
         });
-        doc.on('error', (err) => reject(err));
+        doc.on('error', (err: any) => {
+          console.error('PDFKit error:', err);
+          reject(err);
+        });
         
-        // Extract text content from HTML
-        const textContent = this.extractTextFromHTML(htmlContent);
+        // Extract clean text content from HTML
+        const textContent = this.extractDetailedTextFromHTML(htmlContent);
         
-        // Add Red Earth Marketing header
-        doc.fillColor('#2874A6') // Red Earth blue color
-           .fontSize(18)
-           .text('RED EARTH MARKETING', { align: 'center' })
-           .moveDown(0.5);
+        // Add Red Earth Marketing logo area (placeholder)
+        doc.fillColor('#2874A6')
+           .fontSize(24)
+           .font('Helvetica-Bold')
+           .text('RED EARTH MARKETING', { align: 'center' });
         
-        doc.fontSize(14)
-           .text('RENDERING STUDIO QUICK QUOTE', { align: 'center' })
-           .moveDown(1);
+        doc.moveDown(0.5);
         
-        // Add content
+        doc.fontSize(18)
+           .font('Helvetica')
+           .text('RENDERING STUDIO QUICK QUOTE', { align: 'center' });
+        
+        doc.moveDown(1);
+        
+        // Add a decorative line
+        doc.moveTo(72, doc.y)
+           .lineTo(doc.page.width - 72, doc.y)
+           .lineWidth(2)
+           .stroke('#2874A6');
+        
+        doc.moveDown(1);
+        
+        // Add date
+        const currentDate = new Date().toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long', 
+          day: 'numeric'
+        });
         doc.fillColor('#000000')
-           .fontSize(10)
-           .text(textContent, {
-             width: doc.page.width - 100,
-             align: 'left'
+           .fontSize(12)
+           .font('Helvetica')
+           .text(`Date: ${currentDate}`, { align: 'right' });
+        
+        doc.moveDown(1);
+        
+        // Add content with proper spacing and formatting
+        const lines = textContent.split('\\n').filter(line => line.trim().length > 0);
+        
+        doc.fontSize(11)
+           .font('Helvetica');
+        
+        let currentY = doc.y;
+        
+        lines.forEach((line, index) => {
+          const trimmedLine = line.trim();
+          if (trimmedLine.length === 0) return;
+          
+          // Check if we need a new page
+          if (currentY > doc.page.height - 100) {
+            doc.addPage();
+            currentY = 72;
+          }
+          
+          // Special formatting for certain lines
+          if (trimmedLine.includes('RED EARTH MARKETING') || trimmedLine.includes('QUOTE')) {
+            doc.fontSize(14).font('Helvetica-Bold').fillColor('#2874A6');
+          } else if (trimmedLine.startsWith('$')) {
+            doc.fontSize(12).font('Helvetica-Bold').fillColor('#2874A6');
+          } else {
+            doc.fontSize(11).font('Helvetica').fillColor('#000000');
+          }
+          
+          doc.text(trimmedLine, 72, currentY, {
+            width: doc.page.width - 144,
+            align: 'left'
+          });
+          
+          currentY = doc.y + 6;
+        });
+        
+        // Add a final decorative element
+        doc.moveTo(72, doc.y + 20)
+           .lineTo(doc.page.width - 72, doc.y + 20)
+           .lineWidth(1)
+           .stroke('#CCCCCC');
+        
+        // Add footer with contact information
+        const footerY = doc.page.height - 50;
+        doc.fontSize(9)
+           .font('Helvetica')
+           .fillColor('#666666')
+           .text('Red Earth Marketing • Professional Rendering Services', 72, footerY, {
+             width: doc.page.width - 144,
+             align: 'center'
            });
         
         // Finalize the PDF
         doc.end();
         
       } catch (error) {
-        console.error('PDFKit generation failed:', error);
-        
-        // Create a minimal fallback PDF
-        const doc = new PDFDocument();
-        const chunks: Buffer[] = [];
-        
-        doc.on('data', (chunk) => chunks.push(chunk));
-        doc.on('end', () => {
-          const pdfBuffer = Buffer.concat(chunks);
-          resolve(pdfBuffer);
-        });
-        
-        doc.fontSize(16)
-           .text('RED EARTH MARKETING QUOTE', 50, 50)
-           .fontSize(12)
-           .text('Quote document generated', 50, 100)
-           .text(`File: ${filename}`, 50, 120);
-        
-        doc.end();
+        console.error('PDFKit generation completely failed:', error);
+        reject(error);
       }
     });
   }
   
   /**
-   * Extract text content from HTML
+   * Extract detailed text content from HTML for enhanced PDF
    */
-  private extractTextFromHTML(htmlContent: string): string {
+  private extractDetailedTextFromHTML(htmlContent: string): string {
     return htmlContent
       .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '') // Remove scripts
-      .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')   // Remove styles  
-      .replace(/<[^>]*>/g, ' ')                         // Replace tags with spaces
+      .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')   // Remove styles
+      .replace(/<img[^>]*>/gi, '[Image]')               // Replace images with placeholder
+      .replace(/<br[^>]*>/gi, '\\n')                    // Convert breaks to literal newlines
+      .replace(/<\/p>/gi, '\\n\\n')                     // Convert paragraph ends to double newlines
+      .replace(/<h[1-6][^>]*>/gi, '\\n')                // Add newlines before headers
+      .replace(/<\/h[1-6]>/gi, '\\n')                   // Add newlines after headers
+      .replace(/<li[^>]*>/gi, '• ')                     // Convert list items to bullets
+      .replace(/<[^>]*>/g, ' ')                         // Replace remaining tags with spaces
       .replace(/\s+/g, ' ')                             // Normalize spaces
+      .replace(/\\n\s+/g, '\\n')                        // Clean up newlines
+      .replace(/\\n{3,}/g, '\\n\\n')                    // Limit consecutive newlines
       .trim();
+  }
+  
+  /**
+   * Extract clean text content from HTML for PDF
+   */
+  private extractCleanTextFromHTML(htmlContent: string): string {
+    return this.extractDetailedTextFromHTML(htmlContent);
+  }
+  
+  /**
+   * Extract text content from HTML (legacy method)
+   */
+  private extractTextFromHTML(htmlContent: string): string {
+    return this.extractDetailedTextFromHTML(htmlContent);
   }
 
   /**
@@ -377,14 +470,14 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
     
     projects.forEach((project, index) => {
       const jobNumber = index + 1;
-      const thumbnailPath = this.getThumbnailForJobType(project.jobType, project.jobTypeOption);
+      const thumbnailPath = this.getThumbnailForJobType(project.jobType, project.jobTypeOption || undefined);
       
       jobSectionsHTML += `
         <div class="job-section">
           <img src="${thumbnailPath}" alt="${project.jobType} thumbnail" class="job-thumbnail left-aligned">
           <div class="job-content">
             <h3>${project.projectName} - JOB ${jobNumber}</h3>
-            <p class="job-details">${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption)}${project.jobTypeOptionDetail ? ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption, project.jobTypeOptionDetail)}` : ''}</p>
+            <p class="job-details">${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption || undefined)}${project.jobTypeOptionDetail ? ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption || undefined, project.jobTypeOptionDetail)}` : ''}</p>
             <p class="job-price">$${this.formatCurrency(project.projectQuote || "0")}</p>
             <p class="job-description">Professional ${project.jobType.toLowerCase()} ${project.jobTypeOption?.toLowerCase()} description to be provided.</p>
           </div>
