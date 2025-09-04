@@ -58,10 +58,11 @@ export class DocumentGenerator {
   }
   
   /**
-   * Generate and email a formal quote document PDF for all jobs in an order
+   * Generate and email a formal quote document PDF for individual project  
    */
   async generateAndEmailQuoteDocument(project: Project, emailTo?: string): Promise<void> {
-    const htmlContent = await this.generateQuoteDocumentForOrder(project);
+    // Generate quote for single project only (not all projects in order)
+    const htmlContent = await this.generateQuoteDocument(project);
     const pdfBuffer = await this.generatePDF(htmlContent, `Quote_${project.orderNumber || project.id}`);
     await this.emailService.sendQuoteDocument(project, pdfBuffer, emailTo);
   }
@@ -103,8 +104,10 @@ export class DocumentGenerator {
     
     const firstProject = projects[0]; // Use first project for common info
     
-    // Calculate total for all jobs in the order
-    const totalQuote = projects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+    // For single project quotes, show individual quote. For multi-project orders, show total.
+    const totalQuote = projects.length === 1 
+      ? parseFloat(projects[0].projectQuote || "0") 
+      : projects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
     
     // Generate HTML directly for quotes with thumbnails
     return this.convertToHTMLWithThumbnails(firstProject, projects, totalQuote);
@@ -293,20 +296,74 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   }
 
   /**
-   * Generate PDF from HTML content - restore beautiful Red Earth Marketing formatting
+   * Generate PDF from HTML content using Puppeteer to preserve beautiful formatting
    */
   public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
     try {
-      // Create enhanced PDF that preserves Red Earth Marketing design
-      const beautifulPdf = await this.createBeautifulRedEarthPdf(htmlContent, filename);
-      console.log(`Generated beautiful Red Earth Marketing PDF with ${beautifulPdf.length} bytes`);
+      // First try HTML-to-PDF conversion with Puppeteer to preserve all visual elements
+      const beautifulPdf = await this.convertHtmlToPdfWithPuppeteer(htmlContent);
+      console.log(`Generated beautiful Red Earth Marketing PDF with Puppeteer: ${beautifulPdf.length} bytes`);
       return beautifulPdf;
-    } catch (error) {
-      console.error('PDF generation failed:', error);
+    } catch (puppeteerError) {
+      console.log('Puppeteer conversion failed, trying beautiful PDF fallback:', puppeteerError.message);
       
-      // Enhanced fallback that still looks professional
-      const enhancedPdf = this.createEnhancedFallbackPdf(htmlContent, filename);
-      return enhancedPdf;
+      try {
+        // Try our custom beautiful PDF generator as backup
+        const beautifulPdf = await this.createBeautifulRedEarthPdf(htmlContent, filename);
+        console.log(`Generated beautiful Red Earth Marketing PDF with custom generator: ${beautifulPdf.length} bytes`);
+        return beautifulPdf;
+      } catch (error) {
+        console.error('All PDF generation methods failed:', error);
+        
+        // Final fallback that still looks professional
+        const enhancedPdf = this.createEnhancedFallbackPdf(htmlContent, filename);
+        return enhancedPdf;
+      }
+    }
+  }
+
+  /**
+   * Convert HTML to PDF using Puppeteer to preserve all visual elements
+   */
+  private async convertHtmlToPdfWithPuppeteer(htmlContent: string): Promise<Buffer> {
+    const puppeteer = await import('puppeteer');
+    
+    const browser = await puppeteer.default.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+    });
+    
+    try {
+      const page = await browser.newPage();
+      
+      // Set page size and wait for assets to load
+      await page.setViewport({ width: 1200, height: 800 });
+      
+      // Set the HTML content with base URL for assets
+      await page.setContent(htmlContent, {
+        waitUntil: ['networkidle0', 'domcontentloaded'],
+        timeout: 30000
+      });
+      
+      // Wait a bit more for any dynamic content and assets
+      await page.waitForTimeout(1000);
+      
+      // Generate PDF with professional settings
+      const pdfBuffer = await page.pdf({
+        format: 'A4',
+        printBackground: true,  // This preserves colors and backgrounds
+        margin: {
+          top: '0.5in',
+          right: '0.5in', 
+          bottom: '0.5in',
+          left: '0.5in'
+        },
+        preferCSSPageSize: false
+      });
+      
+      return Buffer.from(pdfBuffer);
+    } finally {
+      await browser.close();
     }
   }
 
