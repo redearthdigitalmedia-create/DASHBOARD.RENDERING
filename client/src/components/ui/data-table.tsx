@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Edit2, Trash2, Search, Filter, Check, X, Pencil, FileText, Mail } from "lucide-react";
+import { Edit2, Trash2, Search, Filter, Check, X, Pencil, FileText } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -136,28 +136,6 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
     window.open(`/api/projects/${project.id}/view-quote`, '_blank');
   };
 
-  const handleSendQuote = async (project: Project) => {
-    try {
-      const response = await apiRequest('POST', `/api/projects/${project.id}/generate-quote`);
-      
-      if (response.ok) {
-        const result = await response.json();
-        toast({
-          title: "Quote Sent Successfully",
-          description: `Quote emailed to ${project.projectManager.toLowerCase()}@redearthmarketing.com`,
-        });
-      } else {
-        throw new Error('Failed to send quote');
-      }
-    } catch (error) {
-      console.error('Error sending quote:', error);
-      toast({
-        title: "Error Sending Quote",
-        description: "There was an error sending the quote email. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
 
   const filteredProjects = projects.filter(project => {
     const matchesSearch = 
@@ -396,16 +374,6 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                         title="View Quote"
                       >
                         <FileText className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-6 w-6 p-0 hover:bg-green-100 hover:text-green-600"
-                        onClick={() => handleSendQuote(project)}
-                        data-testid={`button-send-quote-${project.id}`}
-                        title="Send Quote via Email"
-                      >
-                        <Mail className="h-3 w-3" />
                       </Button>
                       <Button
                         variant="ghost"
