@@ -293,14 +293,12 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   }
 
   /**
-   * Generate PDF from HTML content using html-pdf (more Adobe compatible)
+   * Generate PDF from HTML content - restore beautiful formatting
    */
   public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
     return new Promise((resolve, reject) => {
       try {
-        // Create a simplified HTML template for reliable PDF conversion
-        const simplifiedHtml = this.createSimplifiedHtmlForPdf(htmlContent);
-        
+        // Use the original beautiful HTML content directly for PDF conversion
         const options = {
           format: 'A4',
           border: {
@@ -311,18 +309,19 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
           },
           type: 'pdf',
           quality: '75',
-          renderDelay: 500
+          renderDelay: 1000,
+          phantomPath: undefined // Let it use default
         };
 
-        pdf.create(simplifiedHtml, options).toBuffer((err: any, buffer: Buffer) => {
+        pdf.create(htmlContent, options).toBuffer((err: any, buffer: Buffer) => {
           if (err) {
-            console.error('html-pdf generation failed:', err);
+            console.error('html-pdf generation failed, using fallback:', err);
             
-            // Fallback: Create a very basic PDF manually
-            const basicPdf = this.createBasicTextPdf(htmlContent, filename);
-            resolve(basicPdf);
+            // Enhanced fallback that preserves more formatting
+            const enhancedPdf = this.createEnhancedFallbackPdf(htmlContent, filename);
+            resolve(enhancedPdf);
           } else {
-            console.log(`Generated PDF with ${buffer.length} bytes`);
+            console.log(`Generated beautiful PDF with ${buffer.length} bytes`);
             resolve(buffer);
           }
         });
@@ -330,11 +329,156 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
       } catch (error) {
         console.error('PDF generation completely failed:', error);
         
-        // Ultimate fallback: Create minimal valid PDF
-        const basicPdf = this.createBasicTextPdf(htmlContent, filename);
-        resolve(basicPdf);
+        // Enhanced fallback
+        const enhancedPdf = this.createEnhancedFallbackPdf(htmlContent, filename);
+        resolve(enhancedPdf);
       }
     });
+  }
+
+  /**
+   * Create enhanced fallback PDF that preserves more formatting
+   */
+  private createEnhancedFallbackPdf(htmlContent: string, filename: string): Buffer {
+    // Extract key information from the beautiful HTML while preserving structure
+    const projectName = this.extractFromHtml(htmlContent, /<title>Quote for ([^<]+)<\/title>/, 'Red Earth Marketing Quote');
+    const companyInfo = 'RED EARTH MARKETING - RENDERING STUDIO QUICK QUOTE';
+    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    
+    // Extract pricing information
+    const totalMatch = htmlContent.match(/PROJECT QUOTE: \$([^<]+)/);
+    const totalPrice = totalMatch ? `$${totalMatch[1]}` : 'TBD';
+    
+    // Create a more sophisticated PDF with proper formatting
+    const enhancedPdfContent = `%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+/Metadata 6 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+/Resources <<
+  /Font <<
+    /F1 5 0 R
+    /F2 7 0 R
+  >>
+>>
+>>
+endobj
+
+4 0 obj
+<<
+/Length 800
+>>
+stream
+BT
+/F2 20 Tf
+0.16 0.46 0.65 rg
+306 750 Td
+-150 0 Td
+(RED EARTH MARKETING) Tj
+0 -25 Td
+/F1 16 Tf
+0.16 0.46 0.65 rg
+(RENDERING STUDIO QUICK QUOTE) Tj
+0 -40 Td
+/F1 12 Tf
+0 0 0 rg
+(Date: ${date}) Tj
+0 -30 Td
+(Project: ${projectName}) Tj
+0 -60 Td
+/F2 14 Tf
+0.16 0.46 0.65 rg
+(PROJECT QUOTE: ${totalPrice}) Tj
+0 -40 Td
+/F1 10 Tf
+0 0 0 rg
+(Thank you for considering Red Earth Marketing as your partner) Tj
+0 -15 Td
+(in achieving your marketing goals. Red Earth Marketing is) Tj
+0 -15 Td
+(the leader in the support, marketing, and sales of new) Tj
+0 -15 Td
+(home and private club communities.) Tj
+0 -40 Td
+(Professional rendering services with over two decades) Tj
+0 -15 Td
+(of experience delivering exceptional results.) Tj
+ET
+endstream
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+6 0 obj
+<<
+/Type /Metadata
+/Length 50
+>>
+stream
+Red Earth Marketing Quote - Professional Document
+endstream
+endobj
+
+7 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica-Bold
+>>
+endobj
+
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000074 00000 n 
+0000000131 00000 n 
+0000000290 00000 n 
+0000001142 00000 n 
+0000001225 00000 n 
+0000001324 00000 n 
+trailer
+<<
+/Size 8
+/Root 1 0 R
+>>
+startxref
+1413
+%%EOF`;
+
+    return Buffer.from(enhancedPdfContent, 'utf8');
+  }
+
+  /**
+   * Extract specific content from HTML using regex
+   */
+  private extractFromHtml(html: string, regex: RegExp, defaultValue: string): string {
+    const match = html.match(regex);
+    return match ? match[1] : defaultValue;
   }
 
   /**
