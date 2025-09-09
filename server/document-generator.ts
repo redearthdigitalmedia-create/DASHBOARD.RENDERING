@@ -35,10 +35,15 @@ const managerEmails = {
   'MEGAN': 'megan@redearthmarketing.com'
 };
 
-// Job type descriptions - to be populated with user-provided content
-const jobTypeDescriptions: Record<string, Record<string, string>> = {
-  // Double bracket content [[description copy]] will be stored here
-  // Format: { 'RENDERINGS': { 'EXTERIOR': 'description text' } }
+// Job type descriptions for detailed quote documents
+const jobTypeDescriptions: Record<string, Record<string, Record<string, string>>> = {
+  'RENDERINGS': {
+    'EXTERIOR': {
+      'FRONT_ONLY': 'Simple and quickest. Great for portfolios or high-volume orders. Includes one image.',
+      'FRONT_AND_ONE_SIDE': 'Adds detail and dimension, perfect for side load or courtyard plans. Great start for MLS or any digital marketing. Includes four unique detailed images.',
+      'ALL_SIDES': 'Includes all angles including rear. Great for showcasing outdoor living. Best for MLS presentations and all general marketing. Includes eight total images'
+    }
+  }
 };
 
 export class DocumentGenerator {
@@ -46,6 +51,28 @@ export class DocumentGenerator {
 
   constructor() {
     this.emailService = new EmailService();
+  }
+
+  /**
+   * Get detailed job description based on job type, option, and option detail
+   */
+  private getJobDescription(jobType: string, jobTypeOption?: string, jobTypeOptionDetail?: string): string {
+    if (!jobType || !jobTypeOption || !jobTypeOptionDetail) {
+      return 'Professional services with detailed specifications.';
+    }
+
+    const typeDescriptions = jobTypeDescriptions[jobType];
+    if (!typeDescriptions) {
+      return 'Professional services with detailed specifications.';
+    }
+
+    const optionDescriptions = typeDescriptions[jobTypeOption];
+    if (!optionDescriptions) {
+      return 'Professional services with detailed specifications.';
+    }
+
+    const description = optionDescriptions[jobTypeOptionDetail];
+    return description || 'Professional services with detailed specifications.';
   }
   
   /**
@@ -2008,7 +2035,7 @@ startxref
             <h3>${project.projectName} - JOB ${jobNumber}</h3>
             <p class="job-details">${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption || undefined)}${project.jobTypeOptionDetail ? ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption || undefined, project.jobTypeOptionDetail)}` : ''}</p>
             <p class="job-price">$${this.formatCurrency(project.projectQuote || "0")}</p>
-            <p class="job-description">Professional ${project.jobType.toLowerCase()} ${project.jobTypeOption?.toLowerCase()} description to be provided.</p>
+            <p class="job-description">${this.getJobDescription(project.jobType, project.jobTypeOption, project.jobTypeOptionDetail)}</p>
           </div>
         </div>
       `;
