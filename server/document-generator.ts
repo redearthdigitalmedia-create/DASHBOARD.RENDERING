@@ -283,7 +283,7 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
     const thumbnailMap: Record<string, string> = {
       'RENDERINGS': '/attached_assets/thumbnails/exterior-rendering.jpg',
       'FLOORPLANS': '/attached_assets/thumbnails/floorplan.jpg',
-      'SITE_PLANS': 'thumbnails/siteplans.png',
+      'SITE_PLANS': '/attached_assets/thumbnails/siteplans.jpg',
       'VIRTUAL_STAGING': 'thumbnails/virtual-staging.png'
     };
     
