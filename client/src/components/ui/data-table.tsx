@@ -209,7 +209,6 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               data-testid="select-filter-manager"
             >
               <option value="">All Managers</option>
-              <option value="SELENA">Selena</option>
               <option value="MEGAN">Megan</option>
             </select>
           </div>

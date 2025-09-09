@@ -495,8 +495,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const mgr = String(value).trim().toUpperCase();
               if (mgr === 'MEGAN' || mgr.includes('MEGAN')) {
                 projectData[field] = 'MEGAN';
-              } else if (mgr === 'SELENA' || mgr.includes('SELENA')) {
-                projectData[field] = 'SELENA';
               } else {
                 projectData[field] = mgr;
               }
@@ -802,7 +800,7 @@ Thank you for choosing Red Earth Marketing!
 
 ---
 This quote is valid for 30 days from the date issued.
-Contact: 910-839-8510 or ${project.projectManager === 'SELENA' ? 'selena@redearthmarketing.com' : 'megan@redearthmarketing.com'}
+Contact: 910-839-8510 or megan@redearthmarketing.com
       `;
       
       const nodemailer = require('nodemailer');
@@ -879,8 +877,8 @@ READY TO ORDER? Review and sign the Service Agreement here. Once received our te
         day: 'numeric'
       });
       
-      const managerName = project.projectManager === 'SELENA' ? 'Selena' : 'Megan';
-      const managerEmail = project.projectManager === 'SELENA' ? 'selena@redearthmarketing.com' : 'megan@redearthmarketing.com';
+      const managerName = 'Megan';
+      const managerEmail = 'megan@redearthmarketing.com';
       
       // Replace template placeholders
       template = template.replace(/\[Name,\]/g, `${project.contactName || project.clientName},`);

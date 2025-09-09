@@ -32,7 +32,6 @@ interface TemplateFieldMapping {
 
 // Manager email mapping
 const managerEmails = {
-  'SELENA': 'selena@redearthmarketing.com',
   'MEGAN': 'megan@redearthmarketing.com'
 };
 
@@ -191,7 +190,7 @@ Service Agreement
 Project: ${project.projectName}
 Client: ${project.clientName}
 Contact: ${project.contactName}
-Manager: ${project.projectManager === 'SELENA' ? 'Selena' : 'Megan'}
+Manager: Megan
 Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` : 'TBD'}
 
 [Service Agreement template content to be provided]
@@ -218,7 +217,7 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
       day: 'numeric'
     });
     
-    const managerName = project.projectManager === 'SELENA' ? 'Selena' : 'Megan';
+    const managerName = 'Megan';
     const managerEmail = managerEmails[project.projectManager] || 'info@redearthmarketing.com';
     
     return {
@@ -2186,7 +2185,7 @@ startxref
           <div class="details-grid">
             <div class="details-left">
               <p><strong>Proposal Date:</strong> ${new Date().toLocaleDateString()}</p>
-              <p><strong>Prepared by:</strong> ${firstProject.projectManager === 'MEGAN' ? 'Megan' : 'Selena'}</p>
+              <p><strong>Prepared by:</strong> Megan</p>
               <p><strong>Order #:</strong> ${firstProject.orderNumber}</p>
             </div>
             <div class="details-right">
