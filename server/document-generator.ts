@@ -42,6 +42,11 @@ const jobTypeDescriptions: Record<string, Record<string, Record<string, string>>
       'FRONT_ONLY': 'Simple and quickest. Great for portfolios or high-volume orders. Includes one image.',
       'FRONT_AND_ONE_SIDE': 'Adds detail and dimension, perfect for side load or courtyard plans. Great start for MLS or any digital marketing. Includes four unique detailed images.',
       'ALL_SIDES': 'Includes all angles including rear. Great for showcasing outdoor living. Best for MLS presentations and all general marketing. Includes eight total images'
+    },
+    'INTERIOR': {
+      'SINGLE_IMAGE_PHOTOREALISTIC': 'Perfect for showcasing great room and kitchen combined. Adds a beautiful luxury element to your marketing. Includes one room image.',
+      'INTERIOR_PORTFOLIO_PLAN': 'MOST POPULAR - Includes great room / kitchen, master bedroom and master bath. Great for highlighting selections. Includes three images.',
+      'CUSTOM_INTERIOR_ORDER': 'Custom Interior Order – See service agreement for complete project scope.'
     }
   }
 };
