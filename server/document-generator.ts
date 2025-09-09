@@ -847,29 +847,12 @@ ${550 + this.calculateContentLength(htmlContent)}
     doc.text('RENDERING STUDIO QUICK QUOTE', 297.5, yPos, { align: 'center' });
     yPos += 40;
     
-    // === PERSONALIZED GREETING AND INTRO COPY ===
-    doc.setFontSize(12);
+    // === SIMPLE GREETING ===
+    doc.setFontSize(11);
     doc.setTextColor(...darkGray);
-    doc.setFont('helvetica', 'normal');
-    doc.text(`${greeting},`, 50, yPos);
-    yPos += 25;
-    
-    // Complete intro paragraphs (exactly from HTML)
-    doc.setFontSize(10);
-    const introText1 = 'Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities. With over two decades of experience, Red Earth has been involved in the creation and oversight of the strategy, leadership, and direct success of some of the best master-planned, private club and new home communities in North America and the Caribbean.';
-    const intro1Lines = doc.splitTextToSize(introText1, 495);
-    doc.text(intro1Lines, 50, yPos);
-    yPos += intro1Lines.length * 12 + 15;
-    
-    const introText2 = 'With a team of North Carolina based, experienced professionals dedicated to understanding your unique needs, we craft tailored solutions that align with your vision and objectives to sell more homes and communities quicker.';
-    const intro2Lines = doc.splitTextToSize(introText2, 495);
-    doc.text(intro2Lines, 50, yPos);
-    yPos += intro2Lines.length * 12 + 15;
-    
-    const introText3 = 'Below, you will find the detailed specifics of our proposal, including scope of work, asset descriptions, timelines, pricing, and next steps. Should you have any questions or require further customization, please do not hesitate to contact us.';
-    const intro3Lines = doc.splitTextToSize(introText3, 495);
-    doc.text(intro3Lines, 50, yPos);
-    yPos += intro3Lines.length * 12 + 25;
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Quote prepared for: ${greeting}`, 50, yPos);
+    yPos += 40;
     
     // === PROJECT DETAILS SECTION ===
     // Background box (light gray)
@@ -2197,10 +2180,7 @@ startxref
           <h1>RENDERING STUDIO QUICK QUOTE</h1>
         </div>
         
-        <p>${firstProject.contactName},</p>
-        <p>Thank you for considering Red Earth Marketing as your partner in achieving your marketing goals. Red Earth Marketing is the leader in the support, marketing, and sales of new home and private club communities. With over two decades of experience, Red Earth has been involved in the creation and oversight of the strategy, leadership, and direct success of some of the best master-planned, private club and new home communities in North America and the Caribbean.</p>
-        <p>With a team of North Carolina based, experienced professionals dedicated to understanding your unique needs, we craft tailored solutions that align with your vision and objectives to sell more homes and communities quicker.</p>
-        <p>Below, you'll find the detailed specifics of our proposal, including scope of work, asset descriptions, timelines, pricing, and next steps. Should you have any questions or require further customization, please don't hesitate to contact us.</p>
+        <p><strong>Quote prepared for:</strong> ${firstProject.contactName}</p>
         
         <div class="project-details">
           <div class="details-grid">
