@@ -411,7 +411,6 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="SELENA">Selena</SelectItem>
                         <SelectItem value="MEGAN">Megan</SelectItem>
                       </SelectContent>
                     </Select>
