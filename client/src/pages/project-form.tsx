@@ -460,13 +460,13 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                 )}
               />
 
-              {selectedJobType && jobTypeOptions[selectedJobType as keyof typeof jobTypeOptions]?.length > 0 && (
+              {selectedJobType && selectedJobType !== "MULTIPLE_ASSETS" && jobTypeOptions[selectedJobType as keyof typeof jobTypeOptions]?.length > 0 && (
                 <FormField
                   control={form.control}
                   name="jobTypeOption"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Job Type Option</FormLabel>
+                      <FormLabel>Job Type Option *</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value || undefined}>
                         <FormControl>
                           <SelectTrigger data-testid="select-job-type-option">
@@ -489,14 +489,14 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
             </div>
 
             {/* Row 3.5: Job Type Option Detail - Conditional on Job Type Option */}
-            {selectedJobTypeOption && jobTypeOptionDetails[selectedJobTypeOption as keyof typeof jobTypeOptionDetails]?.length > 0 && (
+            {selectedJobType !== "MULTIPLE_ASSETS" && selectedJobTypeOption && jobTypeOptionDetails[selectedJobTypeOption as keyof typeof jobTypeOptionDetails]?.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
                   name="jobTypeOptionDetail"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Job Type Option Detail</FormLabel>
+                      <FormLabel>Job Type Option Detail *</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value || undefined}>
                         <FormControl>
                           <SelectTrigger data-testid="select-job-type-option-detail">

@@ -25,8 +25,8 @@ export const projects = pgTable("projects", {
   projectManager: projectManagerEnum("project_manager").notNull(),
   projectName: text("project_name").notNull(),
   jobType: jobTypeEnum("job_type").notNull(),
-  jobTypeOption: text("job_type_option"), // For conditional options like "Exterior", "Black and White", etc.
-  jobTypeOptionDetail: text("job_type_option_detail"), // For detailed options based on job type option selection
+  jobTypeOption: text("job_type_option").notNull(), // Required: conditional options like "Exterior", "Black and White", etc.
+  jobTypeOptionDetail: text("job_type_option_detail").notNull(), // Required: detailed options based on job type option selection
   projectQuote: decimal("project_quote", { precision: 12, scale: 2 }),
   projectStatus: projectStatusEnum("project_status").notNull(),
   projectStartDate: date("project_start_date"), // Auto-populated when status = MODELING_WORKING
