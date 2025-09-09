@@ -58,10 +58,10 @@ const jobTypeOptionDetails = {
     { value: "CUSTOM_INTERIOR_ORDER", label: "Custom Interior Order" },
   ],
   ANIMATION: [
-    { value: "SINGLE_8_SECOND", label: "Single 8 Second" },
-    { value: "STREETSCAPE_ANIMATION", label: "Streetscape animation" },
-    { value: "ORBIT_ANIMATION", label: "Orbit animation" },
-    { value: "VIRTUAL_WALKTHROUGH_HOTSPOTS", label: "Virtual Walkthrough (hotspots)" },
+    { value: "SINGLE_8_SECOND", label: "Single 8-Second Clip" },
+    { value: "ORBIT_ANIMATION", label: "Orbit Animation" },
+    { value: "VIRTUAL_WALKTHROUGH_HOTSPOTS", label: "Virtual Walkthrough (Hotspots)" },
+    { value: "STREETSCAPE_RENDERING", label: "Streetscape Rendering" },
   ],
   BLACK_AND_WHITE: [
     { value: "BASIC_LAYOUT", label: "Basic Layout" },

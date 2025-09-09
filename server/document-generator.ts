@@ -47,6 +47,12 @@ const jobTypeDescriptions: Record<string, Record<string, Record<string, string>>
       'SINGLE_IMAGE_PHOTOREALISTIC': 'Perfect for showcasing great room and kitchen combined. Adds a beautiful luxury element to your marketing. Includes one room image.',
       'INTERIOR_PORTFOLIO_PLAN': 'MOST POPULAR - Includes great room / kitchen, master bedroom and master bath. Great for highlighting selections. Includes three images.',
       'CUSTOM_INTERIOR_ORDER': 'Custom Interior Order – See service agreement for complete project scope.'
+    },
+    'ANIMATION': {
+      'SINGLE_8_SECOND': 'Perfect for social media or your website. Brings your rendering modes alive. Can be created horizontal or vertical for reels.',
+      'ORBIT_ANIMATION': 'A very elegant way to showcase homes details in a sweeping orbit perspective. Only applicable for FRONT AND ONE SIDE or PREMIERE ALL SIDES.',
+      'VIRTUAL_WALKTHROUGH_HOTSPOTS': 'Perfect for use with Virtual Reality goggles or your iPhone, iPad or computer. Allows for complete 360-degree immersive perspective of the surroundings.',
+      'STREETSCAPE_RENDERING': 'Amazing way to bring your community and homes to life, showcasing the finished street environment complete with sidewalks, pedestrians and your homes assembled next to other.'
     }
   }
 };
