@@ -68,9 +68,8 @@ const jobTypeOptionDetails = {
     { value: "ADD_FURNITURE", label: "Add Furniture" },
   ],
   COLORED: [
-    { value: "STANDARD_COLOR", label: "Standard Color" },
-    { value: "PREMIUM_COLOR", label: "Premium Color" },
-    { value: "CUSTOM_PALETTE", label: "Custom Palette" },
+    { value: "CLEAN_MARKETING", label: "Clean Marketing" },
+    { value: "ADD_FURNITURE", label: "Add Furniture" },
   ],
   DOLLHOUSE: [
     { value: "BASIC_3D_VIEW", label: "Basic 3D View" },
