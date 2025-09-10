@@ -64,9 +64,8 @@ const jobTypeOptionDetails = {
     { value: "STREETSCAPE_RENDERING", label: "Streetscape Rendering" },
   ],
   BLACK_AND_WHITE: [
-    { value: "BASIC_LAYOUT", label: "Basic Layout" },
-    { value: "DETAILED_LAYOUT", label: "Detailed Layout" },
-    { value: "ARCHITECTURAL_PLAN", label: "Architectural Plan" },
+    { value: "CLEAN_MARKETING", label: "Clean Marketing" },
+    { value: "ADD_FURNITURE", label: "Add Furniture" },
   ],
   COLORED: [
     { value: "STANDARD_COLOR", label: "Standard Color" },
