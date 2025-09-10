@@ -321,7 +321,7 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
       'RENDERINGS': '/attached_assets/thumbnails/exterior-rendering.jpg',
       'FLOORPLANS': '/attached_assets/thumbnails/floorplan.jpg',
       'SITE_PLANS': '/attached_assets/SERVICES.CAMPAIGN2_1757523113959.jpg',
-      'VIRTUAL_STAGING': 'thumbnails/virtual-staging.png'
+      'VIRTUAL_STAGING': '/attached_assets/SERVICES.CAMPAIGN3_1757523217513.jpg'
     };
     
     // For exterior renderings, use the specific image
