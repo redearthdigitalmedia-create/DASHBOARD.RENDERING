@@ -175,7 +175,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
       entryDate: new Date().toISOString().split('T')[0],
       clientName: "",
       contactName: "",
-      projectManager: "SELENA",
+      projectManager: "MEGAN",
       projectName: "",
       jobType: "RENDERINGS",
       projectStatus: "QUOTE",
