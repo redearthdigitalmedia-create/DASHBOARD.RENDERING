@@ -2056,19 +2056,6 @@ startxref
       <div class="total-section">
         <hr style="border: 2px solid hsl(211.5789, 51.3514%, 45%); margin: 30px 0;">
         <h2 style="text-align: left; color: hsl(211.5789, 51.3514%, 45%); font-size: 18pt;">PROJECT QUOTE: $${this.formatCurrency(totalQuote)}</h2>
-        
-        <div class="download-section" style="text-align: center; margin: 30px 0;">
-          <a href="/api/projects/${firstProject.id}/test-quote" 
-             download="Quote_${firstProject.projectName.replace(/[^a-zA-Z0-9]/g, '_')}_${firstProject.orderNumber}.pdf"
-             style="display: inline-block; background-color: hsl(211.5789, 51.3514%, 45%); color: white; 
-                    padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; 
-                    font-size: 14pt; border: 2px solid hsl(211.5789, 51.3514%, 45%); 
-                    transition: background-color 0.3s ease, color 0.3s ease;"
-             onmouseover="this.style.backgroundColor='white'; this.style.color='hsl(211.5789, 51.3514%, 45%)';"
-             onmouseout="this.style.backgroundColor='hsl(211.5789, 51.3514%, 45%)'; this.style.color='white';">
-            📄 Download PDF Quote
-          </a>
-        </div>
       </div>
     `;
 
