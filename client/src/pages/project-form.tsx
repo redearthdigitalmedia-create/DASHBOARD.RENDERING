@@ -76,14 +76,16 @@ const jobTypeOptionDetails = {
     { value: "ADD_FURNITURE", label: "Add Furniture" },
   ],
   SITE_PLAN_JPG: [
-    { value: "STANDARD_RESOLUTION", label: "Standard Resolution" },
-    { value: "HIGH_RESOLUTION", label: "High Resolution" },
-    { value: "PRINT_READY", label: "Print Ready" },
+    { value: "WATERCOLOR", label: "Watercolor" },
+    { value: "TRADITIONAL", label: "Traditional" },
+    { value: "VINTAGE", label: "Vintage" },
+    { value: "CLASSICAL", label: "Classical" },
   ],
   WITH_INTERACTIVE_MAP: [
-    { value: "BASIC_INTERACTIVE", label: "Basic Interactive" },
-    { value: "ADVANCED_INTERACTIVE", label: "Advanced Interactive" },
-    { value: "CUSTOM_FEATURES", label: "Custom Features" },
+    { value: "WATERCOLOR", label: "Watercolor" },
+    { value: "TRADITIONAL", label: "Traditional" },
+    { value: "VINTAGE", label: "Vintage" },
+    { value: "CLASSICAL", label: "Classical" },
   ],
   ONE_IMAGE: [
     { value: "STANDARD_STAGING", label: "Standard Staging" },
