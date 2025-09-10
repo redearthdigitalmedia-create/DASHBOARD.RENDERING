@@ -72,9 +72,8 @@ const jobTypeOptionDetails = {
     { value: "ADD_FURNITURE", label: "Add Furniture" },
   ],
   DOLLHOUSE: [
-    { value: "BASIC_3D_VIEW", label: "Basic 3D View" },
-    { value: "INTERACTIVE_DOLLHOUSE", label: "Interactive Dollhouse" },
-    { value: "VIRTUAL_TOUR", label: "Virtual Tour" },
+    { value: "CLEAN_MARKETING", label: "Clean Marketing" },
+    { value: "ADD_FURNITURE", label: "Add Furniture" },
   ],
   SITE_PLAN_JPG: [
     { value: "STANDARD_RESOLUTION", label: "Standard Resolution" },
