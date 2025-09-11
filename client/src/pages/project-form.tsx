@@ -121,6 +121,7 @@ const jobTypeOptionDetails = {
 
 interface JobTypeEntry {
   jobType: string;
+  projectName?: string;
   jobTypeOption?: string;
   jobTypeOptionDetail?: string;
   projectQuote?: string;
@@ -227,6 +228,21 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
 
   const addJobTypeEntry = () => {
     setJobTypeEntries(prev => [...prev, { jobType: "RENDERINGS" }]);
+  };
+
+  const duplicateJobTypeEntry = () => {
+    if (jobTypeEntries.length > 0) {
+      const lastEntry = jobTypeEntries[jobTypeEntries.length - 1];
+      const duplicatedEntry = {
+        ...lastEntry,
+        // Optional: Clear some fields that should be unique like projectName
+        // projectName: '',
+      };
+      setJobTypeEntries(prev => [...prev, duplicatedEntry]);
+    } else {
+      // If no entries exist, add a default one
+      setJobTypeEntries(prev => [...prev, { jobType: "RENDERINGS" }]);
+    }
   };
 
   const removeJobTypeEntry = (index: number) => {
@@ -675,7 +691,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                     </div>
                   ))}
                   
-                  <div className="flex justify-between items-center pt-4">
+                  <div className="flex justify-between items-center pt-4 space-x-4">
                     <Button
                       type="button"
                       variant="outline"
@@ -683,6 +699,14 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                       className="flex items-center space-x-2"
                     >
                       <span>Add Another Job Type</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={duplicateJobTypeEntry}
+                      className="flex items-center space-x-2 bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100"
+                    >
+                      <span>Duplicate Job Type</span>
                     </Button>
                   </div>
                   
