@@ -63,10 +63,10 @@ const jobTypeDescriptions: Record<string, Record<string, Record<string, string>>
       'CLASSICAL': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\'s #1 tool.'
     },
     'ADD_INTERACTIVE_PROGRAMMING': {
-      'WATERCOLOR': 'Interactive site plan with enhanced programming features.',
-      'TRADITIONAL': 'Interactive site plan with enhanced programming features.',
-      'VINTAGE': 'Interactive site plan with enhanced programming features.',
-      'CLASSICAL': 'Interactive site plan with enhanced programming features.'
+      'WATERCOLOR': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\\'s #1 tool.',
+      'TRADITIONAL': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\\'s #1 tool.',
+      'VINTAGE': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\\'s #1 tool.',
+      'CLASSICAL': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\\'s #1 tool.'
     }
   }
 };
