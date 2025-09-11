@@ -291,7 +291,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                       className={`text-xs px-1.5 py-0.5 ${getJobTypeBadgeColor(project.jobType)}`}
                       data-testid={`badge-job-type-${project.id}`}
                     >
-                      {formatJobType(project.jobType)} - {project.projectName}
+                      {formatJobType(project.jobType)}
                     </Badge>
                   </td>
                   <td className="px-2 py-1 text-xs">
