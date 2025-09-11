@@ -60,7 +60,10 @@ const calculateProductionPercentage = (productionCost: string | null, quote: str
 
 const formatDate = (dateString: string | null) => {
   if (!dateString) return '';
-  return new Date(dateString).toLocaleDateString();
+  // Parse date string in local timezone to prevent one-day-behind issue
+  const [year, month, day] = dateString.split('-');
+  const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+  return date.toLocaleDateString();
 };
 
 const formatJobType = (jobType: string | null | undefined) => {
