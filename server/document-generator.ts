@@ -55,6 +55,20 @@ const jobTypeDescriptions: Record<string, Record<string, Record<string, string>>
       'STREETSCAPE_RENDERING': 'Amazing way to bring your community and homes to life, showcasing the finished street environment complete with sidewalks, pedestrians and your homes assembled next to other.'
     }
   },
+  'FLOORPLANS': {
+    'BLACK_AND_WHITE': {
+      'CLEAN_MARKETING': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions.',
+      'ADD_FURNITURE': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions. Adds generic room furniture layout to floorplan.'
+    },
+    'COLORED': {
+      'CLEAN_MARKETING': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions.',
+      'ADD_FURNITURE': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions. Adds generic room furniture layout to floorplan.'
+    },
+    'DOLLHOUSE': {
+      'CLEAN_MARKETING': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions.',
+      'ADD_FURNITURE': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions. Adds generic room furniture layout to floorplan.'
+    }
+  },
   'SITE_PLANS': {
     'SITE_PLAN_JPG': {
       'WATERCOLOR': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\'s #1 tool.',
@@ -63,10 +77,10 @@ const jobTypeDescriptions: Record<string, Record<string, Record<string, string>>
       'CLASSICAL': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\'s #1 tool.'
     },
     'ADD_INTERACTIVE_PROGRAMMING': {
-      'WATERCOLOR': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\\'s #1 tool.',
-      'TRADITIONAL': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\\'s #1 tool.',
-      'VINTAGE': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\\'s #1 tool.',
-      'CLASSICAL': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\\'s #1 tool.'
+      'WATERCOLOR': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\'s #1 tool.',
+      'TRADITIONAL': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\'s #1 tool.',
+      'VINTAGE': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\'s #1 tool.',
+      'CLASSICAL': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\'s #1 tool.'
     }
   }
 };
