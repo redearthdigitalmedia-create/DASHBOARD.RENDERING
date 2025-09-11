@@ -561,6 +561,17 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                           </Select>
                         </div>
 
+                        {/* Project Name */}
+                        <div>
+                          <label className="text-sm font-medium text-gray-700">Project Name *</label>
+                          <Input
+                            placeholder="Enter project name for this job type"
+                            className="mt-1"
+                            value={entry.projectName || ""}
+                            onChange={(e) => updateJobTypeEntry(index, 'projectName', e.target.value)}
+                          />
+                        </div>
+
                         {/* Job Type Option */}
                         {entry.jobType && jobTypeOptions[entry.jobType as keyof typeof jobTypeOptions]?.length > 0 && (
                           <div>
