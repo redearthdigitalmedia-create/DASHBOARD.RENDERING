@@ -33,8 +33,8 @@ const jobTypeOptions = {
     { value: "DOLLHOUSE", label: "Dollhouse" },
   ],
   SITE_PLANS: [
-    { value: "SITE_PLAN_JPG", label: "Site plan JPG" },
-    { value: "WITH_INTERACTIVE_MAP", label: "With Interactive Map" },
+    { value: "SITE_PLAN_JPG", label: "Site Plan .JPG" },
+    { value: "ADD_INTERACTIVE_PROGRAMMING", label: "Add Interactive Programming" },
   ],
   VIRTUAL_STAGING: [
     { value: "ONE_IMAGE", label: "One Image" },
@@ -81,7 +81,7 @@ const jobTypeOptionDetails = {
     { value: "VINTAGE", label: "Vintage" },
     { value: "CLASSICAL", label: "Classical" },
   ],
-  WITH_INTERACTIVE_MAP: [
+  ADD_INTERACTIVE_PROGRAMMING: [
     { value: "WATERCOLOR", label: "Watercolor" },
     { value: "TRADITIONAL", label: "Traditional" },
     { value: "VINTAGE", label: "Vintage" },
