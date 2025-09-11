@@ -76,8 +76,8 @@ export default function Reports() {
 
   // Revenue calculations completed
 
-  // JOBS IN PRODUCTION calculations (LUMION or MODELING status)
-  const jobsInProduction = projects.filter(p => ["LUMION", "MODELING"].includes(p.projectStatus));
+  // JOBS IN PRODUCTION calculations (LUMION or MODELING_WORKING status)
+  const jobsInProduction = projects.filter(p => ["LUMION", "MODELING_WORKING"].includes(p.projectStatus));
   const jobsInProductionMeganProjects = jobsInProduction.filter(p => p.projectManager === "MEGAN");
   
   const jobsInProductionMegan = jobsInProductionMeganProjects.length;
