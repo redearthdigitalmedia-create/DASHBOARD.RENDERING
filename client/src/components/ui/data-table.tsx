@@ -25,8 +25,8 @@ interface DataTableProps {
 
 const statusColors = {
   QUOTE: "bg-yellow-100 text-yellow-800",
-  SERVICE_AGREEMENT: "bg-blue-100 text-blue-800",
-  MODELING_WORKING: "bg-blue-100 text-blue-800",
+  SERVICE_AGREEMENT: "bg-white text-gray-900 border border-gray-300",
+  MODELING_WORKING: "bg-cyan-100 text-cyan-800",
   LUMION: "bg-purple-100 text-purple-800",
   INVOICE_SENT: "bg-orange-100 text-orange-800",
   COMPLETE: "bg-green-100 text-green-800",
