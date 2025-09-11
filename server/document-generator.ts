@@ -82,6 +82,38 @@ const jobTypeDescriptions: Record<string, Record<string, Record<string, string>>
       'VINTAGE': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\'s #1 tool.',
       'CLASSICAL': 'Delivered as a High-Resolution image for use in any of your print, signage or digital marketing. Can include lot / community information, amenities, golf layouts, topographic info, icons and information keys. Your sales team\'s #1 tool.'
     }
+  },
+  'VIRTUAL_STAGING': {
+    'ONE_IMAGE': {
+      'BASIC': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'ENHANCED': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'PREMIUM': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.'
+    },
+    'TWO_IMAGES': {
+      'BASIC': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'ENHANCED': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'PREMIUM': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.'
+    },
+    'THREE_IMAGES': {
+      'BASIC': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'ENHANCED': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'PREMIUM': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.'
+    },
+    'FOUR_IMAGES': {
+      'BASIC': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'ENHANCED': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'PREMIUM': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.'
+    },
+    'FIVE_IMAGES': {
+      'BASIC': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'ENHANCED': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'PREMIUM': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.'
+    },
+    'SIX_OR_MORE_IMAGES': {
+      'BASIC': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'ENHANCED': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.',
+      'PREMIUM': 'Our FurnishFX Virtual Staging services transform empty floorplans into warm, inviting spaces that buyers can instantly connect with. By adding stylish furniture, finishes, and décor, we help your clients visualize how each room can feel and function — turning blank canvases into homes that sell faster.'
+    }
   }
 };
 
