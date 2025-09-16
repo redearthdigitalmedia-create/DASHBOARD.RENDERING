@@ -36,6 +36,21 @@ app.use((req, res, next) => {
   next();
 });
 
+// Production-only cache-busting for HTML responses to fix stale deployment issues
+if (app.get('env') !== 'development') {
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && req.headers.accept?.includes('text/html')) {
+      res.set({
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+        'Surrogate-Control': 'no-store'
+      });
+    }
+    next();
+  });
+}
+
 (async () => {
   const server = await registerRoutes(app);
 

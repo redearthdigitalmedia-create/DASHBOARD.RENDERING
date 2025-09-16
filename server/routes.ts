@@ -1077,6 +1077,15 @@ READY TO ORDER? Review and sign the Service Agreement here. Once received our te
     }
   });
 
+  // Version endpoint for debugging deployment issues
+  const startedAt = new Date().toISOString();
+  const version = process.env.REPLIT_COMMIT_SHA || process.env.GIT_COMMIT || process.env.VERCEL_GIT_COMMIT_SHA || String(Math.floor(Date.now()/1000));
+  
+  app.get('/api/version', (_req, res) => {
+    res.json({ version, startedAt });
+  });
+
+
   const httpServer = createServer(app);
   
   // Set up WebSocket server for real-time updates
