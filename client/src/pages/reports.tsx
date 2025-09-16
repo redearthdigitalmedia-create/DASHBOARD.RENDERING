@@ -26,16 +26,21 @@ export default function Reports() {
   
 
   
-  // Overall Revenue calculations - using entry date if no actual delivery date
-  const ytdRevenue = completedProjects
+  // Overall Revenue calculations - using monthly graph data (Jan-Aug) + actual September volume
+  const monthlyHistoricalData = [31160, 24309, 24079, 36671, 26630, 27716, 31629, 25140]; // Jan-Aug
+  const janToAugTotal = monthlyHistoricalData.reduce((sum, value) => sum + value, 0);
+  
+  // Calculate actual September revenue from entered projects
+  const septemberRevenue = completedProjects
     .filter(p => {
       const dateToUse = p.actualDelivery || p.entryDate;
-      return dateToUse && new Date(dateToUse).getFullYear() === currentYear;
+      if (!dateToUse) return false;
+      const projectDate = new Date(dateToUse);
+      return projectDate.getFullYear() === currentYear && projectDate.getMonth() === 8; // September = month 8
     })
-    .reduce((sum, p) => {
-      const quote = parseFloat(p.projectQuote || "0");
-      return sum + quote;
-    }, 0);
+    .reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  
+  const ytdRevenue = janToAugTotal + septemberRevenue;
   
   const mtdRevenue = completedProjects
     .filter(p => {
