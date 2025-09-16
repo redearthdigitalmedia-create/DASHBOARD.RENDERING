@@ -186,33 +186,39 @@ export default function Reports() {
     actual: item.historical !== null ? item.historical : calculateMonthlyRevenue(index),
   }));
 
-  // Job Types Pie Chart Data
-  const exteriorRenderingsCount = projects.filter(p => 
-    p.jobType === "RENDERINGS" && p.jobTypeOption === "EXTERIOR"
-  ).length;
+  // Job Types Pie Chart Data - Revenue-based calculations (YTD REVENUE BY JOB TYPE)
+  // Filter for completed projects only for revenue calculations
+  const revenueCalculationProjects = completedProjects.filter(p => {
+    const dateToUse = p.actualDelivery || p.entryDate;
+    return dateToUse && new Date(dateToUse).getFullYear() === currentYear;
+  });
+
+  const exteriorRenderingsRevenue = revenueCalculationProjects
+    .filter(p => p.jobType === "RENDERINGS" && p.jobTypeOption === "EXTERIOR")
+    .reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
   
-  const interiorRenderingsCount = projects.filter(p => 
-    p.jobType === "RENDERINGS" && p.jobTypeOption === "INTERIOR"
-  ).length;
+  const interiorRenderingsRevenue = revenueCalculationProjects
+    .filter(p => p.jobType === "RENDERINGS" && p.jobTypeOption === "INTERIOR")
+    .reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
   
-  const floorplansCount = projects.filter(p => 
-    p.jobType === "FLOORPLANS"
-  ).length;
+  const floorplansRevenue = revenueCalculationProjects
+    .filter(p => p.jobType === "FLOORPLANS")
+    .reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
   
-  const sitePlansCount = projects.filter(p => 
-    p.jobType === "SITE_PLANS"
-  ).length;
+  const sitePlansRevenue = revenueCalculationProjects
+    .filter(p => p.jobType === "SITE_PLANS")
+    .reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
   
-  const virtualRenderingsCount = projects.filter(p => 
-    p.jobType === "VIRTUAL_STAGING"
-  ).length;
+  const virtualStagingRevenue = revenueCalculationProjects
+    .filter(p => p.jobType === "VIRTUAL_STAGING")
+    .reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
 
   const jobTypesData = [
-    { name: 'Exterior Renderings', value: exteriorRenderingsCount, color: '#3b82f6' },
-    { name: 'Interior Renderings', value: interiorRenderingsCount, color: '#ef4444' },
-    { name: 'Floorplans', value: floorplansCount, color: '#10b981' },
-    { name: 'Site Plans', value: sitePlansCount, color: '#8b5cf6' },
-    { name: 'Virtual Renderings', value: virtualRenderingsCount, color: '#f59e0b' },
+    { name: 'Exterior Renderings', value: exteriorRenderingsRevenue, color: '#3b82f6' },
+    { name: 'Interior Renderings', value: interiorRenderingsRevenue, color: '#ef4444' },
+    { name: 'Floorplans', value: floorplansRevenue, color: '#10b981' },
+    { name: 'Site Plans', value: sitePlansRevenue, color: '#8b5cf6' },
+    { name: 'Virtual Staging', value: virtualStagingRevenue, color: '#f59e0b' },
   ].filter(item => item.value > 0); // Only show segments with data
 
   const stats = {
@@ -468,7 +474,7 @@ export default function Reports() {
                       cy="50%"
                       labelLine={false}
                       label={({ name, value, percent }) => 
-                        `${name}: ${value} (${(percent * 100).toFixed(0)}%)`
+                        `${name}: $${value.toLocaleString()} (${(percent * 100).toFixed(0)}%)`
                       }
                       outerRadius={80}
                       fill="#8884d8"
@@ -478,9 +484,6 @@ export default function Reports() {
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip 
-                      formatter={(value, name) => [value, name]}
-                    />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
