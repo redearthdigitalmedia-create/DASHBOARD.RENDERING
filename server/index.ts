@@ -36,9 +36,23 @@ app.use((req, res, next) => {
   next();
 });
 
-// Production-only cache-busting for HTML responses to fix stale deployment issues
-if (app.get('env') !== 'development') {
+// Production-only versioning redirect for HTML to bypass stubborn caches
+const buildVersion = process.env.REPLIT_COMMIT_SHA || process.env.GIT_COMMIT || String(Math.floor(Date.now()/1000));
+
+if (process.env.NODE_ENV === 'production' || app.get('env') === 'production') {
   app.use((req, res, next) => {
+    // For HTML requests without version parameter, redirect to versioned URL
+    if (req.method === 'GET' && 
+        req.headers.accept?.includes('text/html') && 
+        !req.query.v && 
+        !req.path.startsWith('/api')) {
+      const url = new URL(req.originalUrl, `http://${req.headers.host}`);
+      url.searchParams.set('v', buildVersion);
+      const versionedUrl = url.pathname + url.search;
+      return res.redirect(302, versionedUrl);
+    }
+    
+    // Set no-cache headers for HTML responses
     if (req.method === 'GET' && req.headers.accept?.includes('text/html')) {
       res.set({
         'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
