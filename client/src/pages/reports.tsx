@@ -186,69 +186,80 @@ export default function Reports() {
     actual: item.historical !== null ? item.historical : calculateMonthlyRevenue(index),
   }));
 
-  // Job Types Pie Chart Data - Revenue-based calculations (YTD REVENUE BY JOB TYPE)
-  // Use ALL current year projects (not just completed) to match the full dataset
-  const revenueCalculationProjects = projects.filter(p => {
-    const dateToUse = p.actualDelivery || p.entryDate;
-    return dateToUse && new Date(dateToUse).getFullYear() === currentYear;
+  // Job Types Pie Chart Data - BASELINE approach with dynamic calculation
+  // Set baseline cutoff date - projects before this are "historical baseline"
+  const baselineCutoffDate = new Date('2025-01-17'); // Today's date as baseline
+  
+  // Split projects into baseline (historical) and new (after cutoff)
+  const baselineProjects = projects.filter(p => {
+    const dateToUse = new Date(p.actualDelivery || p.entryDate || '1900-01-01');
+    return dateToUse <= baselineCutoffDate;
   });
 
-  // Robust normalization to force ALL job types into canonical categories
+  const newProjects = projects.filter(p => {
+    const dateToUse = new Date(p.actualDelivery || p.entryDate || '1900-01-01');
+    return dateToUse > baselineCutoffDate;
+  });
+
+  // Normalize job type function 
   const normalizeJobType = (jobType: string, jobTypeOption?: string): string => {
     const type = (jobType || "").toUpperCase().trim();
     const option = (jobTypeOption || "").toUpperCase().trim();
     
-    // RENDERINGS with options
     if (type.includes("RENDERING") || type === "RENDERINGS") {
-      if (option.includes("EXTERIOR") || option.includes("OUTSIDE")) return "Exterior Renderings";
+      if (option.includes("EXTERIOR") || option.includes("OUTSIDE") || option.includes("ANIMATION")) return "Exterior Renderings";
       if (option.includes("INTERIOR") || option.includes("INSIDE")) return "Interior Renderings";
-      // Default renderings to Exterior if no option specified
-      return "Exterior Renderings";
+      return "Exterior Renderings"; // Default
     }
     
-    // SITE PLANS (check BEFORE floorplans to avoid misclassification)
-    if (type.includes("SITE") && type.includes("PLAN")) {
-      return "Site Plans";
-    }
+    if (type.includes("SITE") && type.includes("PLAN")) return "Site Plans";
+    if (type.includes("FLOOR") || type === "FLOORPLANS") return "Floorplans";
+    if (type.includes("VIRTUAL") || type.includes("STAGING")) return "Virtual Staging";
+    if (type === "MULTIPLE_ASSETS" || type.includes("MULTIPLE")) return "Exterior Renderings";
     
-    // FLOORPLANS (only floor-related terms, not generic "PLAN")
-    if (type.includes("FLOOR") || type === "FLOORPLANS") {
-      return "Floorplans";
-    }
-    
-    // VIRTUAL STAGING
-    if (type.includes("VIRTUAL") || type.includes("STAGING")) {
-      return "Virtual Staging";
-    }
-    
-    // MULTIPLE_ASSETS - force into a default category instead of showing as separate
-    // This ensures MULTIPLE_ASSETS never appears in the final chart
-    if (type === "MULTIPLE_ASSETS" || type.includes("MULTIPLE")) {
-      // Default MULTIPLE_ASSETS to Exterior Renderings (most common)
-      return "Exterior Renderings";
-    }
-    
-    // Animation falls under renderings
-    if (type.includes("ANIMATION")) {
-      return "Exterior Renderings";
-    }
-    
-    // Catch-all: route unknown types to most common category
-    return "Exterior Renderings";
+    return "Exterior Renderings"; // Default fallback
   };
 
-  // Aggregate revenue by normalized job types
-  const revenueByJobType: Record<string, number> = {};
-  let totalCalculatedRevenue = 0;
+  // Calculate baseline revenue from historical projects
+  const baselineRevenue: Record<string, number> = {
+    'Exterior Renderings': 0,
+    'Interior Renderings': 0,
+    'Floorplans': 0,
+    'Site Plans': 0,
+    'Virtual Staging': 0
+  };
 
-  revenueCalculationProjects.forEach(p => {
+  baselineProjects.forEach(p => {
     const normalizedType = normalizeJobType(p.jobType, p.jobTypeOption);
     const revenue = parseFloat(p.projectQuote || "0");
-    revenueByJobType[normalizedType] = (revenueByJobType[normalizedType] || 0) + revenue;
-    totalCalculatedRevenue += revenue;
+    baselineRevenue[normalizedType] += revenue;
   });
 
-  // Enforce exactly 5 canonical categories in fixed order
+  // Calculate additional revenue from new projects
+  const additionalRevenue: Record<string, number> = {
+    'Exterior Renderings': 0,
+    'Interior Renderings': 0,
+    'Floorplans': 0,
+    'Site Plans': 0,
+    'Virtual Staging': 0
+  };
+
+  newProjects.forEach(p => {
+    const normalizedType = normalizeJobType(p.jobType, p.jobTypeOption);
+    const revenue = parseFloat(p.projectQuote || "0");
+    additionalRevenue[normalizedType] += revenue;
+  });
+
+  // Combine baseline + additional revenue
+  const finalRevenue = {
+    'Exterior Renderings': baselineRevenue['Exterior Renderings'] + additionalRevenue['Exterior Renderings'],
+    'Interior Renderings': baselineRevenue['Interior Renderings'] + additionalRevenue['Interior Renderings'], 
+    'Floorplans': baselineRevenue['Floorplans'] + additionalRevenue['Floorplans'],
+    'Site Plans': baselineRevenue['Site Plans'] + additionalRevenue['Site Plans'],
+    'Virtual Staging': baselineRevenue['Virtual Staging'] + additionalRevenue['Virtual Staging']
+  };
+
+  // Build job types data with baseline + new totals
   const canonicalCategories = [
     { name: 'Exterior Renderings', color: '#3b82f6' },
     { name: 'Interior Renderings', color: '#ef4444' },
@@ -260,18 +271,24 @@ export default function Reports() {
   const jobTypesData = canonicalCategories
     .map(({ name, color }) => ({
       name,
-      value: revenueByJobType[name] || 0,
+      value: finalRevenue[name as keyof typeof finalRevenue] || 0,
       color,
     }))
-    .filter(item => item.value > 0); // Only show categories with revenue
+    .filter(item => item.value > 0);
 
-  // Debug logging for production troubleshooting
+  // Debug logging
   if (typeof window !== 'undefined') {
-    console.log('YTD Revenue Debug:', {
-      totalProjects: revenueCalculationProjects.length,
-      totalRevenue: totalCalculatedRevenue,
-      breakdown: revenueByJobType,
-      distinctJobTypes: [...new Set(revenueCalculationProjects.map(p => `${p.jobType}${p.jobTypeOption ? ` (${p.jobTypeOption})` : ''}`))],
+    console.log('YTD Revenue Baseline Approach:', {
+      cutoffDate: baselineCutoffDate.toLocaleDateString(),
+      baselineProjectCount: baselineProjects.length,
+      newProjectCount: newProjects.length,
+      totalProjectCount: projects.length,
+      baseline: baselineRevenue,
+      additional: additionalRevenue,
+      final: finalRevenue,
+      totalBaseline: Object.values(baselineRevenue).reduce((a, b) => a + b, 0),
+      totalNew: Object.values(additionalRevenue).reduce((a, b) => a + b, 0),
+      totalFinal: Object.values(finalRevenue).reduce((a, b) => a + b, 0)
     });
   }
 
