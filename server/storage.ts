@@ -17,6 +17,7 @@ export interface IStorage {
     vendor?: string;
     productionCost?: string;
     projectDetails?: string;
+    projectName?: string;
   }>): Promise<Project[]>;
   getProject(id: string): Promise<Project | undefined>;
   getAllProjects(): Promise<Project[]>;
@@ -65,6 +66,7 @@ export class DatabaseStorage implements IStorage {
     vendor?: string;
     productionCost?: string;
     projectDetails?: string;
+    projectName?: string;
   }>): Promise<Project[]> {
     // Generate single order number for all related projects
     const orderNumber = await this.generateOrderNumber();
@@ -78,6 +80,7 @@ export class DatabaseStorage implements IStorage {
       vendor: jobTypeData.vendor || baseProject.vendor,
       productionCost: jobTypeData.productionCost || baseProject.productionCost,
       projectDetails: jobTypeData.projectDetails || baseProject.projectDetails,
+      projectName: jobTypeData.projectName || baseProject.projectName,
       orderNumber,
       updatedAt: sql`CURRENT_TIMESTAMP`,
     }));
