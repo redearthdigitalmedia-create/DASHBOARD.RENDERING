@@ -2108,10 +2108,10 @@ startxref
       const thumbnailPath = this.getThumbnailForJobType(project.jobType, project.jobTypeOption || undefined);
       
       jobSectionsHTML += `
-        <div class="job-section" style="display: flex; align-items: flex-start; margin: 30px 0; padding: 20px; background-color: #f8f9fa; border-radius: 8px; border-left: 4px solid hsl(211.5789, 51.3514%, 45%);">
+        <div class="job-section" style="display: flex; align-items: flex-start; margin: 30px 0; padding: 20px; background-color: #f8f9fa; border-radius: 8px; border-left: 4px solid #003A5D;">
           <img src="${thumbnailPath}" alt="${project.jobType} thumbnail" width="200" height="200" style="width: 200px !important; height: 200px !important; max-width: 200px !important; max-height: 200px !important; object-fit: cover; margin-right: 20px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; display: block;">
           <div class="job-content" style="flex: 1;">
-            <h3 style="margin: 0 0 10px 0; color: #2976BA; font-size: 16pt;">${project.projectName} - JOB ${jobNumber}</h3>
+            <h3 style="margin: 0 0 10px 0; color: #003A5D; font-size: 16pt;">${project.projectName} - JOB ${jobNumber}</h3>
             <p class="job-details" style="font-weight: bold; margin: 8px 0; color: #333;">${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption || undefined)}${project.jobTypeOptionDetail ? ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption || undefined, project.jobTypeOptionDetail)}` : ''}</p>
             <p class="job-price">$${this.formatCurrency(project.projectQuote || "0")}</p>
             <p class="job-description">${this.getJobDescription(project.jobType, project.jobTypeOption, project.jobTypeOptionDetail)}</p>
@@ -2122,11 +2122,11 @@ startxref
 
     const totalSection = `
       <div class="total-section">
-        <hr style="border: 2px solid hsl(211.5789, 51.3514%, 45%); margin: 30px 0;">
-        <h2 style="text-align: left; color: #2976BA; font-size: 18pt;">PROJECT QUOTE: $${this.formatCurrency(totalQuote)}</h2>
+        <hr style="border: 2px solid #003A5D; margin: 30px 0;">
+        <h2 style="text-align: left; color: #003A5D; font-size: 18pt;">PROJECT QUOTE: $${this.formatCurrency(totalQuote)}</h2>
         
         <div class="next-steps-section" style="margin-top: 30px;">
-          <h3 style="color: #2976BA;">NEXT STEPS</h3>
+          <h3 style="color: #003A5D;">NEXT STEPS</h3>
           <p>We look forward to getting to work for you with our team to get these marketing assets created for you. Give us a call with any questions you have at 910-839-8510 or email us at megan@redearthmarketing.com.</p>
           <p><strong>READY TO ORDER?</strong> Review and sign the SERVICE AGREEMENT here. Once received our team will get to work and provide updates as your project progresses towards completion.</p>
         </div>
@@ -2275,7 +2275,7 @@ startxref
           <div class="logo-container">
             <img src="/attached_assets/REM Social Profile Image-01_1756234997125.png" alt="Red Earth Marketing" width="80" height="80" style="width: 80px !important; height: 80px !important; max-width: 80px !important; max-height: 80px !important; object-fit: contain; display: block;">
           </div>
-          <h1 style="color: #2976BA;">RENDERING STUDIO QUICK QUOTE</h1>
+          <h1 style="color: #003A5D;">RENDERING STUDIO QUICK QUOTE</h1>
         </div>
         
         <p><strong>Quote prepared for:</strong> ${firstProject.contactName}</p>
