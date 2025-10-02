@@ -773,13 +773,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ success: false, message: "Project not found" });
       }
 
-      // Get the quote HTML content and generate PDF with images using Puppeteer
+      // Get the quote HTML content
       const { DocumentGenerator } = await import('./document-generator');
       const docGenerator = new DocumentGenerator();
       const htmlContent = await docGenerator.generateQuoteDocumentForOrder(project);
       
-      // Generate PDF buffer with images enabled
-      const pdfBuffer = await docGenerator.generatePDF(htmlContent, `Quote_${project.orderNumber || project.id}`, true);
+      // Use html-pdf-node for better image support
+      const htmlPdf = await import('html-pdf-node');
+      
+      // Get the Replit URL for absolute image paths
+      const replitUrl = process.env.REPL_SLUG 
+        ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+        : 'http://localhost:5000';
+      
+      // Replace relative image paths with absolute URLs
+      const htmlWithAbsoluteUrls = htmlContent.replace(/src="\/attached_assets/g, `src="${replitUrl}/attached_assets`);
+      
+      const options = { 
+        format: 'A4',
+        printBackground: true,
+        margin: { top: '0.4in', right: '0.4in', bottom: '0.4in', left: '0.4in' }
+      };
+      
+      const file = { content: htmlWithAbsoluteUrls };
+      const pdfBuffer = await htmlPdf.generatePdf(file, options);
       
       // Create email body
       const emailBody = `
