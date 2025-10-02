@@ -778,43 +778,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const docGenerator = new DocumentGenerator();
       const htmlContent = await docGenerator.generateQuoteDocumentForOrder(project);
       
-      // Use html-pdf-node for better image support
-      const htmlPdf = await import('html-pdf-node');
-      
-      // Get the Replit URL for absolute image paths
-      const replitUrl = process.env.REPL_SLUG 
-        ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+      // Get the Replit URL for absolute image paths in email
+      const replitUrl = process.env.REPLIT_DOMAINS 
+        ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
         : 'http://localhost:5000';
       
-      // Replace relative image paths with absolute URLs
-      const htmlWithAbsoluteUrls = htmlContent.replace(/src="\/attached_assets/g, `src="${replitUrl}/attached_assets`);
-      
-      const options = { 
-        format: 'A4',
-        printBackground: true,
-        margin: { top: '0.4in', right: '0.4in', bottom: '0.4in', left: '0.4in' }
-      };
-      
-      const file = { content: htmlWithAbsoluteUrls };
-      const pdfBuffer = await htmlPdf.generatePdf(file, options);
-      
-      // Create email body
-      const emailBody = `
-Hello,
-
-Please find attached your professional quote from Red Earth Marketing.
-
-Order Number: ${project.orderNumber}
-Project: ${project.projectName}
-Client: ${project.clientName}
-
-If you have any questions, please don't hesitate to contact us at 910-839-8510 or megan@redearthmarketing.com.
-
-Thank you for choosing Red Earth Marketing!
-
----
-This quote is valid for 30 days from the date issued.
-      `;
+      // Replace relative image paths with absolute URLs for email display
+      const htmlForEmail = htmlContent
+        .replace(/src="\/attached_assets/g, `src="${replitUrl}/attached_assets`)
+        .replace(/url\('\/attached_assets/g, `url('${replitUrl}/attached_assets`);
       
       const nodemailer = await import('nodemailer');
       const transporter = nodemailer.default.createTransport({
@@ -829,14 +801,22 @@ This quote is valid for 30 days from the date issued.
         from: process.env.GMAIL_USER,
         to: emailTo,
         subject: `QUICK QUOTE PREPARED FOR ${project.clientName.toUpperCase()}`,
-        text: emailBody,
-        attachments: [
-          {
-            filename: `Quote_${project.orderNumber}_${project.projectName}.pdf`,
-            content: pdfBuffer,
-            contentType: 'application/pdf'
-          }
-        ]
+        html: htmlForEmail,
+        text: `
+Hello,
+
+Please see your professional quote from Red Earth Marketing below.
+
+Order Number: ${project.orderNumber}
+Project: ${project.projectName}
+Client: ${project.clientName}
+
+If you have any questions, please don't hesitate to contact us at 910-839-8510 or megan@redearthmarketing.com.
+
+Thank you for choosing Red Earth Marketing!
+
+This quote is valid for 30 days from the date issued.
+        `
       });
       
       res.json({ 
