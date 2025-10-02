@@ -823,6 +823,7 @@ Contact: 910-839-8510 or megan@redearthmarketing.com
       res.json({ 
         success: true, 
         message: `Professional quote document sent to ${emailTo}`,
+        emailTo: emailTo,
         orderNumber: project.orderNumber,
         projectName: project.projectName
       });

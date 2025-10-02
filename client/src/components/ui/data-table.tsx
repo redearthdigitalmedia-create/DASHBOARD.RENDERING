@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Edit2, Trash2, Search, Filter, Check, X, Pencil, FileText } from "lucide-react";
+import { Edit2, Trash2, Search, Filter, Check, X, Pencil, FileText, Mail } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -94,6 +94,11 @@ const getStatusBadgeColor = (status: string) => {
   return statusColors[status as keyof typeof statusColors] || "bg-gray-100 text-gray-800";
 };
 
+const projectManagerEmails: Record<string, string> = {
+  MEGAN: "megan@redearthmarketing.com",
+  SELENA: "selena@redearthmarketing.com",
+};
+
 export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
@@ -122,6 +127,25 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
     },
   });
 
+  const sendQuoteMutation = useMutation({
+    mutationFn: async ({ id, emailTo }: { id: string; emailTo: string }) => {
+      return await apiRequest("POST", `/api/send-pdf-quote/${id}`, { emailTo });
+    },
+    onSuccess: (data: any) => {
+      toast({ 
+        title: "Success", 
+        description: `Quote sent successfully to ${data.emailTo || 'project manager'}` 
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send quote",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleStatusChange = (projectId: string, newStatus: string) => {
     updateStatusMutation.mutate({ id: projectId, status: newStatus });
   };
@@ -137,6 +161,11 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const handleViewQuote = (project: Project) => {
     // Open quote document in new tab
     window.open(`/api/projects/${project.id}/view-quote`, '_blank');
+  };
+
+  const handleSendQuote = (project: Project) => {
+    const emailTo = projectManagerEmails[project.projectManager] || projectManagerEmails.MEGAN;
+    sendQuoteMutation.mutate({ id: project.id, emailTo });
   };
 
 
@@ -376,6 +405,17 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                         title="View Quote"
                       >
                         <FileText className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 w-6 p-0 hover:bg-green-100 hover:text-green-600"
+                        onClick={() => handleSendQuote(project)}
+                        disabled={sendQuoteMutation.isPending}
+                        data-testid={`button-send-quote-${project.id}`}
+                        title="Send Quote to Project Manager"
+                      >
+                        <Mail className="h-3 w-3" />
                       </Button>
                       <Button
                         variant="ghost"
