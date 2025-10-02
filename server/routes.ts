@@ -302,8 +302,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         projectData.projectStartDate = new Date().toISOString().split('T')[0];
       }
       
-      // Auto-populate actual delivery date if status changes to COMPLETE_PAID and not already set
-      if (projectData.projectStatus === 'COMPLETE_PAID' && !existingProject.actualDelivery) {
+      // Auto-populate actual delivery date if status changes TO COMPLETE_PAID (regardless of existing date)
+      if (projectData.projectStatus === 'COMPLETE_PAID' && existingProject.projectStatus !== 'COMPLETE_PAID') {
         projectData.actualDelivery = new Date().toISOString().split('T')[0];
       }
 
