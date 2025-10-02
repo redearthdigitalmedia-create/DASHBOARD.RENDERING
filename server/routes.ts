@@ -773,34 +773,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ success: false, message: "Project not found" });
       }
 
-      // Get the quote HTML content directly from document generator
+      // Get the quote HTML content and generate PDF
       const { DocumentGenerator } = await import('./document-generator');
       const docGenerator = new DocumentGenerator();
       const htmlContent = await docGenerator.generateQuoteDocumentForOrder(project);
       
-      // Create simple PDF content (text version for email)
-      const pdfContent = `
-RED EARTH MARKETING - PROFESSIONAL QUOTE
+      // Generate PDF buffer
+      const pdfBuffer = await docGenerator.generatePDF(htmlContent, `Quote_${project.orderNumber || project.id}`);
+      
+      // Create email body
+      const emailBody = `
+Hello,
+
+Please find attached your professional quote from Red Earth Marketing.
 
 Order Number: ${project.orderNumber}
-Date: ${new Date().toLocaleDateString()}
-
-Client: ${project.clientName}
-Contact: ${project.contactName || 'N/A'}
 Project: ${project.projectName}
+Client: ${project.clientName}
 
-Job Type: ${project.jobType}
-${project.jobTypeOption ? `Option: ${project.jobTypeOption}` : ''}
-${project.jobTypeOptionDetail ? `Detail: ${project.jobTypeOptionDetail}` : ''}
-Quote: $${project.projectQuote || '0.00'}
-
-Professional services with high-quality deliverables and client revisions included.
+If you have any questions, please don't hesitate to contact us at 910-839-8510 or megan@redearthmarketing.com.
 
 Thank you for choosing Red Earth Marketing!
 
 ---
 This quote is valid for 30 days from the date issued.
-Contact: 910-839-8510 or megan@redearthmarketing.com
       `;
       
       const nodemailer = await import('nodemailer');
@@ -816,8 +812,14 @@ Contact: 910-839-8510 or megan@redearthmarketing.com
         from: process.env.GMAIL_USER,
         to: emailTo,
         subject: `Red Earth Marketing - Quote for ${project.projectName}`,
-        text: pdfContent,
-        html: htmlContent
+        text: emailBody,
+        attachments: [
+          {
+            filename: `Quote_${project.orderNumber}_${project.projectName}.pdf`,
+            content: pdfBuffer,
+            contentType: 'application/pdf'
+          }
+        ]
       });
       
       res.json({ 
