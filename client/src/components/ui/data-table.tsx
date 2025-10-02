@@ -95,8 +95,8 @@ const getStatusBadgeColor = (status: string) => {
 };
 
 const projectManagerEmails: Record<string, string> = {
-  MEGAN: "megan@redearthmarketing.com",
-  SELENA: "selena@redearthmarketing.com",
+  MEGAN: "john@redearthmarketing.com",
+  SELENA: "john@redearthmarketing.com",
 };
 
 export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
