@@ -2126,7 +2126,7 @@ startxref
         <h2 style="text-align: left; color: hsl(211.5789, 51.3514%, 45%); font-size: 18pt;">PROJECT QUOTE: $${this.formatCurrency(totalQuote)}</h2>
         
         <div class="next-steps-section" style="margin-top: 30px;">
-          <h3>Next Steps</h3>
+          <h3 style="color: hsl(211.5789, 51.3514%, 45%);">NEXT STEPS</h3>
           <p>We look forward to getting to work for you with our team to get these marketing assets created for you. Give us a call with any questions you have at 910-839-8510 or email us at megan@redearthmarketing.com.</p>
           <p><strong>READY TO ORDER?</strong> Review and sign the SERVICE AGREEMENT here. Once received our team will get to work and provide updates as your project progresses towards completion.</p>
         </div>
@@ -2275,7 +2275,7 @@ startxref
           <div class="logo-container">
             <img src="/attached_assets/REM Social Profile Image-01_1756234997125.png" alt="Red Earth Marketing" width="80" height="80" style="width: 80px !important; height: 80px !important; max-width: 80px !important; max-height: 80px !important; object-fit: contain; display: block;">
           </div>
-          <h1>RENDERING STUDIO QUICK QUOTE</h1>
+          <h1 style="color: hsl(211.5789, 51.3514%, 45%);">RENDERING STUDIO QUICK QUOTE</h1>
         </div>
         
         <p><strong>Quote prepared for:</strong> ${firstProject.contactName}</p>
