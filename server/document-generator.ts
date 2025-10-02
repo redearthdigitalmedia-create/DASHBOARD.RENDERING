@@ -395,8 +395,16 @@ Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` 
   /**
    * Generate PDF that exactly matches the beautiful HTML quote view
    */
-  public async generatePDF(htmlContent: string, filename: string): Promise<Buffer> {
+  public async generatePDF(htmlContent: string, filename: string, useImages: boolean = false): Promise<Buffer> {
     try {
+      // Use Puppeteer for email attachments to properly render images
+      if (useImages) {
+        console.log('Using Puppeteer for PDF generation with images...');
+        const puppeteerPdf = await this.convertHtmlToPdfWithPuppeteer(htmlContent);
+        console.log(`Generated Puppeteer PDF: ${puppeteerPdf.length} bytes`);
+        return puppeteerPdf;
+      }
+      
       // Create comprehensive PDF that matches HTML exactly
       const htmlMatchingPdf = await this.createHtmlMatchingPdf(htmlContent, filename);
       console.log(`Generated HTML-matching PDF: ${htmlMatchingPdf.length} bytes`);

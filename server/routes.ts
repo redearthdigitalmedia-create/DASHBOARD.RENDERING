@@ -773,13 +773,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ success: false, message: "Project not found" });
       }
 
-      // Get the quote HTML content and generate PDF
+      // Get the quote HTML content and generate PDF with images using Puppeteer
       const { DocumentGenerator } = await import('./document-generator');
       const docGenerator = new DocumentGenerator();
       const htmlContent = await docGenerator.generateQuoteDocumentForOrder(project);
       
-      // Generate PDF buffer
-      const pdfBuffer = await docGenerator.generatePDF(htmlContent, `Quote_${project.orderNumber || project.id}`);
+      // Generate PDF buffer with images enabled
+      const pdfBuffer = await docGenerator.generatePDF(htmlContent, `Quote_${project.orderNumber || project.id}`, true);
       
       // Create email body
       const emailBody = `
