@@ -803,8 +803,8 @@ This quote is valid for 30 days from the date issued.
 Contact: 910-839-8510 or megan@redearthmarketing.com
       `;
       
-      const nodemailer = require('nodemailer');
-      const transporter = nodemailer.createTransport({
+      const nodemailer = await import('nodemailer');
+      const transporter = nodemailer.default.createTransport({
         service: 'gmail',
         auth: {
           user: process.env.GMAIL_USER,
