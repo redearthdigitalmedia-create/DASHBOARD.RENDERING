@@ -2252,7 +2252,7 @@ startxref
             margin-right: 20px;
           }
           .details-right {
-            text-align: right;
+            text-align: left;
             flex: 1;
             margin-left: 20px;
           }
