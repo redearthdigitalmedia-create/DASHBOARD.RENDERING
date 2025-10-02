@@ -167,13 +167,13 @@ export default function Reports() {
     { month: 'Dec', goal: 35000, historical: null },
   ];
 
-  // Calculate actual revenue for current year months from COMPLETE_PAID projects
+  // Calculate actual revenue for current year months - ONLY count projects marked COMPLETE using actualDelivery date
   const calculateMonthlyRevenue = (monthIndex: number) => {
     return completedProjects
       .filter(p => {
-        const dateToUse = p.actualDelivery || p.entryDate;
-        if (!dateToUse) return false;
-        const projectDate = new Date(dateToUse);
+        // Only use actualDelivery (date marked COMPLETE) for volume counting
+        if (!p.actualDelivery) return false;
+        const projectDate = new Date(p.actualDelivery);
         return projectDate.getFullYear() === currentYear && projectDate.getMonth() === monthIndex;
       })
       .reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
