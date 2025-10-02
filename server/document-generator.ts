@@ -2128,7 +2128,8 @@ startxref
         <div class="next-steps-section" style="margin-top: 30px;">
           <h3 style="color: #003A5D;">NEXT STEPS</h3>
           <p>We look forward to getting to work for you with our team to get these marketing assets created for you. Give us a call with any questions you have at 910-839-8510 or email us at megan@redearthmarketing.com.</p>
-          <p><strong>READY TO ORDER?</strong> Review and sign the SERVICE AGREEMENT here. Once received our team will get to work and provide updates as your project progresses towards completion.</p>
+          <p><strong style="color: #003A5D; font-size: 16pt;">READY TO ORDER?</strong></p>
+          <p>Reply to this email and we will send you over a SERVICE AGREEMENT listing the full scope of the project. Once we receive the SERVICE AGREEMENT back our team will get to work and provide updates as your project progresses towards completion.</p>
         </div>
       </div>
     `;
