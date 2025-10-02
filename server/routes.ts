@@ -797,7 +797,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
       
-      await transporter.sendMail({
+      console.log(`Attempting to send email to: ${emailTo}`);
+      console.log(`From: ${process.env.GMAIL_USER}`);
+      console.log(`Subject: QUICK QUOTE PREPARED FOR ${project.clientName.toUpperCase()}`);
+      
+      const emailResult = await transporter.sendMail({
         from: process.env.GMAIL_USER,
         to: emailTo,
         subject: `QUICK QUOTE PREPARED FOR ${project.clientName.toUpperCase()}`,
@@ -819,12 +823,16 @@ This quote is valid for 30 days from the date issued.
         `
       });
       
+      console.log(`Email sent successfully! Message ID: ${emailResult.messageId}`);
+      console.log(`Email details:`, emailResult);
+      
       res.json({ 
         success: true, 
         message: `Professional quote document sent to ${emailTo}`,
         emailTo: emailTo,
         orderNumber: project.orderNumber,
-        projectName: project.projectName
+        projectName: project.projectName,
+        messageId: emailResult.messageId
       });
       
     } catch (error) {
