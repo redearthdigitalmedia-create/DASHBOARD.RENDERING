@@ -811,7 +811,7 @@ This quote is valid for 30 days from the date issued.
       await transporter.sendMail({
         from: process.env.GMAIL_USER,
         to: emailTo,
-        subject: `Red Earth Marketing - Quote for ${project.projectName}`,
+        subject: `QUICK QUOTE PREPARED FOR ${project.clientName.toUpperCase()}`,
         text: emailBody,
         attachments: [
           {
