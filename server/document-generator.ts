@@ -2109,7 +2109,7 @@ startxref
       
       jobSectionsHTML += `
         <div class="job-section" style="display: flex; align-items: flex-start; margin: 30px 0; padding: 20px; background-color: #f8f9fa; border-radius: 8px; border-left: 4px solid hsl(211.5789, 51.3514%, 45%);">
-          <img src="${thumbnailPath}" alt="${project.jobType} thumbnail" width="200" height="150" style="width: 200px !important; height: 150px !important; max-width: 200px !important; max-height: 150px !important; object-fit: cover; margin-right: 20px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; display: block;">
+          <img src="${thumbnailPath}" alt="${project.jobType} thumbnail" width="200" height="200" style="width: 200px !important; height: 200px !important; max-width: 200px !important; max-height: 200px !important; object-fit: cover; margin-right: 20px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; display: block;">
           <div class="job-content" style="flex: 1;">
             <h3 style="margin: 0 0 10px 0; color: hsl(211.5789, 51.3514%, 45%); font-size: 16pt;">${project.projectName} - JOB ${jobNumber}</h3>
             <p class="job-details" style="font-weight: bold; margin: 8px 0; color: #333;">${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption || undefined)}${project.jobTypeOptionDetail ? ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption || undefined, project.jobTypeOptionDetail)}` : ''}</p>
@@ -2207,7 +2207,7 @@ startxref
           }
           .job-thumbnail.left-aligned {
             width: 200px;
-            height: 150px;
+            height: 200px;
             object-fit: cover;
             margin-right: 20px;
             border-radius: 6px;
@@ -2389,7 +2389,7 @@ startxref
           }
           .job-thumbnail.left-aligned {
             width: 200px;
-            height: 150px;
+            height: 200px;
             object-fit: cover;
             margin-right: 20px;
             border-radius: 6px;
