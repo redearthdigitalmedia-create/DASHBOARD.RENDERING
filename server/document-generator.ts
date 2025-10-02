@@ -2108,11 +2108,11 @@ startxref
       const thumbnailPath = this.getThumbnailForJobType(project.jobType, project.jobTypeOption || undefined);
       
       jobSectionsHTML += `
-        <div class="job-section">
-          <img src="${thumbnailPath}" alt="${project.jobType} thumbnail" class="job-thumbnail left-aligned">
-          <div class="job-content">
-            <h3>${project.projectName} - JOB ${jobNumber}</h3>
-            <p class="job-details">${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption || undefined)}${project.jobTypeOptionDetail ? ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption || undefined, project.jobTypeOptionDetail)}` : ''}</p>
+        <div class="job-section" style="display: flex; align-items: flex-start; margin: 30px 0; padding: 20px; background-color: #f8f9fa; border-radius: 8px; border-left: 4px solid hsl(211.5789, 51.3514%, 45%);">
+          <img src="${thumbnailPath}" alt="${project.jobType} thumbnail" class="job-thumbnail left-aligned" style="width: 200px; height: 150px; object-fit: cover; margin-right: 20px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0;">
+          <div class="job-content" style="flex: 1;">
+            <h3 style="margin: 0 0 10px 0; color: hsl(211.5789, 51.3514%, 45%); font-size: 16pt;">${project.projectName} - JOB ${jobNumber}</h3>
+            <p class="job-details" style="font-weight: bold; margin: 8px 0; color: #333;">${this.formatJobType(project.jobType)} – ${this.formatJobTypeOption(project.jobType, project.jobTypeOption || undefined)}${project.jobTypeOptionDetail ? ` – ${this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption || undefined, project.jobTypeOptionDetail)}` : ''}</p>
             <p class="job-price">$${this.formatCurrency(project.projectQuote || "0")}</p>
             <p class="job-description">${this.getJobDescription(project.jobType, project.jobTypeOption, project.jobTypeOptionDetail)}</p>
           </div>
@@ -2273,7 +2273,7 @@ startxref
       <body>
         <div class="header">
           <div class="logo-container">
-            <img src="/attached_assets/REM Social Profile Image-01_1756234997125.png" alt="Red Earth Marketing" class="company-logo">
+            <img src="/attached_assets/REM Social Profile Image-01_1756234997125.png" alt="Red Earth Marketing" class="company-logo" style="width: 80px; height: 80px; object-fit: contain;">
           </div>
           <h1>RENDERING STUDIO QUICK QUOTE</h1>
         </div>
