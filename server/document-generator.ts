@@ -1678,19 +1678,19 @@ ${550 + this.calculateContentLength(htmlContent)}
     const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     
     // Title (16 * 0.75 = 12)
-    addText('SCOPE / ENGAGEMENT OUTLINE', 12, true, redEarthBlue);
+    addText('SERVICE AGREEMENT', 12, true, redEarthBlue);
     yPos += 10;
     
     // Opening paragraph (11 * 0.75 = 8.25)
-    addText('Red Earth Marketing (REM), a division of the parent company Signature Listing, LLC, agrees to provide all the services outlined in the below PROJECT SCOPE AND QUOTE and within the criteria specified. If, however, the client changes any of the criteria during the project requiring additional services not outlined in this proposal, additional fee(s) quotes will be provided for approval.', 8.25, false);
+    addText('Red Earth Marketing (REM), a division of the parent company Signature Listing, LLC, agrees to provide all the services outlined in the below JOB SUMMARY and within the criteria specified. If, however, the client changes any of the criteria during the project requiring additional services not outlined in this proposal, additional fee(s) quotes will be provided for approval.', 8.25, false);
     yPos += 15;
     
     // Proposal header (12 * 0.75 = 9)
     addText(`RED EARTH MARKETING ENGAGEMENT PROPOSAL FOR ${project.clientName.toUpperCase()} – ${currentDate.toUpperCase()}`, 9, true, redEarthBlue);
     yPos += 15;
     
-    // Project scope box (12 * 0.75 = 9)
-    addText('PROJECT SCOPE AND QUOTE', 9, true);
+    // Job summary box with project name (12 * 0.75 = 9)
+    addText(`JOB SUMMARY - ${project.projectName}`, 9, true);
     yPos += 5;
     
     // List all jobs (11 * 0.75 = 8.25)
@@ -1706,7 +1706,7 @@ ${550 + this.calculateContentLength(htmlContent)}
     });
     
     yPos += 5;
-    addText(`PROJECT FEE: $${this.formatCurrency(totalQuote)}`, 9, true);
+    addText(`TOTAL PROJECT COST: $${this.formatCurrency(totalQuote)}`, 9, true);
     yPos += 20;
     
     // General engagement standards (14 * 0.75 = 10.5)
