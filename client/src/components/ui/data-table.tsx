@@ -101,7 +101,7 @@ const projectManagerEmails: Record<string, string> = {
 
 export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState("");
+  const [filterStatus, setFilterStatus] = useState<string[]>([]);
   const [filterManager, setFilterManager] = useState("");
   const [filterJobType, setFilterJobType] = useState("");
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
@@ -175,7 +175,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
       project.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       project.contactName.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesStatus = filterStatus === "" || project.projectStatus === filterStatus;
+    const matchesStatus = filterStatus.length === 0 || filterStatus.includes(project.projectStatus);
     const matchesManager = filterManager === "" || project.projectManager === filterManager;
     const matchesJobType = filterJobType === "" || project.jobType === filterJobType;
     
@@ -206,21 +206,49 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 data-testid="input-search-projects"
               />
             </div>
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="px-2 py-1 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-red-earth focus:border-red-earth h-8"
-              data-testid="select-filter-status"
-            >
-              <option value="">All Status</option>
-              <option value="QUOTE">Quote</option>
-              <option value="SERVICE_AGREEMENT">Service Agreement</option>
-              <option value="MODELING_WORKING">Modeling / Working</option>
-              <option value="LUMION">Lumion</option>
-              <option value="INVOICE_SENT">Invoice Sent</option>
-              <option value="COMPLETE">Complete</option>
-              <option value="REVISIONS">Revisions</option>
-            </select>
+            <div className="relative">
+              <select
+                multiple
+                value={filterStatus}
+                onChange={(e) => {
+                  const options = Array.from(e.target.selectedOptions, option => option.value);
+                  setFilterStatus(options);
+                }}
+                className="px-2 py-1 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-red-earth focus:border-red-earth h-8 cursor-pointer"
+                size={1}
+                data-testid="select-filter-status"
+                style={{ 
+                  appearance: 'none',
+                  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: 'right 8px center',
+                  paddingRight: '28px'
+                }}
+                onClick={(e) => {
+                  const select = e.currentTarget;
+                  if (select.size === 1) {
+                    select.size = 8;
+                    select.style.height = 'auto';
+                  }
+                }}
+                onBlur={(e) => {
+                  const select = e.currentTarget;
+                  select.size = 1;
+                  select.style.height = '32px';
+                }}
+              >
+                <option value="" disabled>
+                  {filterStatus.length === 0 ? 'All Status' : `${filterStatus.length} selected`}
+                </option>
+                <option value="QUOTE">Quote</option>
+                <option value="SERVICE_AGREEMENT">Service Agreement</option>
+                <option value="MODELING_WORKING">Modeling / Working</option>
+                <option value="LUMION">Lumion</option>
+                <option value="INVOICE_SENT">Invoice Sent</option>
+                <option value="COMPLETE">Complete</option>
+                <option value="REVISIONS">Revisions</option>
+              </select>
+            </div>
             <select
               value={filterJobType}
               onChange={(e) => setFilterJobType(e.target.value)}
