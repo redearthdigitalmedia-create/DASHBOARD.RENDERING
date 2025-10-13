@@ -105,6 +105,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const [filterManager, setFilterManager] = useState("");
   const [filterJobType, setFilterJobType] = useState("");
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
+  const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -207,47 +208,65 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               />
             </div>
             <div className="relative">
-              <select
-                multiple
-                value={filterStatus}
-                onChange={(e) => {
-                  const options = Array.from(e.target.selectedOptions, option => option.value);
-                  setFilterStatus(options);
-                }}
-                className="px-2 py-1 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-red-earth focus:border-red-earth h-8 cursor-pointer"
-                size={1}
+              <button
+                onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
+                className="px-3 py-1 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-red-earth focus:border-red-earth h-8 bg-white flex items-center justify-between min-w-[140px]"
                 data-testid="select-filter-status"
-                style={{ 
-                  appearance: 'none',
-                  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
-                  backgroundRepeat: 'no-repeat',
-                  backgroundPosition: 'right 8px center',
-                  paddingRight: '28px'
-                }}
-                onClick={(e) => {
-                  const select = e.currentTarget;
-                  if (select.size === 1) {
-                    select.size = 8;
-                    select.style.height = 'auto';
-                  }
-                }}
-                onBlur={(e) => {
-                  const select = e.currentTarget;
-                  select.size = 1;
-                  select.style.height = '32px';
-                }}
               >
-                <option value="" disabled>
-                  {filterStatus.length === 0 ? 'All Status' : `${filterStatus.length} selected`}
-                </option>
-                <option value="QUOTE">Quote</option>
-                <option value="SERVICE_AGREEMENT">Service Agreement</option>
-                <option value="MODELING_WORKING">Modeling / Working</option>
-                <option value="LUMION">Lumion</option>
-                <option value="INVOICE_SENT">Invoice Sent</option>
-                <option value="COMPLETE">Complete</option>
-                <option value="REVISIONS">Revisions</option>
-              </select>
+                <span>{filterStatus.length === 0 ? 'All Status' : `${filterStatus.length} selected`}</span>
+                <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              {statusDropdownOpen && (
+                <>
+                  <div 
+                    className="fixed inset-0 z-10" 
+                    onClick={() => setStatusDropdownOpen(false)}
+                  />
+                  <div className="absolute z-20 mt-1 w-56 bg-white border border-gray-300 rounded shadow-lg max-h-64 overflow-y-auto">
+                    {[
+                      { value: 'QUOTE', label: 'Quote' },
+                      { value: 'SERVICE_AGREEMENT', label: 'Service Agreement' },
+                      { value: 'MODELING_WORKING', label: 'Modeling / Working' },
+                      { value: 'LUMION', label: 'Lumion' },
+                      { value: 'INVOICE_SENT', label: 'Invoice Sent' },
+                      { value: 'COMPLETE', label: 'Complete' },
+                      { value: 'REVISIONS', label: 'Revisions' },
+                    ].map((status) => (
+                      <label
+                        key={status.value}
+                        className="flex items-center px-3 py-2 hover:bg-gray-100 cursor-pointer text-xs"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={filterStatus.includes(status.value)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setFilterStatus([...filterStatus, status.value]);
+                            } else {
+                              setFilterStatus(filterStatus.filter(s => s !== status.value));
+                            }
+                          }}
+                          className="mr-2"
+                        />
+                        {status.label}
+                      </label>
+                    ))}
+                    <div className="border-t border-gray-200 p-2">
+                      <button
+                        onClick={() => {
+                          setFilterStatus([]);
+                          setStatusDropdownOpen(false);
+                        }}
+                        className="text-xs text-red-earth hover:underline w-full text-left"
+                      >
+                        Clear All
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
             <select
               value={filterJobType}
