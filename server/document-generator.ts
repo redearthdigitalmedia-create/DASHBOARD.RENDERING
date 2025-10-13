@@ -1677,23 +1677,23 @@ ${550 + this.calculateContentLength(htmlContent)}
     
     const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     
-    // Title (16 * 0.75 = 12)
-    addText('SERVICE AGREEMENT', 12, true, redEarthBlue);
+    // Title (12 * 0.75 = 9)
+    addText('SERVICE AGREEMENT', 9, true, redEarthBlue);
     yPos += 10;
     
-    // Opening paragraph (11 * 0.75 = 8.25)
-    addText('Red Earth Marketing (REM), a division of the parent company Signature Listing, LLC, agrees to provide all the services outlined in the below JOB SUMMARY and within the criteria specified. If, however, the client changes any of the criteria during the project requiring additional services not outlined in this proposal, additional fee(s) quotes will be provided for approval.', 8.25, false);
+    // Opening paragraph (8.25 * 0.75 = 6.2)
+    addText('Red Earth Marketing (REM), a division of the parent company Signature Listing, LLC, agrees to provide all the services outlined in the below JOB SUMMARY and within the criteria specified. If, however, the client changes any of the criteria during the project requiring additional services not outlined in this proposal, additional fee(s) quotes will be provided for approval.', 6.2, false);
     yPos += 15;
     
-    // Proposal header (12 * 0.75 = 9)
-    addText(`RED EARTH MARKETING ENGAGEMENT PROPOSAL FOR ${project.clientName.toUpperCase()} – ${currentDate.toUpperCase()}`, 9, true, redEarthBlue);
+    // Proposal header (9 * 0.75 = 6.75)
+    addText(`RED EARTH MARKETING ENGAGEMENT PROPOSAL FOR ${project.clientName.toUpperCase()} – ${currentDate.toUpperCase()}`, 6.75, true, redEarthBlue);
     yPos += 15;
     
-    // Job summary box with project name (12 * 0.75 = 9)
-    addText(`JOB SUMMARY - ${project.projectName}`, 9, true);
+    // Job summary box with project name (9 * 0.75 = 6.75)
+    addText(`JOB SUMMARY - ${project.projectName}`, 6.75, true);
     yPos += 5;
     
-    // List all jobs (11 * 0.75 = 8.25)
+    // List all jobs (8.25 * 0.75 = 6.2)
     orderProjects.forEach(p => {
       const jobType = this.formatJobType(p.jobType);
       const option = p.jobTypeOption ? this.formatJobTypeOption(p.jobType, p.jobTypeOption) : '';
@@ -1702,64 +1702,64 @@ ${550 + this.calculateContentLength(htmlContent)}
       let jobText = jobType;
       if (option) jobText += ` - ${option}`;
       if (detail) jobText += ` (${detail})`;
-      addText(jobText, 8.25, true);
+      addText(jobText, 6.2, true);
     });
     
     yPos += 5;
-    addText(`TOTAL PROJECT COST: $${this.formatCurrency(totalQuote)}`, 9, true);
+    addText(`TOTAL PROJECT COST: $${this.formatCurrency(totalQuote)}`, 6.75, true);
     yPos += 20;
     
-    // General engagement standards (14 * 0.75 = 10.5)
-    addText('GENERAL ENGAGEMENT STANDARDS', 10.5, true, redEarthBlue);
+    // General engagement standards (10.5 * 0.75 = 7.88)
+    addText('GENERAL ENGAGEMENT STANDARDS', 7.88, true, redEarthBlue);
     yPos += 10;
     
-    addText('RENDERINGS / SITE PLANS SPECS', 9, true);
-    addText('Images and models created are fully based on client supplied plan sets and materials / color checklist sheets submitted. Any changes or revisions to the client supplied plan set must be specified in the above SCOPE DESCRIPTION. Once the docs have been submitted, service agreement signed, and work has begun that constitutes final design approvals for work to begin. Once REM provides initial delivery of images / assets, the client may submit one round of revisions / changes as long as those requests include corrections of our images to the original plans submitted.', 7.5, false);
+    addText('RENDERINGS / SITE PLANS SPECS', 6.75, true);
+    addText('Images and models created are fully based on client supplied plan sets and materials / color checklist sheets submitted. Any changes or revisions to the client supplied plan set must be specified in the above SCOPE DESCRIPTION. Once the docs have been submitted, service agreement signed, and work has begun that constitutes final design approvals for work to begin. Once REM provides initial delivery of images / assets, the client may submit one round of revisions / changes as long as those requests include corrections of our images to the original plans submitted.', 5.6, false);
     yPos += 5;
     
-    addText('Requested changes to the draft rendering that are beyond the original submitted documents, including changes to submitted design, textures, colors or added element changes to the original submitted information sheet will require a $250 per hour change fee in addition to the original quoted amount, unless otherwise documented.', 7.5, false);
+    addText('Requested changes to the draft rendering that are beyond the original submitted documents, including changes to submitted design, textures, colors or added element changes to the original submitted information sheet will require a $250 per hour change fee in addition to the original quoted amount, unless otherwise documented.', 5.6, false);
     yPos += 5;
     
-    addText('Square footage is measured as COVERED AREA, and includes, but may not be limited to, conditioned space, porches, guest houses, garages, breezeways, out buildings, etc.', 7.5, false);
+    addText('Square footage is measured as COVERED AREA, and includes, but may not be limited to, conditioned space, porches, guest houses, garages, breezeways, out buildings, etc.', 5.6, false);
     yPos += 10;
     
-    addText('MATERIALS, LANDSCAPE, HARDSCAPE', 9, true);
-    addText('All efforts will be made to transform accurate dimensions, materials, landscape elements, components, and colors from the CHECKLIST the client submits to the finished renderings or assets. In certain cases, those materials, landscape elements, components or colors may not be available to our designers and the designer has the right to substitute those materials, components, landscape elements or colors to a similar representative element.', 7.5, false);
+    addText('MATERIALS, LANDSCAPE, HARDSCAPE', 6.75, true);
+    addText('All efforts will be made to transform accurate dimensions, materials, landscape elements, components, and colors from the CHECKLIST the client submits to the finished renderings or assets. In certain cases, those materials, landscape elements, components or colors may not be available to our designers and the designer has the right to substitute those materials, components, landscape elements or colors to a similar representative element.', 5.6, false);
     yPos += 10;
     
-    addText('CLIENT APPROVALS AND RESPONSIBILITY', 9, true);
-    addText('REM will make every reasonable effort to ensure the accuracy of the materials produced, but are not responsible for the accuracy of copy, illustrations, photographs, trademarks, or for obtaining clearances and approvals. We will take normal measures to safeguard any materials entrusted to us. However, we are not responsible for the loss, damage, or unauthorized use of such materials, nor are we responsible for the actions of the vendors and suppliers we utilize.', 7.5, false);
+    addText('CLIENT APPROVALS AND RESPONSIBILITY', 6.75, true);
+    addText('REM will make every reasonable effort to ensure the accuracy of the materials produced, but are not responsible for the accuracy of copy, illustrations, photographs, trademarks, or for obtaining clearances and approvals. We will take normal measures to safeguard any materials entrusted to us. However, we are not responsible for the loss, damage, or unauthorized use of such materials, nor are we responsible for the actions of the vendors and suppliers we utilize.', 5.6, false);
     yPos += 5;
     
-    addText('The Client will approve and proofread all final designs and type before the production of designs. It is the sole responsibility of the client organization to review and approve all materials. Any changes will be submitted to REM in writing via a corrected proof or email.', 7.5, false);
+    addText('The Client will approve and proofread all final designs and type before the production of designs. It is the sole responsibility of the client organization to review and approve all materials. Any changes will be submitted to REM in writing via a corrected proof or email.', 5.6, false);
     yPos += 10;
     
-    addText('OWNERSHIP', 9, true);
-    addText('All preparatory materials (sketches, concepts not utilized, artwork, mechanical files, computer files, etc.) remain the property of REM. All materials used in the production of the projects outline in the attached proposal - including original and mechanical artwork and computer-generated materials - remain the property of REM. All original photography and/or illustration remain the property of the photographer/ illustrator selected. All printed materials (primary files, places, and electronic files) remain the property of the printer selected. The final output of REM becomes, after payment, the property of the client organization. Ideas not accepted remain the property of REM and may be used in the future in the course of other assignments.', 7.5, false);
+    addText('OWNERSHIP', 6.75, true);
+    addText('All preparatory materials (sketches, concepts not utilized, artwork, mechanical files, computer files, etc.) remain the property of REM. All materials used in the production of the projects outline in the attached proposal - including original and mechanical artwork and computer-generated materials - remain the property of REM. All original photography and/or illustration remain the property of the photographer/ illustrator selected. All printed materials (primary files, places, and electronic files) remain the property of the printer selected. The final output of REM becomes, after payment, the property of the client organization. Ideas not accepted remain the property of REM and may be used in the future in the course of other assignments.', 5.6, false);
     yPos += 10;
     
-    addText('CANCELLATION', 9, true);
-    addText('In the event of cancellation of this project the Client will pay for all work completed, expenses incurred, and hours expended. Any initial payments that have been received will be credited against any amounts due. For monthly engagement clients, 30 days\' notice of cancellation required.', 7.5, false);
+    addText('CANCELLATION', 6.75, true);
+    addText('In the event of cancellation of this project the Client will pay for all work completed, expenses incurred, and hours expended. Any initial payments that have been received will be credited against any amounts due. For monthly engagement clients, 30 days\' notice of cancellation required.', 5.6, false);
     yPos += 10;
     
-    addText('CLIENT AUTHORIZATION', 9, true);
-    addText('This document and the attached proposal represent the entire agreement with the CLIENT listed below and Red Earth Marketing and may be changed or modified only in writing and with the approval of both parties. The Client and Red Earth Marketing represent that they have full power and authority to enter into this agreement and that it is binding upon the Client and Red Earth Marketing and enforceable in accordance with its terms. Your signature of acceptance on this proposal, when returned to this office along with stated commencement fee, will serve as notice to proceed with services outlined under the agreement. This proposal shall be considered invalid if acceptance is not received within sixty days of the date hereof.', 7.5, false);
+    addText('CLIENT AUTHORIZATION', 6.75, true);
+    addText('This document and the attached proposal represent the entire agreement with the CLIENT listed below and Red Earth Marketing and may be changed or modified only in writing and with the approval of both parties. The Client and Red Earth Marketing represent that they have full power and authority to enter into this agreement and that it is binding upon the Client and Red Earth Marketing and enforceable in accordance with its terms. Your signature of acceptance on this proposal, when returned to this office along with stated commencement fee, will serve as notice to proceed with services outlined under the agreement. This proposal shall be considered invalid if acceptance is not received within sixty days of the date hereof.', 5.6, false);
     yPos += 30;
     
-    // Signature section (10 * 0.75 = 7.5)
+    // Signature section (7.5 * 0.75 = 5.6)
     doc.setDrawColor(0, 0, 0);
     doc.line(margin, yPos, margin + 200, yPos);
     yPos += 15;
-    addText(project.contactName, 7.5, true);
-    addText('CLIENT', 7.5, false);
+    addText(project.contactName, 5.6, true);
+    addText('CLIENT', 5.6, false);
     yPos += 20;
     doc.line(margin, yPos, margin + 200, yPos);
     yPos += 15;
-    addText('DATE', 7.5, false);
+    addText('DATE', 5.6, false);
     
     // Right side signatures
     yPos = yPos - 70;
-    doc.setFontSize(7.5);
+    doc.setFontSize(5.6);
     doc.setFont('helvetica', 'bold');
     doc.line(pageWidth - margin - 200, yPos, pageWidth - margin, yPos);
     yPos += 15;
