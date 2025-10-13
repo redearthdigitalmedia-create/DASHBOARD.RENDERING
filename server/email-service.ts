@@ -57,13 +57,9 @@ export class EmailService {
   }
 
   /**
-   * Send service agreement document to client and CC project manager
+   * Send service agreement document to project manager (temporarily until Adobe Sign integration)
    */
   async sendServiceAgreement(project: Project, pdfBuffer: Buffer, htmlContent?: string): Promise<void> {
-    if (!project.clientEmail) {
-      throw new Error('Client email is required to send Service Agreement');
-    }
-
     const managerEmail = this.getManagerEmail(project.projectManager);
     const attachment: EmailAttachment = {
       filename: `Service_Agreement_${project.projectName}_${project.orderNumber || project.id}.pdf`,
@@ -75,15 +71,14 @@ export class EmailService {
     
     const mailOptions = {
       from: fromEmail,
-      to: project.clientEmail,
-      cc: managerEmail,
+      to: managerEmail,
       subject: `Red Earth Marketing - Service Agreement for ${project.projectName}`,
       html: htmlContent || this.generateServiceAgreementEmailTemplate(project),
       attachments: [attachment]
     };
 
     await this.transporter.sendMail(mailOptions);
-    console.log(`Service Agreement emailed to ${project.clientEmail} (CC: ${managerEmail}) for project ${project.projectName}`);
+    console.log(`Service Agreement emailed to ${managerEmail} for project ${project.projectName}`);
   }
 
   /**
