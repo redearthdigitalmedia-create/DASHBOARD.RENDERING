@@ -168,7 +168,7 @@ export class DocumentGenerator {
    * Generate and email a service agreement PDF for a project
    */
   async generateAndEmailServiceAgreement(project: Project): Promise<void> {
-    const htmlContent = this.generateServiceAgreementDocument(project);
+    const htmlContent = await this.generateServiceAgreementDocument(project);
     const pdfBuffer = await this.generatePDF(htmlContent, `Service_Agreement_${project.projectName}`);
     await this.emailService.sendServiceAgreement(project, pdfBuffer, htmlContent);
   }
@@ -279,15 +279,27 @@ export class DocumentGenerator {
   /**
    * Generate a service agreement document HTML for a project
    */
-  private generateServiceAgreementDocument(project: Project): string {
+  private async generateServiceAgreementDocument(project: Project): Promise<string> {
     const currentDate = new Date().toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
     });
     
-    const jobDescription = this.generateJobScopeDescription(project);
-    const quoteAmount = project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` : '$0.00';
+    // Fetch all projects with the same order number
+    const { storage } = await import('./storage');
+    let orderProjects = [project];
+    let totalQuote = parseFloat(project.projectQuote || '0');
+    
+    if (project.orderNumber) {
+      const allProjects = await storage.getAllProjects();
+      orderProjects = allProjects.filter(p => p.orderNumber === project.orderNumber);
+      totalQuote = orderProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || '0'), 0);
+    }
+    
+    // Generate job descriptions for all jobs in the order
+    const jobDescriptions = orderProjects.map(p => this.generateJobScopeDescription(p)).join('\n');
+    const quoteAmount = `$${this.formatCurrency(totalQuote)}`;
     
     return `
 <!DOCTYPE html>
@@ -370,7 +382,7 @@ export class DocumentGenerator {
   
   <div class="scope-box">
     <h3>PROJECT SCOPE AND QUOTE</h3>
-    ${jobDescription}
+    ${jobDescriptions}
     <p><strong>PROJECT FEE: ${quoteAmount}</strong></p>
   </div>
   
