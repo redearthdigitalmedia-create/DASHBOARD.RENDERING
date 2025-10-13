@@ -169,7 +169,8 @@ export class DocumentGenerator {
    */
   async generateAndEmailServiceAgreement(project: Project): Promise<void> {
     const htmlContent = await this.generateServiceAgreementDocument(project);
-    const pdfBuffer = await this.generatePDF(htmlContent, `Service_Agreement_${project.projectName}`);
+    // Use Puppeteer for Service Agreement to render HTML exactly (not jsPDF extraction)
+    const pdfBuffer = await this.convertHtmlToPdfWithPuppeteer(htmlContent);
     await this.emailService.sendServiceAgreement(project, pdfBuffer, htmlContent);
   }
 
