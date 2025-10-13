@@ -840,6 +840,37 @@ This quote is valid for 30 days from the date issued.
       res.status(500).json({ success: false, message: error.message });
     }
   });
+
+  // Generate and send Service Agreement via email
+  app.post("/api/send-service-agreement/:id", async (req, res) => {
+    try {
+      const projectId = req.params.id;
+      
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ success: false, message: "Project not found" });
+      }
+
+      // Get the Service Agreement HTML content
+      const { DocumentGenerator } = await import('./document-generator');
+      const docGenerator = new DocumentGenerator();
+      
+      // Generate Service Agreement and email to client and project manager
+      await docGenerator.generateAndEmailServiceAgreement(project);
+      
+      res.json({ 
+        success: true, 
+        message: `Service Agreement sent successfully to ${project.clientEmail || 'project manager'}`,
+        clientEmail: project.clientEmail,
+        orderNumber: project.orderNumber,
+        projectName: project.projectName
+      });
+      
+    } catch (error) {
+      console.error("Error sending Service Agreement:", error);
+      res.status(500).json({ success: false, message: error.message });
+    }
+  });
   
   // Document generation routes
   documentRoutes(app);

@@ -280,21 +280,171 @@ export class DocumentGenerator {
    * Generate a service agreement document HTML for a project
    */
   private generateServiceAgreementDocument(project: Project): string {
-    // For now, return a placeholder service agreement
-    // This will be replaced with actual template when provided
-    const content = `
-Service Agreement
-
-Project: ${project.projectName}
-Client: ${project.clientName}
-Contact: ${project.contactName}
-Manager: Megan
-Quote: ${project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` : 'TBD'}
-
-[Service Agreement template content to be provided]
-    `;
+    const currentDate = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
     
-    return this.convertToHTML(content, 'Service Agreement');
+    const jobDescription = this.generateJobScopeDescription(project);
+    const quoteAmount = project.projectQuote ? `$${this.formatCurrency(project.projectQuote)}` : '$0.00';
+    
+    return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #000;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    h1, h2, h3 {
+      color: #003A5D;
+      font-weight: bold;
+    }
+    h1 {
+      font-size: 18px;
+      text-align: center;
+      margin-bottom: 30px;
+      text-transform: uppercase;
+    }
+    h2 {
+      font-size: 16px;
+      margin-top: 30px;
+      margin-bottom: 15px;
+    }
+    h3 {
+      font-size: 14px;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    p {
+      margin: 10px 0;
+      text-align: justify;
+      font-size: 12px;
+    }
+    .header-info {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .scope-box {
+      background-color: #FFFACD;
+      padding: 15px;
+      margin: 20px 0;
+      border: 1px solid #ddd;
+    }
+    .signature-section {
+      margin-top: 50px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .signature-block {
+      width: 45%;
+    }
+    .signature-line {
+      border-top: 1px solid #000;
+      margin-top: 50px;
+      padding-top: 5px;
+    }
+    ul {
+      margin: 10px 0 10px 20px;
+    }
+    li {
+      margin: 5px 0;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>SCOPE / ENGAGEMENT OUTLINE</h1>
+  
+  <p>Red Earth Marketing (REM), a division of the parent company Signature Listing, LLC, agrees to provide all the services outlined in the below PROJECT SCOPE AND QUOTE and within the criteria specified. If, however, the client changes any of the criteria during the project requiring additional services not outlined in this proposal, additional fee(s) quotes will be provided for approval.</p>
+  
+  <h2 class="header-info">RED EARTH MARKETING ENGAGEMENT PROPOSAL FOR ${project.clientName.toUpperCase()} – ${currentDate.toUpperCase()}</h2>
+  
+  <div class="scope-box">
+    <h3>PROJECT SCOPE AND QUOTE</h3>
+    ${jobDescription}
+    <p><strong>PROJECT FEE: ${quoteAmount}</strong></p>
+  </div>
+  
+  <h2>GENERAL ENGAGEMENT STANDARDS</h2>
+  
+  <h3>RENDERINGS / SITE PLANS SPECS</h3>
+  <p>Images and models created are fully based on client supplied plan sets and materials / color checklist sheets submitted. Any changes or revisions to the client supplied plan set must be specified in the above SCOPE DESCRIPTION. Once the docs have been submitted, service agreement signed, and work has begun that constitutes final design approvals for work to begin. Once REM provides initial delivery of images / assets, the client may submit one round of revisions / changes as long as revisions are requested within 5 business days of delivery.</p>
+  
+  <p>Requested changes to the draft rendering that are beyond the original submitted documents, including changes to submitted design, textures, colors or added element changes to the original submitted information sheet will require a $250 per hour change fee in addition to the original quoted amount, unless otherwise documented.</p>
+  
+  <p>Square footage is measured as COVERED AREA, and includes, but may not be limited to, conditioned space, porches, guest houses, garages, breezeways, out buildings, etc.</p>
+  
+  <h3>MATERIALS, LANDSCAPE, HARDSCAPE</h3>
+  <p>All efforts will be made to transform accurate dimensions, materials, landscape elements, components, and colors from the CHECKLIST the client submits to the finished renderings or assets. In certain cases, those materials, landscape elements, components or colors may not be available to our designers and the designer has the right to substitute those materials, components, landscape elements or colors to a similar representative element.</p>
+  
+  <h3>CLIENT APPROVALS AND RESPONSIBILITY</h3>
+  <p>REM will make every reasonable effort to ensure the accuracy of the materials produced, but are not responsible for the accuracy of copy, illustrations, photographs, trademarks, or for obtaining clearances and approvals. We will take normal measures to safeguard any materials entrusted to us. However, we are not responsible for the loss, damage, or unauthorized use of such materials, nor are we responsible for the actions of the vendors and suppliers we utilize.</p>
+  
+  <p>The Client will approve and proofread all final designs and type before the production of designs. It is the sole responsibility of the client organization to review and approve all materials. Any changes will be submitted to REM in writing via a corrected proof or email.</p>
+  
+  <h3>OWNERSHIP</h3>
+  <p>All preparatory materials (sketches, concepts not utilized, artwork, mechanical files, computer files, etc.) remain the property of REM. All materials used in the production of the projects outline in the attached proposal - including original and mechanical artwork and computer-generated materials - remain the property of REM. All original photography and/or illustration remain the property of the photographer/ illustrator selected. All printed materials (primary files, places, and negatives) remain the property of REM.</p>
+  
+  <h3>CANCELLATION</h3>
+  <p>In the event of cancellation of this project the Client will pay for all work completed, expenses incurred, and hours expended. Any initial payments that have been received will be credited against any amounts due. For monthly engagement clients, 30 days' notice of cancellation required.</p>
+  
+  <h3>CLIENT AUTHORIZATION</h3>
+  <p>This document and the attached proposal represent the entire agreement with the CLIENT listed below and Red Earth Marketing and may be changed or modified only in writing and with the approval of both parties. The Client and Red Earth Marketing represent that they have full power and authority to enter into this agreement and that it is binding upon the Client and Red Earth Marketing and enforceable in accordance with its terms. Your signature of acceptance on this proposal, when returned to Red Earth Marketing, will constitute full acceptance by both parties.</p>
+  
+  <div class="signature-section">
+    <div class="signature-block">
+      <div class="signature-line">
+        <strong>${project.contactName}</strong><br>
+        CLIENT
+      </div>
+      <div class="signature-line">
+        DATE
+      </div>
+    </div>
+    
+    <div class="signature-block">
+      <div class="signature-line">
+        <strong>John Pinter</strong><br>
+        CEO<br>
+        Signature Listing, LLC Red Earth Marketing
+      </div>
+      <div class="signature-line">
+        DATE
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+    `;
+  }
+  
+  /**
+   * Generate job scope description based on project details
+   */
+  private generateJobScopeDescription(project: Project): string {
+    const jobType = this.formatJobType(project.jobType);
+    const option = project.jobTypeOption ? this.formatJobTypeOption(project.jobType, project.jobTypeOption) : '';
+    const detail = project.jobTypeOptionDetail ? this.formatJobTypeOptionDetail(project.jobType, project.jobTypeOption, project.jobTypeOptionDetail) : '';
+    
+    let description = `<p><strong>${jobType}</strong>`;
+    if (option) description += ` - ${option}`;
+    if (detail) description += ` (${detail})`;
+    description += '</p>';
+    
+    if (project.projectDetails) {
+      description += `<p>${project.projectDetails}</p>`;
+    }
+    
+    return description;
   }
 
   /**

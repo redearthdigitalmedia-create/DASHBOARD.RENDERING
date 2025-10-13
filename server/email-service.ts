@@ -57,9 +57,13 @@ export class EmailService {
   }
 
   /**
-   * Send service agreement document to project manager
+   * Send service agreement document to client and CC project manager
    */
   async sendServiceAgreement(project: Project, pdfBuffer: Buffer): Promise<void> {
+    if (!project.clientEmail) {
+      throw new Error('Client email is required to send Service Agreement');
+    }
+
     const managerEmail = this.getManagerEmail(project.projectManager);
     const attachment: EmailAttachment = {
       filename: `Service_Agreement_${project.projectName}_${project.orderNumber || project.id}.pdf`,
@@ -67,16 +71,19 @@ export class EmailService {
       contentType: 'application/pdf'
     };
 
+    const fromEmail = process.env.GMAIL_USER || process.env.SMTP_USER || 'noreply@redearthmarketing.com';
+    
     const mailOptions = {
-      from: process.env.SMTP_FROM || 'noreply@redearthmarketing.com',
-      to: managerEmail,
-      subject: `New Service Agreement - ${project.projectName} (${project.clientName})`,
+      from: fromEmail,
+      to: project.clientEmail,
+      cc: managerEmail,
+      subject: `Red Earth Marketing - Service Agreement for ${project.projectName}`,
       html: this.generateServiceAgreementEmailTemplate(project),
       attachments: [attachment]
     };
 
     await this.transporter.sendMail(mailOptions);
-    console.log(`Service agreement emailed to ${managerEmail} for project ${project.projectName}`);
+    console.log(`Service Agreement emailed to ${project.clientEmail} (CC: ${managerEmail}) for project ${project.projectName}`);
   }
 
   /**

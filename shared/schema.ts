@@ -22,6 +22,7 @@ export const projects = pgTable("projects", {
   entryDate: date("entry_date").notNull(),
   clientName: text("client_name").notNull(),
   contactName: text("contact_name").notNull(),
+  clientEmail: text("client_email"), // Required in form, optional in DB for existing records
   projectManager: projectManagerEnum("project_manager").notNull(),
   projectName: text("project_name").notNull(),
   jobType: jobTypeEnum("job_type").notNull(),
@@ -44,6 +45,8 @@ export const insertProjectSchema = createInsertSchema(projects).omit({
   orderNumber: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  clientEmail: z.string().email('Invalid email address').min(1, 'Client email is required'),
 });
 
 export type InsertProject = z.infer<typeof insertProjectSchema>;

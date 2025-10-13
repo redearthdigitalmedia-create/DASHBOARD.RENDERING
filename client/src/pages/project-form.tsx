@@ -159,6 +159,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
       entryDate: initialData.entryDate,
       clientName: initialData.clientName,
       contactName: initialData.contactName,
+      clientEmail: initialData.clientEmail || undefined,
       projectManager: initialData.projectManager,
       projectName: initialData.projectName,
       jobType: initialData.jobType,
@@ -404,6 +405,23 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                     <FormLabel>Contact Name *</FormLabel>
                     <FormControl>
                       <Input placeholder="Enter contact name" {...field} data-testid="input-contact-name" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            {/* Row 1.5: Client Email */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <FormField
+                control={form.control}
+                name="clientEmail"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Client Email *</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="client@example.com" {...field} value={field.value || ""} data-testid="input-client-email" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

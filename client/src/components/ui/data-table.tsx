@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Edit2, Trash2, Search, Filter, Check, X, Pencil, FileText, Mail } from "lucide-react";
+import { Edit2, Trash2, Search, Filter, Check, X, Pencil, FileText, Mail, FileSignature } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -147,6 +147,25 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
     },
   });
 
+  const sendServiceAgreementMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("POST", `/api/send-service-agreement/${id}`, {});
+    },
+    onSuccess: (data: any) => {
+      toast({ 
+        title: "Success", 
+        description: `Service Agreement sent successfully to ${data.clientEmail || 'client'}` 
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send Service Agreement",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleStatusChange = (projectId: string, newStatus: string) => {
     updateStatusMutation.mutate({ id: projectId, status: newStatus });
   };
@@ -169,6 +188,17 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
     sendQuoteMutation.mutate({ id: project.id, emailTo });
   };
 
+  const handleSendServiceAgreement = (project: Project) => {
+    if (!project.clientEmail) {
+      toast({
+        title: "Error",
+        description: "Client email is required to send Service Agreement",
+        variant: "destructive",
+      });
+      return;
+    }
+    sendServiceAgreementMutation.mutate(project.id);
+  };
 
   const filteredProjects = projects.filter(project => {
     const matchesSearch = 
@@ -304,6 +334,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Entry Date</th>
                 <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Client</th>
                 <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Contact</th>
+                <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Client Email</th>
                 <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Mgr</th>
                 <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Project Name</th>
                 <th className="whitespace-nowrap text-xs px-2 py-1 text-left font-medium bg-gray-50 sticky top-0">Job Type</th>
@@ -322,7 +353,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
             <tbody>
               {sortedProjects.length === 0 ? (
                 <tr>
-                  <td colSpan={17} className="text-center py-4 text-xs">
+                  <td colSpan={18} className="text-center py-4 text-xs">
                     <div className="text-gray-500" data-testid="text-no-projects">
                       No projects found. {searchTerm || filterStatus || filterManager ? "Try adjusting your filters." : "Start by creating your first project."}
                     </div>
@@ -361,6 +392,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   <td className="px-2 py-1 text-xs">{formatDate(project.entryDate)}</td>
                   <td className="px-2 py-1 text-xs">{project.clientName}</td>
                   <td className="px-2 py-1 text-xs">{project.contactName}</td>
+                  <td className="px-2 py-1 text-xs">{project.clientEmail || '-'}</td>
                   <td className="px-2 py-1 text-xs">{project.projectManager}</td>
                   <td className="px-2 py-1 text-xs max-w-[200px] truncate">{project.projectName}</td>
                   <td className="px-2 py-1 text-xs">
@@ -464,6 +496,17 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                         title="Send Quote to Project Manager"
                       >
                         <Mail className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 w-6 p-0 hover:bg-purple-100 hover:text-purple-600"
+                        onClick={() => handleSendServiceAgreement(project)}
+                        disabled={sendServiceAgreementMutation.isPending || !project.clientEmail}
+                        data-testid={`button-send-service-agreement-${project.id}`}
+                        title={project.clientEmail ? "Send Service Agreement to Client" : "Client email required"}
+                      >
+                        <FileSignature className="h-3 w-3" />
                       </Button>
                       <Button
                         variant="ghost"
