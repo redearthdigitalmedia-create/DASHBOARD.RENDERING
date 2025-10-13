@@ -232,6 +232,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                       { value: 'LUMION', label: 'Lumion' },
                       { value: 'INVOICE_SENT', label: 'Invoice Sent' },
                       { value: 'COMPLETE', label: 'Complete' },
+                      { value: 'COMPLETE_PAID', label: 'Complete / Paid' },
                       { value: 'REVISIONS', label: 'Revisions' },
                     ].map((status) => (
                       <label
