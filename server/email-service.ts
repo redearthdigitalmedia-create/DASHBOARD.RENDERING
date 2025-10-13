@@ -59,7 +59,7 @@ export class EmailService {
   /**
    * Send service agreement document to client and CC project manager
    */
-  async sendServiceAgreement(project: Project, pdfBuffer: Buffer): Promise<void> {
+  async sendServiceAgreement(project: Project, pdfBuffer: Buffer, htmlContent?: string): Promise<void> {
     if (!project.clientEmail) {
       throw new Error('Client email is required to send Service Agreement');
     }
@@ -78,7 +78,7 @@ export class EmailService {
       to: project.clientEmail,
       cc: managerEmail,
       subject: `Red Earth Marketing - Service Agreement for ${project.projectName}`,
-      html: this.generateServiceAgreementEmailTemplate(project),
+      html: htmlContent || this.generateServiceAgreementEmailTemplate(project),
       attachments: [attachment]
     };
 

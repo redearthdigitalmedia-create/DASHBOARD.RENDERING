@@ -170,7 +170,7 @@ export class DocumentGenerator {
   async generateAndEmailServiceAgreement(project: Project): Promise<void> {
     const htmlContent = this.generateServiceAgreementDocument(project);
     const pdfBuffer = await this.generatePDF(htmlContent, `Service_Agreement_${project.projectName}`);
-    await this.emailService.sendServiceAgreement(project, pdfBuffer);
+    await this.emailService.sendServiceAgreement(project, pdfBuffer, htmlContent);
   }
 
   /**
