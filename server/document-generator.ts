@@ -375,16 +375,16 @@ export class DocumentGenerator {
   </style>
 </head>
 <body>
-  <h1>SCOPE / ENGAGEMENT OUTLINE</h1>
+  <h1>SERVICE AGREEMENT</h1>
   
-  <p>Red Earth Marketing (REM), a division of the parent company Signature Listing, LLC, agrees to provide all the services outlined in the below PROJECT SCOPE AND QUOTE and within the criteria specified. If, however, the client changes any of the criteria during the project requiring additional services not outlined in this proposal, additional fee(s) quotes will be provided for approval.</p>
+  <p>Red Earth Marketing (REM), a division of the parent company Signature Listing, LLC, agrees to provide all the services outlined in the below JOB SUMMARY and within the criteria specified. If, however, the client changes any of the criteria during the project requiring additional services not outlined in this proposal, additional fee(s) quotes will be provided for approval.</p>
   
   <h2 class="header-info">RED EARTH MARKETING ENGAGEMENT PROPOSAL FOR ${project.clientName.toUpperCase()} – ${currentDate.toUpperCase()}</h2>
   
   <div class="scope-box">
-    <h3>PROJECT SCOPE AND QUOTE</h3>
+    <h3>JOB SUMMARY - ${project.projectName}</h3>
     ${jobDescriptions}
-    <p><strong>PROJECT FEE: ${quoteAmount}</strong></p>
+    <p><strong>TOTAL PROJECT COST: ${quoteAmount}</strong></p>
   </div>
   
   <h2>GENERAL ENGAGEMENT STANDARDS</h2>
