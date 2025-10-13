@@ -502,9 +502,9 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                         size="sm"
                         className="h-6 w-6 p-0 hover:bg-purple-100 hover:text-purple-600"
                         onClick={() => handleSendServiceAgreement(project)}
-                        disabled={sendServiceAgreementMutation.isPending || !project.clientEmail}
+                        disabled={sendServiceAgreementMutation.isPending}
                         data-testid={`button-send-service-agreement-${project.id}`}
-                        title={project.clientEmail ? "Send Service Agreement to Client" : "Client email required"}
+                        title="Send Service Agreement to Project Manager"
                       >
                         <FileSignature className="h-3 w-3" />
                       </Button>
