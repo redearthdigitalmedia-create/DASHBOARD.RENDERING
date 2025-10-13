@@ -169,8 +169,8 @@ export class DocumentGenerator {
    */
   async generateAndEmailServiceAgreement(project: Project): Promise<void> {
     const htmlContent = await this.generateServiceAgreementDocument(project);
-    // Use Puppeteer for Service Agreement to render HTML exactly (not jsPDF extraction)
-    const pdfBuffer = await this.convertHtmlToPdfWithPuppeteer(htmlContent);
+    // Use html-pdf-node for Service Agreement to render HTML exactly
+    const pdfBuffer = await this.convertHtmlToPdfWithHtmlPdfNode(htmlContent);
     await this.emailService.sendServiceAgreement(project, pdfBuffer, htmlContent);
   }
 
@@ -1627,6 +1627,34 @@ ${550 + this.calculateContentLength(htmlContent)}
     }
     
     return jobSections;
+  }
+
+  /**
+   * Convert HTML to PDF using html-pdf-node (better for Replit environment)
+   */
+  private async convertHtmlToPdfWithHtmlPdfNode(htmlContent: string): Promise<Buffer> {
+    const htmlPdf = await import('html-pdf-node');
+    
+    const options = { 
+      format: 'A4',
+      printBackground: true,
+      margin: {
+        top: '20px',
+        right: '20px',
+        bottom: '20px',
+        left: '20px'
+      }
+    };
+    
+    const file = { content: htmlContent };
+    
+    try {
+      const pdfBuffer = await htmlPdf.generatePdf(file, options);
+      return pdfBuffer;
+    } catch (error) {
+      console.error('html-pdf-node generation failed:', error);
+      throw error;
+    }
   }
 
   /**
