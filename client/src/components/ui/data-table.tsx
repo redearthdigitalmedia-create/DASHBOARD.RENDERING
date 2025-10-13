@@ -221,10 +221,10 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               {statusDropdownOpen && (
                 <>
                   <div 
-                    className="fixed inset-0 z-10" 
+                    className="fixed inset-0 z-40" 
                     onClick={() => setStatusDropdownOpen(false)}
                   />
-                  <div className="absolute z-20 mt-1 w-56 bg-white border border-gray-300 rounded shadow-lg max-h-64 overflow-y-auto">
+                  <div className="absolute z-50 mt-1 w-56 bg-white border border-gray-300 rounded shadow-lg max-h-64 overflow-y-auto">
                     {[
                       { value: 'QUOTE', label: 'Quote' },
                       { value: 'SERVICE_AGREEMENT', label: 'Service Agreement' },
