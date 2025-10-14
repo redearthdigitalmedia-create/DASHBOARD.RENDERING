@@ -130,27 +130,21 @@ export class DocumentGenerator {
    * Get detailed job description based on job type, option, and option detail
    */
   private getJobDescription(jobType: string, jobTypeOption?: string, jobTypeOptionDetail?: string): string {
-    console.log('getJobDescription called with:', { jobType, jobTypeOption, jobTypeOptionDetail });
-    
     if (!jobType || !jobTypeOption || !jobTypeOptionDetail) {
-      console.log('Missing required field, returning default');
       return 'Professional services with detailed specifications.';
     }
 
     const typeDescriptions = jobTypeDescriptions[jobType];
     if (!typeDescriptions) {
-      console.log('No type descriptions for:', jobType);
       return 'Professional services with detailed specifications.';
     }
 
     const optionDescriptions = typeDescriptions[jobTypeOption];
     if (!optionDescriptions) {
-      console.log('No option descriptions for:', jobTypeOption, 'in', jobType);
       return 'Professional services with detailed specifications.';
     }
 
     const description = optionDescriptions[jobTypeOptionDetail];
-    console.log('Found description:', description ? 'YES' : 'NO', 'for', jobTypeOptionDetail);
     return description || 'Professional services with detailed specifications.';
   }
   
