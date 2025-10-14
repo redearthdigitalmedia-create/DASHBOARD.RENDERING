@@ -57,15 +57,15 @@ const jobTypeDescriptions: Record<string, Record<string, Record<string, string>>
   },
   'FLOORPLANS': {
     'BLACK_AND_WHITE': {
-      'CLEAN_MARKETING': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions.',
+      'CLEAN_MARKETING': 'Clean, high-resolution images for your home marketing. Includes room names and dimensions.',
       'ADD_FURNITURE': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions. Adds generic room furniture layout to floorplan.'
     },
     'COLORED': {
-      'CLEAN_MARKETING': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions. Colored version shows flooring differentiation.',
+      'CLEAN_MARKETING': 'Colored flooring. Includes room names and dimensions. Furniture layout option available. Best for MLS and general marketing collateral.',
       'ADD_FURNITURE': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions. Colored version shows flooring differentiation. Adds generic room furniture layout to floorplan.'
     },
     'DOLLHOUSE': {
-      'CLEAN_MARKETING': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions.',
+      'CLEAN_MARKETING': 'Creative way to showcase space with dimension and shadows. Includes accurate flooring, countertops and furniture per the specs.',
       'ADD_FURNITURE': 'Clean, high-resolution images for your home marketing. Includes room names and room dimensions. Adds generic room furniture layout to floorplan.'
     }
   },
