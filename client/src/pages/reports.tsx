@@ -4,14 +4,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload, Play, AlertCircle, FileX, Activity, Calendar, Percent } from "lucide-react";
+import { BarChart3, TrendingUp, DollarSign, Clock, CheckCircle, FileText, Download, Upload, Play, AlertCircle, FileX, Activity, Calendar, Percent, ArrowRight } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, ComposedChart, Line } from 'recharts';
-import type { Project } from "@shared/schema";
+import type { Project, StatusChange } from "@shared/schema";
 import { AppHeader } from "@/components/AppHeader";
 
 export default function Reports() {
   const [reportType, setReportType] = useState("daily");
   const [dateRange, setDateRange] = useState(new Date().toISOString().split('T')[0]);
+  const [statusChangeDate, setStatusChangeDate] = useState(new Date().toISOString().split('T')[0]);
+  const [statusChanges, setStatusChanges] = useState<StatusChange[]>([]);
+  const [isLoadingStatusChanges, setIsLoadingStatusChanges] = useState(false);
 
   const { data: projects = [] } = useQuery<Project[]>({
     queryKey: ["/api/projects"],
@@ -384,6 +387,28 @@ export default function Reports() {
     link.click();
   };
 
+  const fetchStatusChanges = async () => {
+    setIsLoadingStatusChanges(true);
+    try {
+      const response = await fetch(`/api/status-changes/${statusChangeDate}`);
+      if (!response.ok) throw new Error('Failed to fetch status changes');
+      const data = await response.json();
+      setStatusChanges(data);
+    } catch (error) {
+      console.error('Error fetching status changes:', error);
+      setStatusChanges([]);
+    } finally {
+      setIsLoadingStatusChanges(false);
+    }
+  };
+
+  const formatStatusName = (status: string) => {
+    return status
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center space-x-3">
@@ -450,6 +475,88 @@ export default function Reports() {
               </Button>
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Status Change Report Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <Activity className="h-5 w-5 mr-2 text-purple-600" />
+            Status Change Report
+          </CardTitle>
+          <CardDescription>View all jobs that changed status on a specific date</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Select Date</label>
+              <Input
+                type="date"
+                value={statusChangeDate}
+                onChange={(e) => setStatusChangeDate(e.target.value)}
+                data-testid="input-status-change-date"
+              />
+            </div>
+            <div className="flex items-end">
+              <Button 
+                onClick={fetchStatusChanges}
+                className="bg-purple-600 hover:bg-purple-700 text-white"
+                disabled={isLoadingStatusChanges}
+                data-testid="button-generate-status-report"
+              >
+                <Calendar className="h-4 w-4 mr-2" />
+                {isLoadingStatusChanges ? 'Loading...' : 'Generate Status Report'}
+              </Button>
+            </div>
+          </div>
+
+          {/* Status Changes Results */}
+          {statusChanges.length > 0 && (
+            <div className="mt-6">
+              <h3 className="text-lg font-semibold mb-4">
+                Status Changes for {new Date(statusChangeDate).toLocaleDateString()}
+              </h3>
+              <div className="space-y-3">
+                {statusChanges.map((change) => (
+                  <div 
+                    key={change.id} 
+                    className="border border-gray-200 rounded-lg p-4 bg-gray-50 hover:bg-gray-100 transition-colors"
+                    data-testid={`status-change-${change.id}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <span className="font-semibold text-gray-900">{change.orderNumber}</span>
+                          <span className="text-gray-600">•</span>
+                          <span className="text-gray-700">{change.projectName}</span>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                            {formatStatusName(change.oldStatus)}
+                          </span>
+                          <ArrowRight className="h-4 w-4 text-gray-400" />
+                          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                            {formatStatusName(change.newStatus)}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {new Date(change.changedAt).toLocaleTimeString()}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {statusChanges.length === 0 && !isLoadingStatusChanges && statusChangeDate && (
+            <div className="mt-6 text-center py-8 text-gray-500">
+              <FileX className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+              <p>No status changes found for this date.</p>
+            </div>
+          )}
         </CardContent>
       </Card>
 
