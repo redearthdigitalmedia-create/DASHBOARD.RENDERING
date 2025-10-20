@@ -475,11 +475,12 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 const rowBgClass = (isMultiJob && isExpanded) 
                   ? 'bg-green-100 hover:bg-green-200' 
                   : (isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50');
+                const fontWeightClass = (isMultiJob && isExpanded) ? 'font-bold' : '';
                 
                 rows.push(
                 <tr 
                   key={project.id} 
-                  className={`h-8 ${rowBgClass} ${borderClasses}`}
+                  className={`h-8 ${rowBgClass} ${borderClasses} ${fontWeightClass}`}
                   style={borderStyles}
                   data-testid={`row-project-${project.id}`}
                 >
