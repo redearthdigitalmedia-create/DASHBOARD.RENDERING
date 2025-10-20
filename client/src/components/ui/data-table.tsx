@@ -399,10 +399,11 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 if (isMultiJob) {
                   const firstProject = orderProjects[0];
                   const borderColor = isExpanded ? '#16a34a' : '#2563eb'; // green-600 : blue-600
+                  const bgColor = isExpanded ? 'bg-green-50 hover:bg-green-100' : 'bg-indigo-50 hover:bg-indigo-100';
                   rows.push(
                     <tr 
                       key={`summary-${orderNumber}`}
-                      className={`h-8 cursor-pointer ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} border-t-4 border-b-4 shadow-sm font-medium`}
+                      className={`h-8 cursor-pointer ${bgColor} border-t-4 border-b-4 shadow-md font-bold`}
                       style={{ borderTopColor: borderColor, borderBottomColor: borderColor }}
                       onClick={() => toggleOrderExpansion(orderNumber)}
                       data-testid={`row-summary-${orderNumber}`}
@@ -466,10 +467,15 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   borderStyles.borderBottomColor = borderColor;
                 }
                 
+                // When part of expanded multi-job, use green background; otherwise use normal alternating
+                const rowBgClass = (isMultiJob && isExpanded) 
+                  ? 'bg-green-100 hover:bg-green-200' 
+                  : (isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50');
+                
                 rows.push(
                 <tr 
                   key={project.id} 
-                  className={`h-8 ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} ${borderClasses}`}
+                  className={`h-8 ${rowBgClass} ${borderClasses}`}
                   style={borderStyles}
                   data-testid={`row-project-${project.id}`}
                 >
