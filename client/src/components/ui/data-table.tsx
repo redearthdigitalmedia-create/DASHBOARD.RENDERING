@@ -398,12 +398,12 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 // If multi-job, render summary row first
                 if (isMultiJob) {
                   const firstProject = orderProjects[0];
-                  const topBorderClass = isExpanded ? 'border-t-4 border-t-green-600' : 'border-t-4 border-t-blue-600';
-                  const bottomBorderClass = isExpanded ? 'border-b-4 border-b-green-600' : 'border-b-4 border-b-blue-600';
+                  const borderColor = isExpanded ? '#16a34a' : '#2563eb'; // green-600 : blue-600
                   rows.push(
                     <tr 
                       key={`summary-${orderNumber}`}
-                      className={`h-8 cursor-pointer ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} ${topBorderClass} ${bottomBorderClass} shadow-sm font-medium`}
+                      className={`h-8 cursor-pointer ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} border-t-4 border-b-4 shadow-sm font-medium`}
+                      style={{ borderTopColor: borderColor, borderBottomColor: borderColor }}
                       onClick={() => toggleOrderExpansion(orderNumber)}
                       data-testid={`row-summary-${orderNumber}`}
                     >
@@ -447,26 +447,30 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 const isLastInGroup = projIdx === orderProjects.length - 1 && !isMultiJob;
                 
                 // Choose border color: green for expanded multi-job, blue for single jobs
-                const useGreen = isMultiJob && isExpanded;
-                const topBorder = useGreen ? 'border-t-4 border-t-green-600' : 'border-t-4 border-t-blue-600';
-                const bottomBorder = useGreen ? 'border-b-4 border-b-green-600' : 'border-b-4 border-b-blue-600';
+                const borderColor = (isMultiJob && isExpanded) ? '#16a34a' : '#2563eb'; // green-600 : blue-600
                 
-                // Add borders for single-job orders or last item in expanded multi-job
+                // Build border classes and styles
                 let borderClasses = '';
+                let borderStyles: React.CSSProperties = {};
+                
                 if (isFirstInGroup) {
-                  borderClasses += `${topBorder} shadow-sm `;
+                  borderClasses += 'border-t-4 shadow-sm ';
+                  borderStyles.borderTopColor = borderColor;
                 }
                 if (isLastInGroup) {
-                  borderClasses += `${bottomBorder} shadow-sm `;
+                  borderClasses += 'border-b-4 shadow-sm ';
+                  borderStyles.borderBottomColor = borderColor;
                 }
                 if (isMultiJob && projIdx === orderProjects.length - 1) {
-                  borderClasses += `${bottomBorder} shadow-sm `;
+                  borderClasses += 'border-b-4 shadow-sm ';
+                  borderStyles.borderBottomColor = borderColor;
                 }
                 
                 rows.push(
                 <tr 
                   key={project.id} 
                   className={`h-8 ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} ${borderClasses}`}
+                  style={borderStyles}
                   data-testid={`row-project-${project.id}`}
                 >
                   <td className="px-2 py-1 text-xs">{project.orderNumber}</td>
