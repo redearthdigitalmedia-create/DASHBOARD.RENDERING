@@ -399,11 +399,15 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 if (isMultiJob) {
                   const firstProject = orderProjects[0];
                   const borderColor = isExpanded ? '#16a34a' : '#2563eb'; // green-600 : blue-600
-                  const bgColor = isExpanded ? 'bg-green-50 hover:bg-green-100' : 'bg-indigo-50 hover:bg-indigo-100';
+                  const bgColor = isExpanded 
+                    ? 'bg-green-50 hover:bg-green-100' 
+                    : (isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50');
+                  const fontWeight = isExpanded ? 'font-bold' : 'font-medium';
+                  const shadowClass = isExpanded ? 'shadow-md' : 'shadow-sm';
                   rows.push(
                     <tr 
                       key={`summary-${orderNumber}`}
-                      className={`h-8 cursor-pointer ${bgColor} border-t-4 border-b-4 shadow-md font-bold`}
+                      className={`h-8 cursor-pointer ${bgColor} border-t-4 border-b-4 ${shadowClass} ${fontWeight}`}
                       style={{ borderTopColor: borderColor, borderBottomColor: borderColor }}
                       onClick={() => toggleOrderExpansion(orderNumber)}
                       data-testid={`row-summary-${orderNumber}`}
