@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Edit2, Trash2, Search, Filter, Check, X, Pencil, FileText, Mail, FileSignature } from "lucide-react";
+import { Edit2, Trash2, Search, Filter, Check, X, Pencil, FileText, Mail, FileSignature, ChevronDown, ChevronRight } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -106,6 +106,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const [filterJobType, setFilterJobType] = useState("");
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
+  const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -217,6 +218,29 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const sortedProjects = [...filteredProjects].sort((a, b) => 
     a.orderNumber.localeCompare(b.orderNumber)
   );
+
+  // Group projects by order number
+  const projectGroups = sortedProjects.reduce((groups, project) => {
+    const orderNum = project.orderNumber;
+    if (!groups[orderNum]) {
+      groups[orderNum] = [];
+    }
+    groups[orderNum].push(project);
+    return groups;
+  }, {} as Record<string, Project[]>);
+
+  // Toggle expand/collapse for an order
+  const toggleOrderExpansion = (orderNumber: string) => {
+    setExpandedOrders(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(orderNumber)) {
+        newSet.delete(orderNumber);
+      } else {
+        newSet.add(orderNumber);
+      }
+      return newSet;
+    });
+  };
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 w-full">
@@ -360,20 +384,67 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   </td>
                 </tr>
               ) : (
-              sortedProjects.map((project, index) => {
-                const isFirstInGroup = index === 0 || sortedProjects[index - 1].orderNumber !== project.orderNumber;
-                const isLastInGroup = index === sortedProjects.length - 1 || sortedProjects[index + 1].orderNumber !== project.orderNumber;
+              Object.entries(projectGroups).flatMap(([orderNumber, orderProjects], groupIdx) => {
+                const isMultiJob = orderProjects.length > 1;
+                const isExpanded = expandedOrders.has(orderNumber);
+                const isEvenGroup = groupIdx % 2 === 0;
                 
-                // Get group index for alternating backgrounds
-                let groupIndex = 0;
-                for (let i = 0; i < index; i++) {
-                  if (i === 0 || sortedProjects[i].orderNumber !== sortedProjects[i - 1].orderNumber) {
-                    groupIndex++;
-                  }
+                // Calculate totals for multi-job orders
+                const totalQuote = orderProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+                const totalProdCost = orderProjects.reduce((sum, p) => sum + parseFloat(p.productionCost || "0"), 0);
+                
+                const rows: JSX.Element[] = [];
+                
+                // If multi-job, render summary row first
+                if (isMultiJob) {
+                  const firstProject = orderProjects[0];
+                  rows.push(
+                    <tr 
+                      key={`summary-${orderNumber}`}
+                      className={`h-8 cursor-pointer ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} border-t-4 border-b-4 border-blue-600 shadow-sm font-medium`}
+                      onClick={() => toggleOrderExpansion(orderNumber)}
+                      data-testid={`row-summary-${orderNumber}`}
+                    >
+                      <td className="px-2 py-1 text-xs">
+                        <div className="flex items-center gap-1">
+                          {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                          {orderNumber}
+                        </div>
+                      </td>
+                      <td className="px-2 py-1 text-xs">{formatDate(firstProject.entryDate)}</td>
+                      <td className="px-2 py-1 text-xs">{firstProject.clientName}</td>
+                      <td className="px-2 py-1 text-xs">{firstProject.contactName}</td>
+                      <td className="px-2 py-1 text-xs">{firstProject.clientEmail || '-'}</td>
+                      <td className="px-2 py-1 text-xs">{firstProject.projectManager}</td>
+                      <td className="px-2 py-1 text-xs"></td>
+                      <td className="px-2 py-1 text-xs">
+                        <Badge className="text-xs px-1.5 py-0.5 bg-indigo-100 text-indigo-800">
+                          MULTIPLE JOBS
+                        </Badge>
+                      </td>
+                      <td className="px-2 py-1 text-xs"></td>
+                      <td className="px-2 py-1 text-xs"></td>
+                      <td className="px-2 py-1 text-xs font-semibold text-green-600">${totalQuote.toFixed(2)}</td>
+                      <td className="px-2 py-1 text-xs"></td>
+                      <td className="px-2 py-1 text-xs"></td>
+                      <td className="px-2 py-1 text-xs"></td>
+                      <td className="px-2 py-1 text-xs font-semibold text-green-600">${totalProdCost.toFixed(2)}</td>
+                      <td className="px-2 py-1 text-xs font-medium">
+                        {totalQuote > 0 ? `${Math.round((totalProdCost / totalQuote) * 100)}%` : ''}
+                      </td>
+                      <td className="px-2 py-1 text-xs"></td>
+                      <td className="px-2 py-1 text-xs"></td>
+                    </tr>
+                  );
                 }
-                const isEvenGroup = groupIndex % 2 === 0;
                 
-                // Only add blue borders for order number separations
+                // Render individual project rows (always for single jobs, conditionally for multi-jobs)
+                if (!isMultiJob || isExpanded) {
+                  orderProjects.forEach((project, projIdx) => {
+                const isFirstInGroup = projIdx === 0 && !isMultiJob;
+                const isLastInGroup = projIdx === orderProjects.length - 1 && !isMultiJob;
+                
+                // Add borders for single-job orders or last item in expanded multi-job
                 let borderClasses = '';
                 if (isFirstInGroup) {
                   borderClasses += 'border-t-4 border-blue-600 shadow-sm ';
@@ -381,8 +452,11 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 if (isLastInGroup) {
                   borderClasses += 'border-b-4 border-blue-600 shadow-sm ';
                 }
+                if (isMultiJob && projIdx === orderProjects.length - 1) {
+                  borderClasses += 'border-b-4 border-blue-600 shadow-sm ';
+                }
                 
-                return (
+                rows.push(
                 <tr 
                   key={project.id} 
                   className={`h-8 ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} ${borderClasses}`}
@@ -531,8 +605,11 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                     </div>
                   </td>
                 </tr>
-
-                );
+                  );
+                  });
+                }
+                
+                return rows;
               })
             )}
             </tbody>
