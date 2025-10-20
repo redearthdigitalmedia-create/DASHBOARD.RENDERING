@@ -65,21 +65,3 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
-
-export const statusChanges = pgTable("status_changes", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  projectId: varchar("project_id").notNull().references(() => projects.id, { onDelete: 'cascade' }),
-  orderNumber: text("order_number").notNull(),
-  projectName: text("project_name").notNull(),
-  oldStatus: projectStatusEnum("old_status").notNull(),
-  newStatus: projectStatusEnum("new_status").notNull(),
-  changedAt: timestamp("changed_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
-});
-
-export const insertStatusChangeSchema = createInsertSchema(statusChanges).omit({
-  id: true,
-  changedAt: true,
-});
-
-export type InsertStatusChange = z.infer<typeof insertStatusChangeSchema>;
-export type StatusChange = typeof statusChanges.$inferSelect;

@@ -377,18 +377,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get status changes by date
-  app.get("/api/status-changes/:date", async (req, res) => {
-    try {
-      const { date } = req.params;
-      const statusChanges = await storage.getStatusChangesByDate(date);
-      res.json(statusChanges);
-    } catch (error) {
-      console.error("Error fetching status changes:", error);
-      res.status(500).json({ message: "Failed to fetch status changes" });
-    }
-  });
-
   // Helper function to process Excel data with direct column mapping
   async function processExcelData(dataRows: string[][], headers: string[], res: express.Response, storage: any) {
     // Direct column mapping for columns B, C, D, E, H, I, J, K, L, M, N, P, Q, R, S, T

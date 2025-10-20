@@ -1,4 +1,4 @@
-import { projects, type Project, type InsertProject, type User, type InsertUser, statusChanges, type StatusChange, type InsertStatusChange } from "@shared/schema";
+import { projects, type Project, type InsertProject, type User, type InsertUser } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, gte, lte } from "drizzle-orm";
 
@@ -25,10 +25,6 @@ export interface IStorage {
   deleteProject(id: string): Promise<void>;
   getProjectsByDateRange(startDate: string, endDate: string): Promise<Project[]>;
   getProjectsByStatus(status: string): Promise<Project[]>;
-  
-  // Status change tracking methods
-  logStatusChange(statusChange: InsertStatusChange): Promise<StatusChange>;
-  getStatusChangesByDate(date: string): Promise<StatusChange[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -127,9 +123,6 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateProject(id: string, projectData: Partial<InsertProject>): Promise<Project> {
-    // Get the current project to check for status changes
-    const currentProject = await this.getProject(id);
-    
     const [updatedProject] = await db
       .update(projects)
       .set({
@@ -138,18 +131,6 @@ export class DatabaseStorage implements IStorage {
       })
       .where(eq(projects.id, id))
       .returning();
-    
-    // Log status change if status was updated
-    if (currentProject && projectData.projectStatus && currentProject.projectStatus !== projectData.projectStatus) {
-      await this.logStatusChange({
-        projectId: id,
-        orderNumber: currentProject.orderNumber,
-        projectName: currentProject.projectName,
-        oldStatus: currentProject.projectStatus as any,
-        newStatus: projectData.projectStatus as any,
-      });
-    }
-    
     return updatedProject;
   }
 
@@ -176,31 +157,6 @@ export class DatabaseStorage implements IStorage {
       .from(projects)
       .where(eq(projects.projectStatus, status as any))
       .orderBy(desc(projects.createdAt));
-  }
-
-  async logStatusChange(statusChange: InsertStatusChange): Promise<StatusChange> {
-    const [newStatusChange] = await db
-      .insert(statusChanges)
-      .values(statusChange)
-      .returning();
-    return newStatusChange;
-  }
-
-  async getStatusChangesByDate(date: string): Promise<StatusChange[]> {
-    // Convert date string to start and end of day timestamps
-    const startOfDay = `${date} 00:00:00`;
-    const endOfDay = `${date} 23:59:59`;
-    
-    return await db
-      .select()
-      .from(statusChanges)
-      .where(
-        and(
-          gte(statusChanges.changedAt, startOfDay),
-          lte(statusChanges.changedAt, endOfDay)
-        )
-      )
-      .orderBy(desc(statusChanges.changedAt));
   }
 }
 
