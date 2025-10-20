@@ -398,10 +398,11 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 // If multi-job, render summary row first
                 if (isMultiJob) {
                   const firstProject = orderProjects[0];
+                  const summaryBorderColor = isExpanded ? 'border-green-600' : 'border-blue-600';
                   rows.push(
                     <tr 
                       key={`summary-${orderNumber}`}
-                      className={`h-8 cursor-pointer ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} border-t-4 border-b-4 border-blue-600 shadow-sm font-medium`}
+                      className={`h-8 cursor-pointer ${isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50'} border-t-4 border-b-4 ${summaryBorderColor} shadow-sm font-medium`}
                       onClick={() => toggleOrderExpansion(orderNumber)}
                       data-testid={`row-summary-${orderNumber}`}
                     >
@@ -444,16 +445,19 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 const isFirstInGroup = projIdx === 0 && !isMultiJob;
                 const isLastInGroup = projIdx === orderProjects.length - 1 && !isMultiJob;
                 
+                // Choose border color: green for expanded multi-job, blue for single jobs
+                const borderColor = isMultiJob && isExpanded ? 'border-green-600' : 'border-blue-600';
+                
                 // Add borders for single-job orders or last item in expanded multi-job
                 let borderClasses = '';
                 if (isFirstInGroup) {
-                  borderClasses += 'border-t-4 border-blue-600 shadow-sm ';
+                  borderClasses += `border-t-4 ${borderColor} shadow-sm `;
                 }
                 if (isLastInGroup) {
-                  borderClasses += 'border-b-4 border-blue-600 shadow-sm ';
+                  borderClasses += `border-b-4 ${borderColor} shadow-sm `;
                 }
                 if (isMultiJob && projIdx === orderProjects.length - 1) {
-                  borderClasses += 'border-b-4 border-blue-600 shadow-sm ';
+                  borderClasses += `border-b-4 ${borderColor} shadow-sm `;
                 }
                 
                 rows.push(
