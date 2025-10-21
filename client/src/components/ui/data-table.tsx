@@ -404,6 +404,10 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                     : (isEvenGroup ? 'bg-blue-50 hover:bg-blue-100' : 'bg-white hover:bg-gray-50');
                   const fontWeight = isExpanded ? 'font-bold' : 'font-medium';
                   const shadowClass = isExpanded ? 'shadow-md' : 'shadow-sm';
+                  
+                  // Check if all jobs are COMPLETE PAID
+                  const allCompletePaid = orderProjects.every(p => p.projectStatus === 'COMPLETE_PAID');
+                  
                   rows.push(
                     <tr 
                       key={`summary-${orderNumber}`}
@@ -432,7 +436,16 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                       <td className="px-2 py-1 text-xs"></td>
                       <td className="px-2 py-1 text-xs"></td>
                       <td className="px-2 py-1 text-xs font-semibold text-green-600">${totalQuote.toFixed(2)}</td>
-                      <td className="px-2 py-1 text-xs"></td>
+                      <td className="px-2 py-1 text-xs">
+                        {!isExpanded && allCompletePaid && (
+                          <Badge 
+                            className={`text-xs px-1.5 py-0.5 ${getStatusBadgeColor('COMPLETE_PAID')}`}
+                            data-testid={`badge-status-summary-${orderNumber}`}
+                          >
+                            {formatStatus('COMPLETE_PAID')}
+                          </Badge>
+                        )}
+                      </td>
                       <td className="px-2 py-1 text-xs"></td>
                       <td className="px-2 py-1 text-xs"></td>
                       <td className="px-2 py-1 text-xs font-semibold text-green-600">${totalProdCost.toFixed(2)}</td>
