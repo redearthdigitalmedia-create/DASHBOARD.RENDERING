@@ -101,7 +101,16 @@ const projectManagerEmails: Record<string, string> = {
 
 export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState<string[]>([]);
+  // Default: hide COMPLETE_PAID orders
+  const [filterStatus, setFilterStatus] = useState<string[]>([
+    'QUOTE',
+    'SERVICE_AGREEMENT',
+    'MODELING_WORKING',
+    'LUMION',
+    'INVOICE_SENT',
+    'COMPLETE',
+    'REVISIONS'
+  ]);
   const [filterManager, setFilterManager] = useState("");
   const [filterJobType, setFilterJobType] = useState("");
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
@@ -267,7 +276,12 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                 className="px-3 py-1 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-red-earth focus:border-red-earth h-8 bg-white flex items-center justify-between min-w-[140px]"
                 data-testid="select-filter-status"
               >
-                <span>{filterStatus.length === 0 ? 'All Status' : `${filterStatus.length} selected`}</span>
+                <span>
+                  {filterStatus.length === 0 ? 'All Status' : 
+                   filterStatus.length === 8 ? 'All Status' :
+                   filterStatus.length === 7 && !filterStatus.includes('COMPLETE_PAID') ? 'Active Only' :
+                   `${filterStatus.length} selected`}
+                </span>
                 <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
