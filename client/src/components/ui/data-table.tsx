@@ -631,7 +631,32 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                   </td>
                   <td className="px-2 py-1 text-xs">{project.projectStartDate ? formatDate(project.projectStartDate) : ''}</td>
                   <td className="px-2 py-1 text-xs">{project.vendor || ''}</td>
-                  <td className="px-2 py-1 text-xs">{project.productionCost ? `$${project.productionCost}` : '$0.00'}</td>
+                  <td className="px-2 py-1 text-xs">
+                    {editingProductionCost === project.id ? (
+                      <div className="flex items-center space-x-1">
+                        <Input
+                          type="text"
+                          value={productionCostValue}
+                          onChange={(e) => setProductionCostValue(e.target.value)}
+                          onKeyDown={(e) => handleProductionCostKeyDown(e, project.id)}
+                          onBlur={() => handleProductionCostSave(project.id)}
+                          className="w-20 h-6 text-xs px-1"
+                          autoFocus
+                          placeholder="0.00"
+                          data-testid={`input-production-cost-${project.id}`}
+                        />
+                      </div>
+                    ) : (
+                      <div 
+                        className="flex items-center space-x-1 cursor-pointer group hover:bg-gray-100 rounded px-1 -mx-1"
+                        onClick={() => handleProductionCostEdit(project)}
+                        data-testid={`text-production-cost-${project.id}`}
+                      >
+                        <span>{project.productionCost ? `$${project.productionCost}` : '$0.00'}</span>
+                        <Edit2 className="h-2 w-2 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                    )}
+                  </td>
                   <td className="px-2 py-1 text-xs font-medium">
                     {project.projectQuote && project.productionCost 
                       ? `${Math.round((Number(project.productionCost) / Number(project.projectQuote)) * 100)}%`
