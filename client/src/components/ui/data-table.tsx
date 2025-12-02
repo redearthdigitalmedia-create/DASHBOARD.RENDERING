@@ -118,6 +118,8 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
   const [editingProductionCost, setEditingProductionCost] = useState<string | null>(null);
   const [productionCostValue, setProductionCostValue] = useState<string>("");
+  const [editingQuote, setEditingQuote] = useState<string | null>(null);
+  const [quoteValue, setQuoteValue] = useState<string>("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -158,6 +160,27 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
       });
       setEditingProductionCost(null);
       setProductionCostValue("");
+    },
+  });
+
+  const updateQuoteMutation = useMutation({
+    mutationFn: async ({ id, projectQuote }: { id: string; projectQuote: string }) => {
+      await apiRequest("PUT", `/api/projects/${id}`, { projectQuote });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      toast({ title: "Success", description: "Quote updated" });
+      setEditingQuote(null);
+      setQuoteValue("");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update quote",
+        variant: "destructive",
+      });
+      setEditingQuote(null);
+      setQuoteValue("");
     },
   });
 
@@ -219,6 +242,25 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
     } else if (e.key === 'Escape') {
       setEditingProductionCost(null);
       setProductionCostValue("");
+    }
+  };
+
+  const handleQuoteEdit = (project: Project) => {
+    setEditingQuote(project.id);
+    setQuoteValue(project.projectQuote || "");
+  };
+
+  const handleQuoteSave = (projectId: string) => {
+    const cleanedValue = quoteValue.replace(/[^0-9.]/g, '');
+    updateQuoteMutation.mutate({ id: projectId, projectQuote: cleanedValue || "0" });
+  };
+
+  const handleQuoteKeyDown = (e: React.KeyboardEvent, projectId: string) => {
+    if (e.key === 'Enter') {
+      handleQuoteSave(projectId);
+    } else if (e.key === 'Escape') {
+      setEditingQuote(null);
+      setQuoteValue("");
     }
   };
 
@@ -582,7 +624,32 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
                       </span>
                     )}
                   </td>
-                  <td className="px-2 py-1 text-xs">{project.projectQuote ? `$${project.projectQuote}` : ''}</td>
+                  <td className="px-2 py-1 text-xs">
+                    {editingQuote === project.id ? (
+                      <div className="flex items-center space-x-1">
+                        <Input
+                          type="text"
+                          value={quoteValue}
+                          onChange={(e) => setQuoteValue(e.target.value)}
+                          onKeyDown={(e) => handleQuoteKeyDown(e, project.id)}
+                          onBlur={() => handleQuoteSave(project.id)}
+                          className="w-20 h-6 text-xs px-1"
+                          autoFocus
+                          placeholder="0.00"
+                          data-testid={`input-quote-${project.id}`}
+                        />
+                      </div>
+                    ) : (
+                      <div 
+                        className="flex items-center space-x-1 cursor-pointer group hover:bg-gray-100 rounded px-1 -mx-1"
+                        onClick={() => handleQuoteEdit(project)}
+                        data-testid={`text-quote-${project.id}`}
+                      >
+                        <span>{project.projectQuote ? `$${project.projectQuote}` : '-'}</span>
+                        <Edit2 className="h-2 w-2 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                    )}
+                  </td>
                   <td className="px-2 py-1 text-xs">
                     {editingStatus === project.id ? (
                       <div className="flex items-center space-x-1">
