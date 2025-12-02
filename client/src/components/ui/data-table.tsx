@@ -116,6 +116,8 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
+  const [editingProductionCost, setEditingProductionCost] = useState<string | null>(null);
+  const [productionCostValue, setProductionCostValue] = useState<string>("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -135,6 +137,27 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
         variant: "destructive",
       });
       setEditingStatus(null);
+    },
+  });
+
+  const updateProductionCostMutation = useMutation({
+    mutationFn: async ({ id, productionCost }: { id: string; productionCost: string }) => {
+      await apiRequest("PUT", `/api/projects/${id}`, { productionCost });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      toast({ title: "Success", description: "Production cost updated" });
+      setEditingProductionCost(null);
+      setProductionCostValue("");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update production cost",
+        variant: "destructive",
+      });
+      setEditingProductionCost(null);
+      setProductionCostValue("");
     },
   });
 
@@ -178,6 +201,25 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
 
   const handleStatusChange = (projectId: string, newStatus: string) => {
     updateStatusMutation.mutate({ id: projectId, status: newStatus });
+  };
+
+  const handleProductionCostEdit = (project: Project) => {
+    setEditingProductionCost(project.id);
+    setProductionCostValue(project.productionCost || "");
+  };
+
+  const handleProductionCostSave = (projectId: string) => {
+    const cleanedValue = productionCostValue.replace(/[^0-9.]/g, '');
+    updateProductionCostMutation.mutate({ id: projectId, productionCost: cleanedValue || "0" });
+  };
+
+  const handleProductionCostKeyDown = (e: React.KeyboardEvent, projectId: string) => {
+    if (e.key === 'Enter') {
+      handleProductionCostSave(projectId);
+    } else if (e.key === 'Escape') {
+      setEditingProductionCost(null);
+      setProductionCostValue("");
+    }
   };
 
   const handleEdit = (project: Project) => {

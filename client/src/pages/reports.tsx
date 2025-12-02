@@ -243,7 +243,7 @@ export default function Reports() {
   };
 
   baselineProjects.forEach(p => {
-    const normalizedType = normalizeJobType(p.jobType, p.jobTypeOption);
+    const normalizedType = normalizeJobType(p.jobType || "", p.jobTypeOption || undefined);
     const revenue = parseFloat(p.projectQuote || "0");
     baselineRevenue[normalizedType] += revenue;
   });
@@ -258,7 +258,7 @@ export default function Reports() {
   };
 
   newProjects.forEach(p => {
-    const normalizedType = normalizeJobType(p.jobType, p.jobTypeOption);
+    const normalizedType = normalizeJobType(p.jobType || "", p.jobTypeOption || undefined);
     const revenue = parseFloat(p.projectQuote || "0");
     additionalRevenue[normalizedType] += revenue;
   });
