@@ -194,19 +194,10 @@ export default function Reports() {
     actual: calculateMonthlyRevenue(index),
   }));
 
-  // Job Types Pie Chart Data - BASELINE approach with dynamic calculation
-  // Set baseline cutoff date - projects before this are "historical baseline"
-  const baselineCutoffDate = new Date(2026, 0, 1); // January 1, 2026 as baseline (local timezone)
-  
-  // Split projects into baseline (historical) and new (after cutoff)
-  const baselineProjects = projects.filter(p => {
-    const dateToUse = parseLocalDate(p.actualDelivery || p.entryDate) || new Date(1900, 0, 1);
-    return dateToUse <= baselineCutoffDate;
-  });
-
-  const newProjects = projects.filter(p => {
-    const dateToUse = parseLocalDate(p.actualDelivery || p.entryDate) || new Date(1900, 0, 1);
-    return dateToUse > baselineCutoffDate;
+  // Job Types Pie Chart Data - 2026 only (projects with dates in 2026)
+  const projects2026 = completedProjects.filter(p => {
+    const dateToUse = parseLocalDate(p.actualDelivery || p.entryDate);
+    return dateToUse && dateToUse.getFullYear() === currentYear;
   });
 
   // Normalize job type function 
@@ -228,8 +219,8 @@ export default function Reports() {
     return "Exterior Renderings"; // Default fallback
   };
 
-  // Calculate baseline revenue from historical projects
-  const baselineRevenue: Record<string, number> = {
+  // Calculate 2026 revenue by job type
+  const jobTypeRevenue2026: Record<string, number> = {
     'Exterior Renderings': 0,
     'Interior Renderings': 0,
     'Floorplans': 0,
@@ -237,37 +228,13 @@ export default function Reports() {
     'Virtual Staging': 0
   };
 
-  baselineProjects.forEach(p => {
+  projects2026.forEach(p => {
     const normalizedType = normalizeJobType(p.jobType || "", p.jobTypeOption || undefined);
     const revenue = parseFloat(p.projectQuote || "0");
-    baselineRevenue[normalizedType] += revenue;
+    jobTypeRevenue2026[normalizedType] += revenue;
   });
 
-  // Calculate additional revenue from new projects
-  const additionalRevenue: Record<string, number> = {
-    'Exterior Renderings': 0,
-    'Interior Renderings': 0,
-    'Floorplans': 0,
-    'Site Plans': 0,
-    'Virtual Staging': 0
-  };
-
-  newProjects.forEach(p => {
-    const normalizedType = normalizeJobType(p.jobType || "", p.jobTypeOption || undefined);
-    const revenue = parseFloat(p.projectQuote || "0");
-    additionalRevenue[normalizedType] += revenue;
-  });
-
-  // Combine baseline + additional revenue
-  const finalRevenue = {
-    'Exterior Renderings': baselineRevenue['Exterior Renderings'] + additionalRevenue['Exterior Renderings'],
-    'Interior Renderings': baselineRevenue['Interior Renderings'] + additionalRevenue['Interior Renderings'], 
-    'Floorplans': baselineRevenue['Floorplans'] + additionalRevenue['Floorplans'],
-    'Site Plans': baselineRevenue['Site Plans'] + additionalRevenue['Site Plans'],
-    'Virtual Staging': baselineRevenue['Virtual Staging'] + additionalRevenue['Virtual Staging']
-  };
-
-  // Build job types data with baseline + new totals
+  // Build job types data for 2026
   const canonicalCategories = [
     { name: 'Exterior Renderings', color: '#3b82f6' },
     { name: 'Interior Renderings', color: '#ef4444' },
@@ -279,26 +246,13 @@ export default function Reports() {
   const jobTypesData = canonicalCategories
     .map(({ name, color }) => ({
       name,
-      value: finalRevenue[name as keyof typeof finalRevenue] || 0,
+      value: jobTypeRevenue2026[name as keyof typeof jobTypeRevenue2026] || 0,
       color,
     }))
     .filter(item => item.value > 0);
 
-  // Debug logging
-  if (typeof window !== 'undefined') {
-    console.log('YTD Revenue Baseline Approach:', {
-      cutoffDate: baselineCutoffDate.toLocaleDateString(),
-      baselineProjectCount: baselineProjects.length,
-      newProjectCount: newProjects.length,
-      totalProjectCount: projects.length,
-      baseline: baselineRevenue,
-      additional: additionalRevenue,
-      final: finalRevenue,
-      totalBaseline: Object.values(baselineRevenue).reduce((a, b) => a + b, 0),
-      totalNew: Object.values(additionalRevenue).reduce((a, b) => a + b, 0),
-      totalFinal: Object.values(finalRevenue).reduce((a, b) => a + b, 0)
-    });
-  }
+  // Monthly goal constant for 2026
+  const monthlyGoalAmount = 30000;
 
   const stats = {
     activeProjects: projects.filter(p => !["COMPLETE_PAID", "REVISIONS"].includes(p.projectStatus)).length,
@@ -540,7 +494,7 @@ export default function Reports() {
                 Job Types Distribution
               </CardTitle>
               <CardDescription>
-                Breakdown of project types across all projects
+                Breakdown of 2026 project types by revenue
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -574,7 +528,7 @@ export default function Reports() {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Activity className="h-5 w-5 mr-2 text-red-600" />
-                {currentMonthName.toUpperCase()} GOALS
+                {currentMonthName.toUpperCase()} 2026 GOALS
               </CardTitle>
               <CardDescription>
                 Monthly revenue target vs current progress
@@ -588,10 +542,10 @@ export default function Reports() {
                   <div className="w-16 h-60 bg-gray-200 rounded-full relative border-4 border-gray-300 shadow-lg">
                     {/* Goal markings */}
                     <div className="absolute right-full mr-2 top-0 text-xs text-gray-600 font-medium">
-                      ${currentMonth === 7 ? '30K' : '35K'}
+                      $30K
                     </div>
                     <div className="absolute right-full mr-2 top-1/2 -translate-y-1/2 text-xs text-gray-600">
-                      ${currentMonth === 7 ? '15K' : '17.5K'}
+                      $15K
                     </div>
                     <div className="absolute right-full mr-2 bottom-0 text-xs text-gray-600">
                       $0
@@ -601,7 +555,7 @@ export default function Reports() {
                     <div 
                       className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-red-600 via-orange-500 to-green-500 rounded-full transition-all duration-1000 ease-out"
                       style={{ 
-                        height: `${Math.min((currentMonth === 7 ? 25140 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%` 
+                        height: `${Math.min(mtdRevenue / monthlyGoalAmount * 100, 100)}%` 
                       }}
                     ></div>
                     
@@ -609,18 +563,18 @@ export default function Reports() {
                     <div 
                       className="absolute left-full ml-2 w-0 h-0 border-l-4 border-r-4 border-b-4 border-l-transparent border-r-transparent border-b-gray-700"
                       style={{ 
-                        bottom: `${Math.min((currentMonth === 7 ? 25140 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%`,
+                        bottom: `${Math.min(mtdRevenue / monthlyGoalAmount * 100, 100)}%`,
                         transform: 'translateY(50%)'
                       }}
                     ></div>
                     <div 
                       className="absolute left-full ml-6 text-sm font-bold text-gray-700 whitespace-nowrap"
                       style={{ 
-                        bottom: `${Math.min((currentMonth === 7 ? 25140 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100, 100)}%`,
+                        bottom: `${Math.min(mtdRevenue / monthlyGoalAmount * 100, 100)}%`,
                         transform: 'translateY(50%)'
                       }}
                     >
-                      {formatCurrency(currentMonth === 7 ? 25140 : mtdRevenue)}
+                      {formatCurrency(mtdRevenue)}
                     </div>
                   </div>
                   
@@ -631,13 +585,13 @@ export default function Reports() {
                 {/* Progress Information */}
                 <div className="mt-6 text-center space-y-2">
                   <div className="text-lg font-bold text-gray-900">
-                    {Math.round((currentMonth === 7 ? 24541 : mtdRevenue) / (currentMonth === 7 ? 30000 : 35000) * 100)}% Complete
+                    {Math.round(mtdRevenue / monthlyGoalAmount * 100)}% Complete
                   </div>
                   <div className="text-sm text-gray-600">
-                    Goal: {formatCurrency(currentMonth === 7 ? 30000 : 35000)}
+                    Goal: {formatCurrency(monthlyGoalAmount)}
                   </div>
                   <div className="text-sm text-gray-600">
-                    Remaining: {formatCurrency((currentMonth === 7 ? 30000 : 35000) - (currentMonth === 7 ? 24541 : mtdRevenue))}
+                    Remaining: {formatCurrency(monthlyGoalAmount - mtdRevenue)}
                   </div>
                 </div>
               </div>
