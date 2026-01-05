@@ -196,7 +196,7 @@ export default function Reports() {
 
   // Job Types Pie Chart Data - BASELINE approach with dynamic calculation
   // Set baseline cutoff date - projects before this are "historical baseline"
-  const baselineCutoffDate = new Date(2025, 0, 17); // January 17, 2025 as baseline (local timezone)
+  const baselineCutoffDate = new Date(2026, 0, 1); // January 1, 2026 as baseline (local timezone)
   
   // Split projects into baseline (historical) and new (after cutoff)
   const baselineProjects = projects.filter(p => {
@@ -474,7 +474,7 @@ export default function Reports() {
                 Monthly Goal vs Actual Revenue
               </CardTitle>
               <CardDescription>
-                2025 monthly revenue targets compared to actual performance
+                2026 monthly revenue targets compared to actual performance
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -503,7 +503,7 @@ export default function Reports() {
                         `$${Number(value).toLocaleString()}`, 
                         name
                       ]}
-                      labelFormatter={(label) => `${label} 2025`}
+                      labelFormatter={(label) => `${label} 2026`}
                     />
                     <Legend />
                     <Bar 
@@ -889,7 +889,7 @@ export default function Reports() {
         
         <div className="mt-4 text-center">
           <p className="text-xs text-gray-500">
-            Revenue: 2025 YTD (Quote totals for COMPLETE_PAID projects) | 
+            Revenue: 2026 YTD (Quote totals for COMPLETE_PAID projects) | 
             In Production: LUMION/MODELING status | About to Start: QUOTE/SERVICE_AGREEMENT status | 
             Outstanding: INVOICE_SENT status | Progress: Project updates by timeframe
           </p>
