@@ -33,22 +33,16 @@ export default function Reports() {
   
 
   
-  // Overall Revenue calculations - using monthly graph data (Jan-Aug) + actual volume from September onwards
-  const monthlyHistoricalData = [31160, 24309, 24079, 36671, 26630, 27716, 31629, 25140]; // Jan-Aug
-  const janToAugTotal = monthlyHistoricalData.reduce((sum, value) => sum + value, 0);
-  
-  // Calculate actual revenue from September onwards (months 8, 9, 10, 11 = Sep, Oct, Nov, Dec)
-  const septemberOnwardsRevenue = completedProjects
+  // Overall Revenue calculations - 2026 tracking (calculate all months from actual data)
+  const ytdRevenue = completedProjects
     .filter(p => {
       const dateToUse = p.actualDelivery || p.entryDate;
       if (!dateToUse) return false;
       const projectDate = parseLocalDate(dateToUse);
       if (!projectDate) return false;
-      return projectDate.getFullYear() === currentYear && projectDate.getMonth() >= 8; // September onwards
+      return projectDate.getFullYear() === currentYear;
     })
     .reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
-  
-  const ytdRevenue = janToAugTotal + septemberOnwardsRevenue;
   
   const mtdRevenue = completedProjects
     .filter(p => {
@@ -164,19 +158,20 @@ export default function Reports() {
   const productionCostPercentageTotal = totalQuotes > 0 ? (totalProductionCosts / totalQuotes) * 100 : 0;
 
   // Monthly Revenue Chart Data
+  // 2026 Monthly Goals - $30,000 per month, all calculated from actual data
   const monthlyGoals = [
-    { month: 'Jan', goal: 30000, historical: 31160 },
-    { month: 'Feb', goal: 30000, historical: 24309 },
-    { month: 'Mar', goal: 30000, historical: 24079 },
-    { month: 'Apr', goal: 30000, historical: 36671 },
-    { month: 'May', goal: 30000, historical: 26630 },
-    { month: 'Jun', goal: 30000, historical: 27716 },
-    { month: 'Jul', goal: 30000, historical: 31629 },
-    { month: 'Aug', goal: 30000, historical: 25140 },
-    { month: 'Sep', goal: 35000, historical: null },
-    { month: 'Oct', goal: 35000, historical: null },
-    { month: 'Nov', goal: 35000, historical: null },
-    { month: 'Dec', goal: 35000, historical: null },
+    { month: 'Jan', goal: 30000 },
+    { month: 'Feb', goal: 30000 },
+    { month: 'Mar', goal: 30000 },
+    { month: 'Apr', goal: 30000 },
+    { month: 'May', goal: 30000 },
+    { month: 'Jun', goal: 30000 },
+    { month: 'Jul', goal: 30000 },
+    { month: 'Aug', goal: 30000 },
+    { month: 'Sep', goal: 30000 },
+    { month: 'Oct', goal: 30000 },
+    { month: 'Nov', goal: 30000 },
+    { month: 'Dec', goal: 30000 },
   ];
 
   // Calculate actual revenue for current year months - ONLY count projects marked COMPLETE using actualDelivery date
@@ -192,11 +187,11 @@ export default function Reports() {
       .reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
   };
 
-  // Build chart data combining historical and calculated values
+  // Build chart data - all months calculated from actual 2026 data
   const chartData = monthlyGoals.map((item, index) => ({
     month: item.month,
     goal: item.goal,
-    actual: item.historical !== null ? item.historical : calculateMonthlyRevenue(index),
+    actual: calculateMonthlyRevenue(index),
   }));
 
   // Job Types Pie Chart Data - BASELINE approach with dynamic calculation
