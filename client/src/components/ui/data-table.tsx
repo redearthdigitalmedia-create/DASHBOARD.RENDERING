@@ -96,7 +96,6 @@ const getStatusBadgeColor = (status: string) => {
 
 const projectManagerEmails: Record<string, string> = {
   MEGAN: "megan@redearthmarketing.com",
-  SELENA: "selena@redearthmarketing.com",
   JOHN: "john@redearthmarketing.com",
   GREG: "greg@redearthmarketing.com",
 };
@@ -444,7 +443,6 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
             >
               <option value="">All Managers</option>
               <option value="MEGAN">Megan</option>
-              <option value="SELENA">Selena</option>
               <option value="JOHN">John</option>
               <option value="GREG">Greg</option>
             </select>
