@@ -338,6 +338,43 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
     }
   };
 
+  const fieldLabels: Record<string, string> = {
+    entryDate: "Entry Date",
+    clientName: "Client Name",
+    contactName: "Contact Name",
+    clientEmail: "Client Email",
+    projectManager: "REM Project Manager",
+    projectName: "Project Name",
+    jobType: "Job Type",
+    jobTypeOption: "Job Type Option",
+    jobTypeOptionDetail: "Job Type Option Detail",
+    projectQuote: "Project Quote",
+    projectStatus: "Project Status",
+    projectStartDate: "Project Start Date",
+    vendor: "Vendor",
+    productionCost: "Production Cost",
+    actualDelivery: "Actual Delivery",
+    projectDetails: "Project Details",
+  };
+
+  const onInvalid = (errors: Record<string, any>) => {
+    const missing = Object.keys(errors)
+      .map((key) => fieldLabels[key] || key)
+      .join(", ");
+    toast({
+      title: "Please complete the highlighted fields",
+      description: `Check: ${missing}`,
+      variant: "destructive",
+    });
+    // Scroll to the first field with an error so it's visible
+    const firstErrorField = Object.keys(errors)[0];
+    const el = document.querySelector(`[name="${firstErrorField}"]`);
+    if (el && "scrollIntoView" in el) {
+      (el as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
+      (el as HTMLElement).focus?.();
+    }
+  };
+
   const isLoading = createMutation.isPending || updateMutation.isPending;
 
   return (
@@ -368,7 +405,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
         </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
             {/* Row 1: Entry Date, Client Name, Contact Name */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <FormField
