@@ -5,9 +5,13 @@ import * as schema from "@shared/schema";
 
 neonConfig.webSocketConstructor = ws;
 
-// DATABASE_URL is the primary connection (user-owned Neon database).
-// Fall back to individual PG vars if DATABASE_URL isn't set.
+// APP_DATABASE_URL is the primary connection (user-owned Neon database).
+// Replit injects its own DATABASE_URL for the built-in DB, so we use a
+// distinct name to avoid it being overridden.
 function getConnectionString(): string {
+  if (process.env.APP_DATABASE_URL) {
+    return process.env.APP_DATABASE_URL;
+  }
   if (process.env.DATABASE_URL) {
     return process.env.DATABASE_URL;
   }
