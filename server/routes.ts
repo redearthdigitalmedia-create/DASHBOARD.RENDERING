@@ -12,6 +12,7 @@ import { testExportRoutes } from "./routes/test-export";
 import { testNowRoutes } from "./routes/test-now";
 import { debugSheetsRoutes } from "./routes/debug-sheets";
 import { documentRoutes } from "./routes/document-routes";
+import { triggerDailyBackupIfNeeded } from "./backup-service";
 import { WebSocketServer, WebSocket } from "ws";
 
 // Global broadcast function for real-time updates
@@ -204,6 +205,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all projects
   app.get("/api/projects", async (req, res) => {
     try {
+      // First app open of the day triggers an automatic backup email (non-blocking)
+      triggerDailyBackupIfNeeded();
       const projects = await storage.getAllProjects();
       res.json(projects);
     } catch (error) {

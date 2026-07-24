@@ -3,6 +3,11 @@ import { pgTable, text, varchar, decimal, date, timestamp, pgEnum } from "drizzl
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});
+
 export const projectManagerEnum = pgEnum('project_manager', ['JOHN', 'GREG', 'MOLLY']);
 export const jobTypeEnum = pgEnum('job_type', ['RENDERINGS', 'FLOORPLANS', 'SITE_PLANS', 'VIRTUAL_STAGING', 'MULTIPLE_ASSETS']);
 export const projectStatusEnum = pgEnum('project_status', [

@@ -1,4 +1,4 @@
-import { projects, type Project, type InsertProject, type User, type InsertUser } from "@shared/schema";
+import { projects, appSettings, type Project, type InsertProject, type User, type InsertUser } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, gte, lte } from "drizzle-orm";
 
@@ -25,9 +25,23 @@ export interface IStorage {
   deleteProject(id: string): Promise<void>;
   getProjectsByDateRange(startDate: string, endDate: string): Promise<Project[]>;
   getProjectsByStatus(status: string): Promise<Project[]>;
+
+  // App settings (simple key-value store)
+  getAppSetting(key: string): Promise<string | undefined>;
+  setAppSetting(key: string, value: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
+  async getAppSetting(key: string): Promise<string | undefined> {
+    const [row] = await db.select().from(appSettings).where(eq(appSettings.key, key));
+    return row?.value;
+  }
+
+  async setAppSetting(key: string, value: string): Promise<void> {
+    await db.insert(appSettings).values({ key, value })
+      .onConflictDoUpdate({ target: appSettings.key, set: { value } });
+  }
+
   async getUser(id: string): Promise<User | undefined> {
     // Note: This would use a users table in real implementation
     return undefined;

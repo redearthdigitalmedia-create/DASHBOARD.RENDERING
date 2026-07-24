@@ -57,6 +57,31 @@ export class EmailService {
   }
 
   /**
+   * Send a CSV backup of all project data to the studio's own inbox
+   */
+  async sendDataBackup(csvContent: string, dateLabel: string): Promise<void> {
+    const backupEmail = process.env.GMAIL_USER || process.env.SMTP_USER;
+    if (!backupEmail) {
+      throw new Error('No backup email configured (GMAIL_USER missing) — cannot send daily backup');
+    }
+
+    const mailOptions = {
+      from: backupEmail,
+      to: backupEmail,
+      subject: `Rendering Studio Daily Backup — ${dateLabel}`,
+      text: `Attached is your automatic backup of all Rendering Studio Dashboard project data as of ${dateLabel}.\n\nThis backup was sent because the dashboard was opened for the first time today. Keep these emails — they are your data safety net.`,
+      attachments: [{
+        filename: `rendering-studio-backup-${dateLabel}.csv`,
+        content: Buffer.from(csvContent, 'utf-8'),
+        contentType: 'text/csv'
+      }]
+    };
+
+    await this.transporter.sendMail(mailOptions);
+    console.log(`Daily backup email sent to ${backupEmail} (${dateLabel})`);
+  }
+
+  /**
    * Send service agreement document to project manager (temporarily until Adobe Sign integration)
    */
   async sendServiceAgreement(project: Project, pdfBuffer: Buffer, htmlContent?: string): Promise<void> {
