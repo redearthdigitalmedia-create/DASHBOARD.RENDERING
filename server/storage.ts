@@ -94,21 +94,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   private async generateOrderNumber(): Promise<string> {
-    // Get the latest order number to increment
-    const [lastProject] = await db
-      .select({ orderNumber: projects.orderNumber })
-      .from(projects)
-      .orderBy(desc(projects.createdAt))
-      .limit(1);
-    
-    if (!lastProject) {
-      return 'ORD-0001';
-    }
-    
-    // Extract the number from the last order (ORD-0001 -> 1)
-    const lastNumber = parseInt(lastProject.orderNumber.split('-')[1]) || 0;
-    const nextNumber = lastNumber + 1;
-    
+    // Use the HIGHEST existing order number (not the most recent row),
+    // so new orders never collide with existing/imported order numbers.
+    const [result] = await db
+      .select({
+        maxNum: sql<number>`COALESCE(MAX(CAST(SUBSTRING(${projects.orderNumber} FROM 'ORD-(\\d+)') AS INTEGER)), 0)`,
+      })
+      .from(projects);
+
+    const nextNumber = (Number(result?.maxNum) || 0) + 1;
+
     // Format as ORD-0001, ORD-0002, etc.
     return `ORD-${nextNumber.toString().padStart(4, '0')}`;
   }
