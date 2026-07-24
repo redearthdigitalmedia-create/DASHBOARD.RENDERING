@@ -1,0 +1,1 @@
+- [DB connection quirk](db-connection-quirk.md) — Replit force-injects a dead DATABASE_URL; app must use APP_DATABASE_URL, and db:push needs an inline DATABASE_URL override.

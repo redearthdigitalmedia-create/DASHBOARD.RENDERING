@@ -50,8 +50,11 @@ Preferred communication style: Simple, everyday language.
 - **Auto-population**: Business logic for automatically setting dates based on status changes
 
 ## Data Storage Solution
-- **Database**: PostgreSQL with connection pooling via Neon serverless
-- **Migrations**: Drizzle Kit for schema management and database migrations
+- **Database**: User-owned Neon PostgreSQL project (created July 2026 after the old Replit-managed and Render/Neon databases both lost credentials). Connection string stored in the `APP_DATABASE_URL` secret.
+- **IMPORTANT — connection variable**: The app reads `APP_DATABASE_URL` first (see `server/db.ts`). Replit force-injects its own `DATABASE_URL` pointing at a broken built-in database, so `DATABASE_URL` must NOT be relied on in the Replit workspace. On Render, `DATABASE_URL` still works as a fallback.
+- **IMPORTANT — schema pushes**: `drizzle.config.ts` reads `DATABASE_URL`, so a plain `npm run db:push` targets the wrong (dead) database. Always run: `DATABASE_URL="$APP_DATABASE_URL" npm run db:push`
+- **Data history**: Data from Oct 2025–May 2026 was lost with the old databases; current data was re-imported from a Sept 2025 Excel backup via `scripts/import-backup.ts` (one-time script, guarded against re-run). Imported rows have no client email.
+- **Migrations**: Drizzle Kit schema pushes (with the override above)
 - **Connection Management**: Environment-based configuration with connection pooling for production scalability
 
 ## Authentication & Authorization

@@ -39,6 +39,14 @@ const VALID_JOB_TYPES = new Set([
 const VALID_MANAGERS = new Set(["MEGAN", "JOHN", "GREG"]);
 
 async function main() {
+  const existing = await db.select({ id: projects.id }).from(projects).limit(1);
+  if (existing.length > 0) {
+    console.error(
+      "ABORT: projects table already has data. This one-time import script is not idempotent — running it again would create duplicates. Delete existing rows first if you really want to re-import."
+    );
+    process.exit(1);
+  }
+
   const wb = XLSX.readFile(FILE);
   const rows: any[] = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
   console.log(`Read ${rows.length} rows from backup`);
