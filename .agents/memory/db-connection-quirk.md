@@ -12,6 +12,7 @@ Never rely on `DATABASE_URL` inside this Replit workspace. The app's real databa
 - Schema pushes: `drizzle.config.ts` (forbidden to edit) reads `DATABASE_URL`, so always run `DATABASE_URL="$APP_DATABASE_URL" npm run db:push` — a plain `npm run db:push` targets the dead DB.
 - One-off scripts using `server/db.ts` work as-is (they pick up `APP_DATABASE_URL`).
 - The Render deployment sets its own `DATABASE_URL` env var, which works there as a fallback in `server/db.ts` — no code change needed for Render.
+- `drizzle-kit push` fails on this project with `column "id" is in a primary key` (42P16, dropconstraint_internal) whenever it tries to alter tables — e.g. for enum value changes. Apply enum changes manually instead: reassign rows off the old value, then `ALTER TYPE ... RENAME` → `CREATE TYPE` with new values → `ALTER TABLE ... ALTER COLUMN ... TYPE ... USING col::text::newtype` → `DROP TYPE` old (via `npx tsx -e` script using `server/db.ts`; wrap in async main(), no top-level await).
 
 # Related history
 - Old prod Neon DB (`ep-fancy-salad`) password was rotated (likely leaked-credential auto-rotation after the string was committed to GitHub). Lesson: never commit connection strings; `.env*` is now gitignored.

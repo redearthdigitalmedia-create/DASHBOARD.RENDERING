@@ -31,8 +31,10 @@ interface TemplateFieldMapping {
 }
 
 // Manager email mapping
-const managerEmails = {
-  'MEGAN': 'megan@redearthmarketing.com'
+const managerEmails: Record<string, string> = {
+  'JOHN': 'john@redearthmarketing.com',
+  'GREG': 'greg@redearthmarketing.com',
+  'MOLLY': 'molly@redearthmarketing.com'
 };
 
 // Job type descriptions for detailed quote documents
@@ -480,7 +482,7 @@ export class DocumentGenerator {
       day: 'numeric'
     });
     
-    const managerName = 'Megan';
+    const managerName = project.projectManager.charAt(0) + project.projectManager.slice(1).toLowerCase();
     const managerEmail = managerEmails[project.projectManager] || 'info@redearthmarketing.com';
     
     return {
@@ -2468,7 +2470,7 @@ startxref
         
         <div class="next-steps-section" style="margin-top: 30px;">
           <h3 style="color: #003A5D;">NEXT STEPS</h3>
-          <p>We look forward to getting to work for you with our team to get these marketing assets created for you. Give us a call with any questions you have at 910-839-8510 or email us at megan@redearthmarketing.com.</p>
+          <p>We look forward to getting to work for you with our team to get these marketing assets created for you. Give us a call with any questions you have at 910-839-8510 or email us at info@redearthmarketing.com.</p>
           <p><strong style="color: #003A5D; font-size: 16pt;">READY TO ORDER?</strong></p>
           <p>Reply to this email and we will email you our SERVICE AGREEMENT listing the full scope of the project. Once we receive the executed SERVICE AGREEMENT back, our team will get to work and provide updates as your project progresses towards completion.</p>
         </div>
@@ -2626,7 +2628,7 @@ startxref
           <div class="details-grid">
             <div class="details-left">
               <p><strong>Proposal Date:</strong> ${new Date().toLocaleDateString()}</p>
-              <p><strong>Prepared by:</strong> Megan</p>
+              <p><strong>Prepared by:</strong> ${firstProject.projectManager.charAt(0) + firstProject.projectManager.slice(1).toLowerCase()}</p>
               <p><strong>Order #:</strong> ${firstProject.orderNumber}</p>
             </div>
             <div class="details-right">

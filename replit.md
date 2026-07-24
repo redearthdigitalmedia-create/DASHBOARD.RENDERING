@@ -45,7 +45,7 @@ Preferred communication style: Simple, everyday language.
 - **Primary Entity**: Projects table with comprehensive fields including client information, project details, status tracking, and financial data
 - **Conditional Fields**: jobTypeOption and jobTypeOptionDetail for cascading selection functionality
 - **Financial Fields**: projectQuote and productionCost (renamed from vendorCost) with decimal precision for accurate financial tracking
-- **Enums**: Strongly typed enums for project managers (SELENA, MEGAN), job types (RENDERINGS, FLOORPLANS, SITE_PLANS, VIRTUAL_STAGING), and project status workflow
+- **Enums**: Strongly typed enums for project managers (JOHN, GREG, MOLLY — Megan removed July 2026, her projects reassigned to John), job types (RENDERINGS, FLOORPLANS, SITE_PLANS, VIRTUAL_STAGING), and project status workflow
 - **Data Types**: Proper typing with decimals for currency, dates for project tracking, and text fields for flexible content
 - **Auto-population**: Business logic for automatically setting dates based on status changes
 

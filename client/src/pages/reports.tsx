@@ -57,10 +57,10 @@ export default function Reports() {
       return sum + quote;
     }, 0);
 
-  // MEGAN Revenue calculations
-  const completedProjectsMegan = completedProjects.filter(p => p.projectManager === "MEGAN");
+  // MOLLY Revenue calculations
+  const completedProjectsMolly = completedProjects.filter(p => p.projectManager === "MOLLY");
   
-  const ytdRevenueMegan = completedProjectsMegan
+  const ytdRevenueMolly = completedProjectsMolly
     .filter(p => {
       const dateToUse = p.actualDelivery || p.entryDate;
       if (!dateToUse) return false;
@@ -72,7 +72,7 @@ export default function Reports() {
       return sum + quote;
     }, 0);
   
-  const mtdRevenueMegan = completedProjectsMegan
+  const mtdRevenueMolly = completedProjectsMolly
     .filter(p => {
       const dateToUse = p.actualDelivery || p.entryDate;
       if (!dateToUse) return false;
@@ -89,32 +89,32 @@ export default function Reports() {
 
   // JOBS IN PRODUCTION calculations (LUMION or MODELING_WORKING status)
   const jobsInProduction = projects.filter(p => ["LUMION", "MODELING_WORKING"].includes(p.projectStatus));
-  const jobsInProductionMeganProjects = jobsInProduction.filter(p => p.projectManager === "MEGAN");
+  const jobsInProductionMollyProjects = jobsInProduction.filter(p => p.projectManager === "MOLLY");
   
-  const jobsInProductionMegan = jobsInProductionMeganProjects.length;
+  const jobsInProductionMolly = jobsInProductionMollyProjects.length;
   const jobsInProductionTotal = jobsInProduction.length;
   
-  const jobsInProductionVolumeMegan = jobsInProductionMeganProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const jobsInProductionVolumeMolly = jobsInProductionMollyProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
   const jobsInProductionVolumeTotal = jobsInProduction.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
 
   // JOBS ABOUT TO START calculations (QUOTE or SERVICE_AGREEMENT status)
   const jobsAboutToStart = projects.filter(p => ["QUOTE", "SERVICE_AGREEMENT"].includes(p.projectStatus));
-  const jobsAboutToStartMeganProjects = jobsAboutToStart.filter(p => p.projectManager === "MEGAN");
+  const jobsAboutToStartMollyProjects = jobsAboutToStart.filter(p => p.projectManager === "MOLLY");
   
-  const jobsAboutToStartMegan = jobsAboutToStartMeganProjects.length;
+  const jobsAboutToStartMolly = jobsAboutToStartMollyProjects.length;
   const jobsAboutToStartTotal = jobsAboutToStart.length;
   
-  const jobsAboutToStartVolumeMegan = jobsAboutToStartMeganProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const jobsAboutToStartVolumeMolly = jobsAboutToStartMollyProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
   const jobsAboutToStartVolumeTotal = jobsAboutToStart.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
 
   // OUTSTANDING INVOICES calculations (INVOICE_SENT status)
   const outstandingInvoices = projects.filter(p => p.projectStatus === "INVOICE_SENT");
-  const outstandingInvoicesMegan = outstandingInvoices.filter(p => p.projectManager === "MEGAN");
+  const outstandingInvoicesMolly = outstandingInvoices.filter(p => p.projectManager === "MOLLY");
   
-  const outstandingInvoicesCountMegan = outstandingInvoicesMegan.length;
+  const outstandingInvoicesCountMolly = outstandingInvoicesMolly.length;
   const outstandingInvoicesCountTotal = outstandingInvoices.length;
   
-  const outstandingInvoicesQuoteMegan = outstandingInvoicesMegan.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const outstandingInvoicesQuoteMolly = outstandingInvoicesMolly.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
   const outstandingInvoicesQuoteTotal = outstandingInvoices.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
 
   // STATUS PROGRESS - DAY (projects updated today)
@@ -129,7 +129,7 @@ export default function Reports() {
     return updatedDate >= today && updatedDate < tomorrow;
   });
   
-  const statusProgressTodayMegan = statusProgressToday.filter(p => p.projectManager === "MEGAN").length;
+  const statusProgressTodayMolly = statusProgressToday.filter(p => p.projectManager === "MOLLY").length;
   const statusProgressTodayTotal = statusProgressToday.length;
 
   // STATUS PROGRESS - LAST 7 DAYS (projects updated in last 7 days)
@@ -143,15 +143,15 @@ export default function Reports() {
     return updatedDate >= sevenDaysAgo;
   });
   
-  const statusProgressLast7DaysMegan = statusProgressLast7Days.filter(p => p.projectManager === "MEGAN").length;
+  const statusProgressLast7DaysMolly = statusProgressLast7Days.filter(p => p.projectManager === "MOLLY").length;
   const statusProgressLast7DaysTotal = statusProgressLast7Days.length;
 
   // PRODUCTION COST PERCENTAGE - YTD (production cost as percentage of quotes)
-  const meganProjects = projects.filter(p => p.projectManager === "MEGAN");
+  const mollyProjects = projects.filter(p => p.projectManager === "MOLLY");
   
-  const meganTotalQuotes = meganProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
-  const meganTotalProductionCosts = meganProjects.reduce((sum, p) => sum + parseFloat(p.productionCost || "0"), 0);
-  const productionCostPercentageMegan = meganTotalQuotes > 0 ? (meganTotalProductionCosts / meganTotalQuotes) * 100 : 0;
+  const mollyTotalQuotes = mollyProjects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
+  const mollyTotalProductionCosts = mollyProjects.reduce((sum, p) => sum + parseFloat(p.productionCost || "0"), 0);
+  const productionCostPercentageMolly = mollyTotalQuotes > 0 ? (mollyTotalProductionCosts / mollyTotalQuotes) * 100 : 0;
   
   const totalQuotes = projects.reduce((sum, p) => sum + parseFloat(p.projectQuote || "0"), 0);
   const totalProductionCosts = projects.reduce((sum, p) => sum + parseFloat(p.productionCost || "0"), 0);
@@ -261,28 +261,28 @@ export default function Reports() {
     completedProjects: completedProjects.length,
     ytdRevenue,
     mtdRevenue,
-    ytdRevenueMegan,
-    mtdRevenueMegan,
+    ytdRevenueMolly,
+    mtdRevenueMolly,
     // New main metrics
-    jobsInProductionMegan,
+    jobsInProductionMolly,
     jobsInProductionTotal,
-    jobsInProductionVolumeMegan,
+    jobsInProductionVolumeMolly,
     jobsInProductionVolumeTotal,
-    jobsAboutToStartMegan,
+    jobsAboutToStartMolly,
     jobsAboutToStartTotal,
-    jobsAboutToStartVolumeMegan,
+    jobsAboutToStartVolumeMolly,
     jobsAboutToStartVolumeTotal,
-    outstandingInvoicesCountMegan,
+    outstandingInvoicesCountMolly,
     outstandingInvoicesCountTotal,
-    outstandingInvoicesQuoteMegan,
+    outstandingInvoicesQuoteMolly,
     outstandingInvoicesQuoteTotal,
     // Status Progress metrics
-    statusProgressTodayMegan,
+    statusProgressTodayMolly,
     statusProgressTodayTotal,
-    statusProgressLast7DaysMegan,
+    statusProgressLast7DaysMolly,
     statusProgressLast7DaysTotal,
     // Production cost percentage metrics
-    productionCostPercentageMegan,
+    productionCostPercentageMolly,
     productionCostPercentageTotal,
   };
 
@@ -608,10 +608,10 @@ export default function Reports() {
         {/* Consolidated Manager Dashboard Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
-          {/* MEGAN Card */}
+          {/* MOLLY Card */}
           <Card className="bg-gradient-to-br from-blue-50 via-green-50 to-purple-50 border-blue-200 shadow-lg">
             <CardContent className="p-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-4 text-center border-b pb-2">MEGAN</h3>
+              <h3 className="text-xl font-bold text-gray-900 mb-4 text-center border-b pb-2">MOLLY</h3>
               
               {/* Revenue */}
               <div className="mb-4 p-3 bg-white rounded-lg shadow-sm">
@@ -620,8 +620,8 @@ export default function Reports() {
                     <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
                     <span className="text-sm font-semibold text-gray-700" title="Quote totals for completed and paid projects this year">YTD Revenue</span>
                   </div>
-                  <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net-megan">
-                    {formatCurrency(stats.ytdRevenueMegan)}
+                  <span className="text-lg font-bold text-green-700" data-testid="stat-ytd-revenue-net-molly">
+                    {formatCurrency(stats.ytdRevenueMolly)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -629,8 +629,8 @@ export default function Reports() {
                     <DollarSign className="h-4 w-4 text-blue-600 mr-2" />
                     <span className="text-sm font-semibold text-gray-700" title="Quote totals for completed and paid projects this month">{currentMonthName} Revenue</span>
                   </div>
-                  <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net-megan">
-                    {formatCurrency(stats.mtdRevenueMegan)}
+                  <span className="text-md font-bold text-blue-700" data-testid="stat-mtd-revenue-net-molly">
+                    {formatCurrency(stats.mtdRevenueMolly)}
                   </span>
                 </div>
               </div>
@@ -642,13 +642,13 @@ export default function Reports() {
                     <Play className="h-5 w-5 text-blue-600 mr-2" />
                     <span className="text-sm font-semibold text-gray-700" title="Defined as jobs in Modeling or Lumion status">In Production</span>
                   </div>
-                  <span className="text-lg font-bold text-blue-700" data-testid="stat-jobs-production-megan">
-                    {stats.jobsInProductionMegan}
+                  <span className="text-lg font-bold text-blue-700" data-testid="stat-jobs-production-molly">
+                    {stats.jobsInProductionMolly}
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-sm text-gray-600" data-testid="stat-jobs-production-volume-megan">
-                    {formatCurrency(stats.jobsInProductionVolumeMegan)}
+                  <span className="text-sm text-gray-600" data-testid="stat-jobs-production-volume-molly">
+                    {formatCurrency(stats.jobsInProductionVolumeMolly)}
                   </span>
                 </div>
               </div>
@@ -660,13 +660,13 @@ export default function Reports() {
                     <Clock className="h-5 w-5 text-yellow-600 mr-2" />
                     <span className="text-sm font-semibold text-gray-700" title="Jobs with Quote or Service Agreement status">About to Start</span>
                   </div>
-                  <span className="text-lg font-bold text-yellow-700" data-testid="stat-jobs-about-start-megan">
-                    {stats.jobsAboutToStartMegan}
+                  <span className="text-lg font-bold text-yellow-700" data-testid="stat-jobs-about-start-molly">
+                    {stats.jobsAboutToStartMolly}
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-sm text-gray-600" data-testid="stat-jobs-about-start-volume-megan">
-                    {formatCurrency(stats.jobsAboutToStartVolumeMegan)}
+                  <span className="text-sm text-gray-600" data-testid="stat-jobs-about-start-volume-molly">
+                    {formatCurrency(stats.jobsAboutToStartVolumeMolly)}
                   </span>
                 </div>
               </div>
@@ -678,13 +678,13 @@ export default function Reports() {
                     <FileX className="h-5 w-5 text-red-600 mr-2" />
                     <span className="text-sm font-semibold text-gray-700" title="Jobs with Invoice Sent status awaiting payment">Outstanding</span>
                   </div>
-                  <span className="text-lg font-bold text-red-700" data-testid="stat-outstanding-invoices-count-megan">
-                    {stats.outstandingInvoicesCountMegan}
+                  <span className="text-lg font-bold text-red-700" data-testid="stat-outstanding-invoices-count-molly">
+                    {stats.outstandingInvoicesCountMolly}
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-sm text-gray-600" data-testid="stat-outstanding-invoices-quote-megan">
-                    {formatCurrency(stats.outstandingInvoicesQuoteMegan)}
+                  <span className="text-sm text-gray-600" data-testid="stat-outstanding-invoices-quote-molly">
+                    {formatCurrency(stats.outstandingInvoicesQuoteMolly)}
                   </span>
                 </div>
               </div>
@@ -696,8 +696,8 @@ export default function Reports() {
                     <Percent className="h-5 w-5 text-purple-600 mr-2" />
                     <span className="text-sm font-semibold text-gray-700" title="Year to date production costs as percentage of total quotes">Production Cost</span>
                   </div>
-                  <span className="text-lg font-bold text-purple-700" data-testid="stat-production-cost-percentage-megan">
-                    {stats.productionCostPercentageMegan.toFixed(1)}%
+                  <span className="text-lg font-bold text-purple-700" data-testid="stat-production-cost-percentage-molly">
+                    {stats.productionCostPercentageMolly.toFixed(1)}%
                   </span>
                 </div>
               </div>
@@ -708,16 +708,16 @@ export default function Reports() {
                   <Activity className="h-4 w-4 text-emerald-600 mx-auto mb-1" />
                   <div className="text-xs text-gray-500 mb-1">Status Changes</div>
                   <div className="text-xs text-gray-600" title="Project updates made today">Today</div>
-                  <div className="text-md font-bold text-emerald-700" data-testid="stat-status-progress-today-megan">
-                    {stats.statusProgressTodayMegan}
+                  <div className="text-md font-bold text-emerald-700" data-testid="stat-status-progress-today-molly">
+                    {stats.statusProgressTodayMolly}
                   </div>
                 </div>
                 <div className="p-2 bg-white rounded-lg shadow-sm text-center">
                   <Calendar className="h-4 w-4 text-violet-600 mx-auto mb-1" />
                   <div className="text-xs text-gray-500 mb-1">Status Changes</div>
                   <div className="text-xs text-gray-600" title="Project updates made in the last 7 days">7 Days</div>
-                  <div className="text-md font-bold text-violet-700" data-testid="stat-status-progress-7days-megan">
-                    {stats.statusProgressLast7DaysMegan}
+                  <div className="text-md font-bold text-violet-700" data-testid="stat-status-progress-7days-molly">
+                    {stats.statusProgressLast7DaysMolly}
                   </div>
                 </div>
               </div>
@@ -863,12 +863,12 @@ export default function Reports() {
             <p className="text-gray-500 mb-6 text-center text-sm">Status breakdown by manager</p>
             
             <div className="grid grid-cols-2 gap-4">
-              {/* MEGAN Column */}
+              {/* MOLLY Column */}
               <div>
-                <h4 className="text-lg font-semibold text-blue-600 mb-3 text-center">MEGAN</h4>
+                <h4 className="text-lg font-semibold text-blue-600 mb-3 text-center">MOLLY</h4>
                 <div className="space-y-2 text-sm">
                   {Object.entries(
-                    projects.filter(p => p.projectManager === "MEGAN").reduce((acc, project) => {
+                    projects.filter(p => p.projectManager === "MOLLY").reduce((acc, project) => {
                       acc[project.projectStatus] = (acc[project.projectStatus] || 0) + 1;
                       return acc;
                     }, {} as Record<string, number>)
@@ -910,13 +910,13 @@ export default function Reports() {
             <p className="text-gray-500 mb-6 text-center text-sm">Quote volumes for completed and paid projects (COMPLETE_PAID only)</p>
             
             <div className="grid grid-cols-2 gap-4">
-              {/* MEGAN Column */}
+              {/* MOLLY Column */}
               <div>
-                <h4 className="text-lg font-semibold text-blue-600 mb-3 text-center">MEGAN</h4>
+                <h4 className="text-lg font-semibold text-blue-600 mb-3 text-center">MOLLY</h4>
                 <div className="space-y-2 text-sm">
                   {Object.entries(
                     projects.filter(p => 
-                      p.projectManager === "MEGAN" && 
+                      p.projectManager === "MOLLY" && 
                       p.projectStatus === "COMPLETE_PAID" &&
                       p.actualDelivery && 
                       new Date(p.actualDelivery).getFullYear() === new Date().getFullYear()

@@ -494,7 +494,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // Normalize manager names
               const mgr = String(value).trim().toUpperCase();
               if (mgr === 'MEGAN' || mgr.includes('MEGAN')) {
-                projectData[field] = 'MEGAN';
+                projectData[field] = 'JOHN';
               } else {
                 projectData[field] = mgr;
               }
@@ -815,7 +815,7 @@ Order Number: ${project.orderNumber}
 Project: ${project.projectName}
 Client: ${project.clientName}
 
-If you have any questions, please don't hesitate to contact us at 910-839-8510 or megan@redearthmarketing.com.
+If you have any questions, please don't hesitate to contact us at 910-839-8510 or info@redearthmarketing.com.
 
 Thank you for choosing Red Earth Marketing!
 
@@ -916,8 +916,13 @@ READY TO ORDER? Review and sign the Service Agreement here. Once received our te
         day: 'numeric'
       });
       
-      const managerName = 'Megan';
-      const managerEmail = 'megan@redearthmarketing.com';
+      const managerName = project.projectManager.charAt(0) + project.projectManager.slice(1).toLowerCase();
+      const managerEmailsMap: Record<string, string> = {
+        'JOHN': 'john@redearthmarketing.com',
+        'GREG': 'greg@redearthmarketing.com',
+        'MOLLY': 'molly@redearthmarketing.com'
+      };
+      const managerEmail = managerEmailsMap[project.projectManager] || 'info@redearthmarketing.com';
       
       // Replace template placeholders
       template = template.replace(/\[Name,\]/g, `${project.contactName || project.clientName},`);

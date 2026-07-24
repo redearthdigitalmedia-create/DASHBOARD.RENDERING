@@ -232,7 +232,7 @@ export function documentRoutes(app: Express): void {
       res.json({ 
         success: true, 
         message: results.join(". "),
-        managerEmail: 'megan@redearthmarketing.com'
+        managerEmail: 'info@redearthmarketing.com'
       });
       
     } catch (error) {

@@ -86,7 +86,9 @@ export class EmailService {
    */
   private getManagerEmail(manager: string): string {
     const managerEmails = {
-      'MEGAN': 'megan@redearthmarketing.com'
+      'JOHN': 'john@redearthmarketing.com',
+      'GREG': 'greg@redearthmarketing.com',
+      'MOLLY': 'molly@redearthmarketing.com'
     };
     
     return managerEmails[manager as keyof typeof managerEmails] || 'info@redearthmarketing.com';

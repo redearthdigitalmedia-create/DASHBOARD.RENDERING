@@ -176,7 +176,7 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
       entryDate: new Date().toISOString().split('T')[0],
       clientName: "",
       contactName: "",
-      projectManager: "MEGAN",
+      projectManager: "JOHN",
       projectName: "",
       jobType: "RENDERINGS",
       projectStatus: "QUOTE",
@@ -481,9 +481,9 @@ export default function ProjectForm({ initialData, onCancel, onSuccess }: Projec
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="MEGAN">Megan</SelectItem>
                         <SelectItem value="JOHN">John</SelectItem>
                         <SelectItem value="GREG">Greg</SelectItem>
+                        <SelectItem value="MOLLY">Molly</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

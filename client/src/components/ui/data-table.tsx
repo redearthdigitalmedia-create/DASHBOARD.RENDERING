@@ -95,9 +95,9 @@ const getStatusBadgeColor = (status: string) => {
 };
 
 const projectManagerEmails: Record<string, string> = {
-  MEGAN: "megan@redearthmarketing.com",
   JOHN: "john@redearthmarketing.com",
   GREG: "greg@redearthmarketing.com",
+  MOLLY: "molly@redearthmarketing.com",
 };
 
 export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
@@ -279,7 +279,7 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
   };
 
   const handleSendQuote = (project: Project) => {
-    const emailTo = projectManagerEmails[project.projectManager] || projectManagerEmails.MEGAN;
+    const emailTo = projectManagerEmails[project.projectManager] || projectManagerEmails.JOHN;
     sendQuoteMutation.mutate({ id: project.id, emailTo });
   };
 
@@ -442,9 +442,9 @@ export function DataTable({ projects, onEdit, onDelete }: DataTableProps) {
               data-testid="select-filter-manager"
             >
               <option value="">All Managers</option>
-              <option value="MEGAN">Megan</option>
               <option value="JOHN">John</option>
               <option value="GREG">Greg</option>
+              <option value="MOLLY">Molly</option>
             </select>
           </div>
         </div>
